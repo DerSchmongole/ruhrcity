@@ -7895,7 +7895,7 @@ function policeTick(dt){
  sirenAudio()
 }
 
-// --- Multiplayer: PeerJS Peer-to-Peer (Raum erstellen oder mit Raum-ID beitreten) ---
+// --- Multiplayer: Peer-to-Peer über WebRTC (Raum erstellen oder mit Raum-ID beitreten) ---
 let mpSelected=false,mpMode=false,mpId=null,mpName='',mpConnected=false,mpLastSent=-1,mpOutbox=[]
 let mpPeer=null,mpRole=null,mpRoomCode='',mpGuestConns=[],mpHostConn=null,mpPeerName='',mpStarting=false,mpStartTimer=0,mpStartInterval=0,mpConnTimer=0,mpCreateTries=0,mpHostReady=false,mpReconnectTimer=0,mpReconnectTries=0,mpJoinRetryTimer=0,mpJoinTries=0,mpJoinConns=[]
 const MP_MAX_PLAYERS=8
@@ -7951,7 +7951,7 @@ function mpPeerErr(err){
  if(ty==='peer-unavailable')t='Raum nicht gefunden. ID prüfen.'
  else if(ty==='unavailable-id')t='Raum-ID ist bereits vergeben.'
  else if(ty==='browser-incompatible')t='Dieser Browser unterstützt kein Peer-to-Peer (WebRTC).'
- else if(ty==='network'||ty==='server-error'||ty==='socket-error'||ty==='socket-closed'||ty==='webrtc')t='PeerJS-Server nicht erreichbar. Internetverbindung prüfen.'
+ else if(ty==='network'||ty==='server-error'||ty==='socket-error'||ty==='socket-closed')t='Verbindungsserver nicht erreichbar. Internetverbindung prüfen.'
  else if(err&&err.message)t+=' '+err.message
  if(mpConnected||mpMode){mpSetStatus(t,true);return}
  clearTimeout(mpConnTimer);mpCleanupPeer();mpSetStatus(t,true);mpUi()
@@ -7986,37 +7986,275 @@ function mpHostGone(){
  else mpSetStatus('Verbindung getrennt. Raum-ID prüfen oder erneut beitreten.',true)
  mpUi()
 }
+// WebRTC-Transport: Die Signalisierung läuft über öffentliche WebTorrent-Tracker (WebSocket), die Spieldaten direkt per DataChannel.
+// Vorteil gegenüber einem einzelnen Signalisierungsserver: zwei unabhängige Tracker, automatische Wiederverbindung, keine Raum-ID-Vergabe nötig.
+const MP_TRACKERS=['wss://tracker.openwebtorrent.com','wss://tracker.novage.com.ua:443/announce']
+const MP_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]
+const MP_OFFERS=8
+function mpBinId(n){
+ const a=new Uint8Array(n)
+ try{crypto.getRandomValues(a)}catch{for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256)}
+ let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(a[i]);return s
+}
+function mpInfoHash(code){
+ // 20-Byte-Kennung des Raums, deterministisch aus der Raum-ID (gleiche ID = gleicher Schwarm beim Tracker).
+ let h=2166136261>>>0;const s='ruhrcity-mp:'+code
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+ let out=''
+ for(let i=0;i<20;i++){h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;out+=String.fromCharCode(h&255)}
+ return out
+}
+function mpIceDone(pc,ms){
+ return new Promise(res=>{
+  if(pc.iceGatheringState==='complete'||pc.signalingState==='closed'){res();return}
+  let done=false
+  const fin=()=>{if(done)return;done=true;clearTimeout(t);try{pc.removeEventListener('icegatheringstatechange',chk)}catch{};res()}
+  const chk=()=>{if(pc.iceGatheringState==='complete')fin()}
+  const t=setTimeout(fin,ms||1500)
+  pc.addEventListener('icegatheringstatechange',chk)
+ })
+}
+// Verbindungsobjekt mit derselben Schnittstelle wie zuvor die PeerJS-DataConnection (open, peer, metadata, send, close, on).
+function MpConn(dc,peer,metadata){
+ this.open=false;this.peer=peer||'';this.metadata=metadata||{};this._dc=dc;this._h={};this._dead=false
+ const self=this
+ dc.binaryType='arraybuffer'
+ dc.onopen=()=>{if(self._dead)return;self.open=true;self._emit('open')}
+ dc.onmessage=ev=>{if(self._dead)return;let d;try{d=JSON.parse(ev.data)}catch(e){return}self._emit('data',d)}
+ dc.onclose=()=>{self._end()}
+ dc.onerror=()=>{self._emit('error',{type:'webrtc'})}
+}
+MpConn.prototype._emit=function(ev,a,b){const l=this._h[ev];if(!l)return;for(const f of l.slice()){try{f(a,b)}catch(e){}}}
+MpConn.prototype.on=function(ev,f){(this._h[ev]=this._h[ev]||[]).push(f);return this}
+MpConn.prototype.send=function(m){if(!this.open||!this._dc||this._dc.readyState!=='open')return;try{this._dc.send(typeof m==='string'?m:JSON.stringify(m))}catch(e){}}
+MpConn.prototype.close=function(){if(this._dc){try{this._dc.close()}catch(e){}}this._end()}
+MpConn.prototype._end=function(){if(this._dead)return;this._dead=true;this.open=false;this._emit('close')}
+
+// Einzelne WebSocket-Verbindung zu einem WebTorrent-Tracker mit automatischer Wiederverbindung.
+function MpTracker(url,ih,pid,h){
+ this.url=url;this.ih=ih;this.pid=pid;this.h=h;this.ws=null;this.open=false;this.dead=false;this.retry=0;this.timer=0
+ this._connect()
+}
+MpTracker.prototype._connect=function(){
+ if(this.dead)return
+ const self=this
+ let ws
+ try{ws=new WebSocket(this.url)}catch(e){this._schedule();return}
+ this.ws=ws;this.open=false
+ ws.onopen=()=>{if(self.dead||self.ws!==ws){try{ws.close()}catch{};return}self.open=true;self.retry=0;try{self.h.up(self)}catch{}}
+ ws.onmessage=ev=>{if(self.dead||self.ws!==ws)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}try{self.h.msg(self,m)}catch{}}
+ ws.onerror=()=>{}
+ ws.onclose=()=>{if(self.ws!==ws)return;self.open=false;self.ws=null;if(self.dead)return;try{self.h.down(self)}catch{};self._schedule()}
+}
+MpTracker.prototype._schedule=function(){
+ if(this.dead||this.timer)return
+ const self=this
+ this.timer=setTimeout(()=>{self.timer=0;self._connect()},Math.min(8000,800*Math.pow(2,Math.min(4,this.retry++))))
+}
+MpTracker.prototype.reconnect=function(){
+ if(this.dead)return
+ if(this.ws&&this.ws.readyState<=1)return
+ clearTimeout(this.timer);this.timer=0
+ const old=this.ws;this.ws=null
+ if(old){try{old.onopen=null;old.onmessage=null;old.onclose=null;old.close()}catch{}}
+ this._connect()
+}
+MpTracker.prototype.raw=function(obj){
+ if(!this.ws||!this.open||this.ws.readyState!==1)return false
+ try{this.ws.send(JSON.stringify(obj));return true}catch(e){return false}
+}
+MpTracker.prototype.announce=function(extra){
+ const m=Object.assign({action:'announce',info_hash:this.ih,peer_id:this.pid,numwant:0,uploaded:0,downloaded:0,left:1,compact:1},extra||{})
+ return this.raw(m)
+}
+MpTracker.prototype.close=function(){
+ this.dead=true;clearTimeout(this.timer);this.timer=0;this.open=false
+ const w=this.ws;this.ws=null
+ if(w){try{w.onopen=null;w.onmessage=null;w.onclose=null;w.close()}catch{}}
+}
+
+// Host: ist im Tracker-Schwarm der Raum-ID angemeldet und beantwortet eingehende WebRTC-Angebote der Gäste.
+function MpHost(code){
+ this.id=code;this.open=false;this.disconnected=false;this.destroyed=false
+ this._h={};this._ih=mpInfoHash(code);this._pid=mpBinId(20);this._dead=false
+ this._trs=[];this._pend=new Map();this._pcs=[]
+ const self=this
+ for(const url of MP_TRACKERS)this._trs.push(new MpTracker(url,this._ih,this._pid,{up:tr=>self._trUp(tr),down:tr=>self._trDown(tr),msg:(tr,m)=>self._trMsg(tr,m)}))
+ this._reTimer=setInterval(()=>{if(self._dead)return;for(const tr of self._trs)if(tr.open)tr.announce()},30000)
+}
+MpHost.prototype._emit=function(ev,a,b){const l=this._h[ev];if(!l)return;for(const f of l.slice()){try{f(a,b)}catch(e){}}}
+MpHost.prototype.on=function(ev,f){(this._h[ev]=this._h[ev]||[]).push(f);return this}
+MpHost.prototype._anyOpen=function(){return this._trs.some(t=>t.open)}
+MpHost.prototype._trUp=function(tr){tr.announce()}
+MpHost.prototype._trDown=function(){
+ if(this._dead||this._anyOpen())return
+ if(this.open||!this.disconnected){this.open=false;this.disconnected=true;this._emit('disconnected')}
+}
+MpHost.prototype._trMsg=function(tr,m){
+ if(this._dead||!m)return
+ if(m.offer){this._onOffer(tr,m);return}
+ if(m['failure reason'])return
+ if(m.action==='announce'&&!m.answer){if(!this.open){this.open=true;this.disconnected=false;this._emit('open',this.id)}}
+}
+MpHost.prototype._dropPend=function(guest,rec){
+ if(!rec)return
+ rec.dead=true;if(this._pend.get(guest)===rec)this._pend.delete(guest)
+ try{rec.pc.close()}catch{}
+}
+MpHost.prototype._onOffer=function(tr,m){
+ if(this._dead)return
+ const guest=m.peer_id,oid=m.offer_id,off=m.offer
+ const sdp=off&&typeof off.sdp==='string'?off.sdp:''
+ if(!guest||!oid||!sdp)return
+ const now=Date.now()
+ const old=this._pend.get(guest)
+ if(old&&!old.dead&&now-old.ts<6000)return
+ if(old)this._dropPend(guest,old)
+ let pc
+ try{pc=new RTCPeerConnection({iceServers:MP_ICE})}catch(e){return}
+ const self=this
+ const rec={pc,ts:now,dead:false,conn:null}
+ this._pend.set(guest,rec);this._pcs.push(rec)
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed'){rec.dead=true;if(self._pend.get(guest)===rec)self._pend.delete(guest)}}
+ pc.ondatachannel=ev=>{
+  if(self._dead||rec.dead)return
+  const conn=new MpConn(ev.channel,guest,{name:'Spieler'})
+  rec.conn=conn
+  conn.on('open',()=>{if(self._pend.get(guest)===rec)self._pend.delete(guest)})
+  conn.on('close',()=>{if(self._pend.get(guest)===rec){rec.dead=true;self._pend.delete(guest);try{pc.close()}catch{}}})
+  self._emit('connection',conn)
+ }
+ ;(async()=>{
+  try{
+   await pc.setRemoteDescription({type:'offer',sdp})
+   const ans=await pc.createAnswer()
+   await pc.setLocalDescription(ans)
+   await mpIceDone(pc,1500)
+   if(self._dead||rec.dead||pc.signalingState==='closed'||!pc.localDescription||pc.localDescription.type!=='answer')return
+   const sent=tr.raw({action:'announce',info_hash:self._ih,peer_id:self._pid,to_peer_id:guest,answer:{type:'answer',sdp:pc.localDescription.sdp},offer_id:oid})
+   if(!sent)self._dropPend(guest,rec)
+  }catch(e){self._dropPend(guest,rec)}
+ })()
+}
+MpHost.prototype.reconnect=function(){
+ if(this._dead)return
+ for(const tr of this._trs)if(!tr.open)tr.reconnect()
+}
+MpHost.prototype.destroy=function(){
+ if(this.destroyed)return
+ this.destroyed=true;this._dead=true;this.open=false
+ clearInterval(this._reTimer);this._reTimer=0
+ for(const tr of this._trs)tr.close()
+ this._trs=[]
+ for(const rec of this._pcs){try{rec.pc.close()}catch{}}
+ this._pcs=[];this._pend.clear()
+ this._h={}
+}
+
+// Gast: sucht den Host im Tracker-Schwarm der Raum-ID und verbindet sich per WebRTC-DataChannel.
+function MpGuest(code,name){
+ this.id='';this.open=false;this.disconnected=false;this.destroyed=false
+ this._h={};this._ih=mpInfoHash(code);this._pid=mpBinId(20);this._name=name||'Spieler';this._dead=false
+ this._att=null;this._trs=[]
+ const self=this
+ for(const url of MP_TRACKERS)this._trs.push(new MpTracker(url,this._ih,this._pid,{up:tr=>self._trUp(tr),down:tr=>self._trDown(tr),msg:(tr,m)=>self._trMsg(tr,m)}))
+}
+MpGuest.prototype._emit=function(ev,a,b){const l=this._h[ev];if(!l)return;for(const f of l.slice()){try{f(a,b)}catch(e){}}}
+MpGuest.prototype.on=function(ev,f){(this._h[ev]=this._h[ev]||[]).push(f);return this}
+MpGuest.prototype._trUp=function(tr){tr.announce()}
+MpGuest.prototype._trDown=function(){
+ if(this._dead)return
+ if(this._trs.some(t=>t.open))return
+ if(this.open){this.open=false;this.disconnected=true;this._emit('disconnected')}
+}
+MpGuest.prototype._trMsg=function(tr,m){
+ if(this._dead||!m)return
+ if(m.answer&&m.answer.type==='answer'&&typeof m.answer.sdp==='string'){
+  const att=this._att
+  if(!att||!att.ids.has(m.offer_id)||att.applied||att.dead)return
+  att.applied=true
+  if(m.peer_id&&att.conn)att.conn.peer=m.peer_id
+  try{att.pc.setRemoteDescription({type:'answer',sdp:m.answer.sdp}).catch(()=>{if(this._att===att)att.applied=false})}catch(e){att.applied=false}
+  return
+ }
+ if(m['failure reason']||m.offer)return
+ if(m.action==='announce'){if(!this.open){this.open=true;this.disconnected=false;this._emit('open',this._pid)}}
+}
+MpGuest.prototype.connect=function(){
+ if(this._dead)return
+ const now=Date.now()
+ let att=this._att
+ if(att&&(att.dead||att.closed||now-att.t0>10000)){this._closeAtt(att);att=this._att=null}
+ if(!att){
+  att={pc:null,dc:null,conn:null,sdp:'',ready:false,applied:false,connected:false,t0:now,ids:new Set(),closed:false,dead:false}
+  this._att=att
+  this._buildAtt(att)
+ }
+ if(att.ready&&!att.applied&&!att.connected)this._offers(att)
+}
+MpGuest.prototype._closeAtt=function(att){
+ if(!att||att.closed)return
+ att.closed=true
+ if(att.conn){try{att.conn.close()}catch{}}
+ try{att.pc&&att.pc.close()}catch{}
+}
+MpGuest.prototype._buildAtt=async function(att){
+ let pc
+ try{
+  pc=att.pc=new RTCPeerConnection({iceServers:MP_ICE})
+  const self=this
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')att.dead=true}
+  const dc=att.dc=pc.createDataChannel('rc',{ordered:true})
+  const conn=att.conn=new MpConn(dc,'',{name:'Host'})
+  conn.on('open',()=>{if(self._dead||att.closed)return;att.connected=true})
+  self._emit('connection',conn)
+  const offer=await pc.createOffer()
+  await pc.setLocalDescription(offer)
+  await mpIceDone(pc,2000)
+  if(self._dead||att.closed||att.dead||pc.signalingState==='closed')return
+  att.sdp=(pc.localDescription&&pc.localDescription.sdp)||''
+  if(!att.sdp){att.dead=true;return}
+  att.ready=true
+  if(self._att===att&&self.open&&!att.applied&&!att.connected)self._offers(att)
+ }catch(e){att.dead=true;try{pc&&pc.close()}catch{}}
+}
+MpGuest.prototype._offers=function(att){
+ if(this._dead||att.closed||att.dead||!att.ready||att.applied)return
+ const offers=[]
+ for(let i=0;i<MP_OFFERS;i++){const oid=mpBinId(20);att.ids.add(oid);offers.push({offer_id:oid,offer:{type:'offer',sdp:att.sdp}})}
+ for(const tr of this._trs)if(tr.open)tr.announce({numwant:MP_OFFERS,offers})
+}
+MpGuest.prototype.destroy=function(){
+ if(this.destroyed)return
+ this.destroyed=true;this._dead=true;this.open=false
+ for(const tr of this._trs)tr.close()
+ this._trs=[]
+ this._closeAtt(this._att);this._att=null
+ this._h={}
+}
+
 function mpCreateRoom(retry){
- if(!window.Peer){mpSetStatus('PeerJS ist nicht geladen. Internetverbindung prüfen.',true);return}
- if(!retry)mpCreateTries=0
+ if(!window.RTCPeerConnection||!window.WebSocket){mpSetStatus('Dieser Browser unterstützt kein Peer-to-Peer (WebRTC).',true);return}
  mpSelected=true;mpName=mpReadName();mpCleanupPeer();mpRole='host';mpRoomCode=mpNewRoomId();mpUi();mpSetStatus('Raum wird erstellt …')
  let peer
- try{peer=new Peer(mpRoomCode,{debug:0})}catch(e){mpCleanupPeer();mpSetStatus('PeerJS konnte nicht gestartet werden.',true);mpUi();return}
+ try{peer=new MpHost(mpRoomCode)}catch(e){mpCleanupPeer();mpSetStatus('Verbindung konnte nicht gestartet werden.',true);mpUi();return}
  mpPeer=peer;mpId=mpRoomCode
  clearTimeout(mpConnTimer)
  mpConnTimer=setTimeout(()=>{
   if(mpPeer!==peer||mpHostReady)return
-  mpCleanupPeer();mpSetStatus('PeerJS-Server nicht erreichbar. Internetverbindung prüfen und erneut versuchen.',true);mpUi()
+  mpCleanupPeer();mpSetStatus('Verbindungsserver nicht erreichbar. Internetverbindung prüfen und erneut versuchen.',true);mpUi()
  },15000)
  peer.on('open',pid=>{
   if(mpPeer!==peer)return
   clearTimeout(mpConnTimer);mpConnTimer=0;clearTimeout(mpReconnectTimer);mpReconnectTimer=0
   const again=mpHostReady
-  mpId=pid;mpHostReady=true;mpReconnectTries=0
+  mpId=mpRoomCode;mpHostReady=true;mpReconnectTries=0
   mpSetStatus(again?'Verbindung wiederhergestellt. Raum-ID gilt weiter.':'Raum erstellt. Gib die ID an deine Mitspieler weiter (bis zu 7).')
   mpUi();if(!again)beep(720,.08)
  })
  peer.on('connection',conn=>{if(mpPeer===peer)mpHostAccept(conn)})
- peer.on('error',err=>{
-  if(mpPeer!==peer)return
-  const ty=err&&err.type
-  if(ty==='unavailable-id'&&!mpHostReady&&!mpConnected&&mpCreateTries<3){mpCreateTries++;mpCleanupPeer();mpCreateRoom(true);return}
-  if(!mpHostReady&&!mpConnected&&(ty==='network'||ty==='socket-error'||ty==='socket-closed'||ty==='server-error')&&mpCreateTries<2){mpCreateTries++;mpCleanupPeer();setTimeout(()=>{if(!mpRole&&!mpPeer)mpCreateRoom(true)},800);return}
-  if(mpHostReady&&ty==='webrtc'){mpSetStatus('Verbindung zu einem Spieler fehlgeschlagen.',true);return}
-  if(mpHostReady&&(ty==='network'||ty==='socket-error'||ty==='socket-closed'||ty==='server-error'||ty==='unavailable-id')){mpHostReconnect(peer);return}
-  mpPeerErr(err)
- })
- peer.on('disconnected',()=>{if(mpPeer===peer&&!peer.destroyed){if(mpHostReady)mpHostReconnect(peer);else try{peer.reconnect()}catch{}}})
+ peer.on('error',err=>{if(mpPeer!==peer)return;mpPeerErr(err)})
+ peer.on('disconnected',()=>{if(mpPeer===peer&&!peer.destroyed&&mpHostReady)mpHostReconnect(peer)})
 }
 function mpHostReconnect(peer){
  if(mpPeer!==peer||mpRole!=='host'||mpReconnectTimer)return
@@ -8024,11 +8262,11 @@ function mpHostReconnect(peer){
  const step=()=>{
   mpReconnectTimer=0
   if(mpPeer!==peer||mpRole!=='host'||peer.open)return
-  if(peer.destroyed){mpCleanupPeer();mpSetStatus('Verbindung zum PeerJS-Server verloren. Bitte Raum neu erstellen.',true);mpUi();return}
+  if(peer.destroyed){mpCleanupPeer();mpSetStatus('Verbindung zum Server verloren. Bitte Raum neu erstellen.',true);mpUi();return}
   mpReconnectTries++
   try{if(peer.disconnected)peer.reconnect()}catch{}
   if(mpReconnectTries<25)mpReconnectTimer=setTimeout(step,2000)
-  else{mpCleanupPeer();mpSetStatus('Verbindung zum PeerJS-Server verloren. Bitte Raum neu erstellen.',true);mpUi()}
+  else{mpCleanupPeer();mpSetStatus('Verbindung zum Server verloren. Bitte Raum neu erstellen.',true);mpUi()}
  }
  mpReconnectTimer=setTimeout(step,250)
 }
@@ -8073,7 +8311,7 @@ function mpHostData(conn,d){
 
 function mpJoinTimeout(peer,ms){
  clearTimeout(mpConnTimer)
- mpConnTimer=setTimeout(()=>{if(mpPeer===peer&&!mpConnected){const t=peer&&peer.open?'Raum nicht gefunden. ID prüfen.':'PeerJS-Server nicht erreichbar. Internetverbindung prüfen.';mpCleanupPeer();mpSetStatus(t,true);mpUi()}},ms)
+ mpConnTimer=setTimeout(()=>{if(mpPeer===peer&&!mpConnected){const t=peer&&peer.open?'Raum nicht gefunden. ID prüfen.':'Verbindungsserver nicht erreichbar. Internetverbindung prüfen.';mpCleanupPeer();mpSetStatus(t,true);mpUi()}},ms)
 }
 function mpBindGuestConn(conn,peer){
  mpJoinConns.push(conn)
@@ -8112,37 +8350,28 @@ function mpGuestData(d,conn){
  else if(d.t==='leave'){mpHostConn=null;mpHostGone()}
 }
 function mpJoinRoom(){
- if(!window.Peer){mpSetStatus('PeerJS ist nicht geladen. Internetverbindung prüfen.',true);return}
+ if(!window.RTCPeerConnection||!window.WebSocket){mpSetStatus('Dieser Browser unterstützt kein Peer-to-Peer (WebRTC).',true);return}
  const code=mpNormId($('mpJoinId').value)
  if(!code){mpSetStatus('Bitte Raum-ID eingeben.',true);return}
  mpSelected=true;mpName=mpReadName();mpCleanupPeer();mpRole='guest';mpRoomCode=code;mpJoinTries=0;mpUi();mpSetStatus('Verbinde mit Raum '+code+' …')
  let peer
- try{peer=new Peer(undefined,{debug:0})}catch(e){mpCleanupPeer();mpSetStatus('PeerJS konnte nicht gestartet werden.',true);mpUi();return}
+ try{peer=new MpGuest(code,mpName)}catch(e){mpCleanupPeer();mpSetStatus('Verbindung konnte nicht gestartet werden.',true);mpUi();return}
  mpPeer=peer
  mpJoinTimeout(peer,15000)
- const tryConnect=()=>{
-  if(mpPeer!==peer||mpRole!=='guest'||mpConnected||!peer.open)return
-  let conn
-  try{conn=peer.connect(code,{reliable:true,metadata:{name:mpName}})}catch(e){return}
-  mpBindGuestConn(conn,peer)
- }
  peer.on('open',pid=>{
   if(mpPeer!==peer)return
   mpId=pid
-  tryConnect()
+  peer.connect()
   clearInterval(mpJoinRetryTimer)
   mpJoinRetryTimer=setInterval(()=>{
    if(mpPeer!==peer||mpRole!=='guest'||mpConnected){clearInterval(mpJoinRetryTimer);mpJoinRetryTimer=0;return}
    mpJoinTries++
    if(mpJoinTries===1)mpSetStatus('Raum wird gesucht …')
-   tryConnect()
+   peer.connect()
   },1500)
  })
- peer.on('error',err=>{
-  if(mpPeer!==peer)return
-  if(err&&err.type==='peer-unavailable'){if(mpJoinTries===0)mpSetStatus('Raum wird gesucht …');return}
-  mpPeerErr(err)
- })
+ peer.on('connection',conn=>{if(mpPeer===peer)mpBindGuestConn(conn,peer)})
+ peer.on('error',err=>{if(mpPeer!==peer)return;mpPeerErr(err)})
 }
 function mpHostStart(){
  if(mpRole!=='host'||!mpConnected||mpStarting||mpMode)return
@@ -10389,8 +10618,13 @@ initNpcTraffic()
 fistsMode=true;equip(0)
 function start(){
  if(running)return
- if(mpSelected&&!mpMode&&!mpConnected){mpSetStatus('Multiplayer: erst Raum erstellen oder mit einer Raum-ID beitreten.',true);return}
- if(mpSelected&&!mpMode&&mpConnected){mpSetStatus(mpStarting?'Spiel startet bereits …':'Klicke auf Start, um das Spiel für alle Spieler zu starten.',true);return}
+ if(mpSelected&&!mpMode&&!mpConnected){
+  if(mpRole==='host'&&mpHostReady){mpMode=true;mpOutbox=[];mpLastSent=-1;mpSetStatus('Multiplayer verbunden als '+mpName)}
+  else if(mpRole==='host'){mpSetStatus('Raum wird noch erstellt. Bitte warten …',true);return}
+  else if(mpRole==='guest'){mpSetStatus('Noch nicht mit dem Raum verbunden. Bitte warten …',true);return}
+  else{mpSetStatus('Multiplayer: erst Raum erstellen oder mit einer Raum-ID beitreten.',true);return}
+ }
+ if(mpSelected&&!mpMode&&mpConnected){mpLobbyStartClick();return}
  running=true;front=false;equip(active);updateVitalHud()
  $('screen').hidden=true;$('hud').hidden=false
  if(sound)enableAudio()
