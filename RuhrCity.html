@@ -231,6 +231,13 @@ kbd:last-of-type{margin-right:.45em}
 .pmBtn.primary{background:#ffcb32;color:#17140a;border-color:#ffcb32}
 .pmBtn.primary:hover{background:#ffd95c}
 .pmBtn.active{border-color:#ffcb32;color:#ffcb32}
+.pmBtn.danger{background:#2c1b1e;border-color:#ff8a7a55;color:#ffd7d0}
+.pmBtn.danger:hover{background:#3a2226;border-color:#ff8a7a}
+.pmRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;flex-wrap:wrap}
+.pmSeg{display:flex;gap:4px;flex-wrap:wrap}
+.pmSeg button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:7px;border:1px solid #ffffff2b;background:#20242c;color:#dfe4ec;cursor:pointer}
+.pmSeg button:hover{border-color:#ffcb3288}
+.pmSeg button.active{background:#ffcb32;border-color:#ffcb32;color:#17140a}
 #pmOptions,#pmControlsBox{background:#0b0e13cc;border:1px solid #ffffff17;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.5;max-height:46vh;overflow:auto}
 #pmOptions[hidden],#pmControlsBox[hidden]{display:none}
 #pmControlsBox table{border-collapse:collapse;width:100%}
@@ -290,7 +297,7 @@ kbd:last-of-type{margin-right:.45em}
 <button type="button" id="pmResume" class="pmBtn primary">WEITERSPIELEN</button>
 <button type="button" id="pmControls" class="pmBtn">STEUERUNG</button>
 <button type="button" id="pmSettings" class="pmBtn">EINSTELLUNGEN</button>
-<button type="button" id="pmLeave" class="pmBtn" hidden>MULTIPLAYER VERLASSEN</button>
+<button type="button" id="pmLeave" class="pmBtn danger">SPIEL VERLASSEN</button>
 <div id="pmOptions" hidden></div>
 <div id="pmControlsBox" hidden></div>
 <p id="pmHint">ESC · zurück ins Spiel</p>
@@ -5091,13 +5098,13 @@ function pose(dt,moving){
  let v=using?smooth(age/.49)*smooth((1.7-age)/.5):0
  let smoke=using===1,drink=using===2,eat=using===3
  const step=moving?Math.sin(player.phase):0
- let left=V(-.365,-.125+.145*Math.abs(step),-.11+.27*step)
- let right=V(.365,.177,-.441),tilt=0,turn=0
+ let left=V(-.42,-.10+.145*Math.abs(step),-.16+.24*step)
+ let right=V(.47,.19,-.20),tilt=0,turn=0
  const recoil=Math.max(0,.14-(time-last)*1.26)
  player.head.rotation.x=drink?.37*v:using?-.095*v:front?0:pitch*.39
  if(!active){
-  tilt=front?-.95:pitch*.74+recoil
-  right.set(.338,.51+.66*Math.sin(tilt),-.66*Math.cos(tilt))
+  tilt=front?.18:pitch*.74+recoil
+  right.set(.46,.50+.66*Math.sin(tilt),-.60*Math.cos(tilt))
  }else if(active===1){
   turn=-.72*v
   right.lerp(V(.028,.692,-.213),v)
@@ -5118,7 +5125,6 @@ function pose(dt,moving){
   const mouth=V(0,-.102,-.189).applyAxisAngle(V(1,0,0),player.head.rotation.x).add(player.head.position)
   right.lerp(mouth.sub(V(-.013,.381,0).applyEuler(new T.Euler(tilt,turn,0,'YXZ'))),v)
  }else{
-  right.set(.207,.215,-.46)
   if(eat){
    left.lerp(V(.078,.394,-.566),smooth(age/.36)*smooth((1.65-age)/.53))
    left.lerp(V(-.07,.685,-.184),smooth((age-.35)/.42)*smooth((1.33-age)/.36))
@@ -5127,24 +5133,24 @@ function pose(dt,moving){
  }
  if((active===1||active===2)&&time-throwStart<.79){
   const f=time-throwStart
-  right.lerp(V(.43,.89,-.098),smooth(f/.125)*smooth((.235-f)/.11))
-  right.lerp(V(.333,.697,-.655),smooth((f-.13)/.104)*smooth((.79-f)/.51))
+  right.lerp(V(.52,.82,-.10),smooth(f/.125)*smooth((.235-f)/.11))
+  right.lerp(V(.52,.62,-.45),smooth((f-.13)/.104)*smooth((.79-f)/.51))
   tilt=-.32
  }
  if(fistsMode){
   tilt=0;turn=0
-  left.lerp(V(-.255,.63,-.43),.9);right.lerp(V(.255,.65,-.42),.9)
-  if(playerBlocking){left.lerp(V(-.105,.69,-.50),.85);right.lerp(V(.105,.71,-.49),.85)}
+  left.lerp(V(-.40,.46,-.33),.9);right.lerp(V(.40,.48,-.33),.9)
+  if(playerBlocking){left.lerp(V(-.28,.58,-.46),.85);right.lerp(V(.28,.60,-.46),.85)}
   if(playerPunch){
    const k=clamp(playerPunch.t/playerPunch.dur,0,1)
    const ext=smooth(clamp((k-.16)/.3,0,1))*smooth(clamp((1-k)/.24,0,1))
    const wind=smooth(clamp(k/.18,0,1))*(1-ext)
    if(playerPunch.arm===0){
-    left.lerp(V(-.07,.58+wind*.08,-.90),ext);left.lerp(V(-.33,.6,-.3),wind)
-    right.lerp(V(.24,.64,-.46),.8)
+    left.lerp(V(-.40,.60+wind*.06,-.84),ext);left.lerp(V(-.42,.56,-.27),wind)
+    right.lerp(V(.40,.44,-.30),.8)
    }else{
-    right.lerp(V(.06,.6+wind*.08,-.92),ext);right.lerp(V(.33,.61,-.29),wind)
-    left.lerp(V(-.24,.64,-.46),.8)
+    right.lerp(V(.40,.61+wind*.06,-.84),ext);right.lerp(V(.42,.56,-.28),wind)
+    left.lerp(V(-.40,.44,-.30),.8)
    }
   }
  }
@@ -5756,7 +5762,7 @@ function exitOfficer(o){
 function officerShoot(o,from,dist){
  o.copFire=.9+rnd()*.9
  const to=V(p.x+(rnd()-.5)*.5,(driving?1.0:1.05)+rnd()*.5,p.z+(rnd()-.5)*.5)
- particle(from,to,.085)
+ bulletTrace(from,to,.17)
  burst(from,V(0,.4,0),.12,.26,0xffd27a,'spark')
  bang()
  if(rnd()<clamp(.74-dist*.021,.18,.64)){
@@ -5811,7 +5817,7 @@ function copTick(o,dt){
    for(let i=0;i<2;i++){
     let ax=guard?1.15:1.55,fx=guard?1.55:1.35
     if(cf.wind>0){const k=1-cf.wind/.3;ax=k<.4?.65:1.92;fx=k<.4?2.05:.22}
-    o.arms[i].rotation.set(ax,0,i?-.25:.25);o.forearms[i].rotation.set(fx,0,0)
+    o.arms[i].rotation.set(ax,0,i?.25:-.25);o.forearms[i].rotation.set(fx,0,0)
    }
    if(cf.stun>0){o.torso.rotation.x=.1;o.rig.position.y=0}
    o.copFire=Math.max(o.copFire,.25)
@@ -8960,7 +8966,7 @@ function mpRemoveRemote(r){
 
 function mpEvent(ev){
  if(ev.type==='shot'){
-  particle(V(ev.fx||0,ev.fy||0,ev.fz||0),V(ev.tx||0,ev.ty||0,ev.tz||0),.075)
+  bulletTrace(V(ev.fx||0,ev.fy||0,ev.fz||0),V(ev.tx||0,ev.ty||0,ev.tz||0),.16)
   if(sound&&audio)bang()
  }else if(ev.type==='hit'){
   if(ev.target===mpId){
@@ -8975,6 +8981,18 @@ function mpEvent(ev){
   addPing(+ev.px||0,+ev.pz||0,ev.color||0x67e8ff,ev.name||'Spieler',ev.from)
   msg((ev.name||'Spieler')+' hat einen Ping gesetzt')
  }
+}
+function poseRemoteArms(r){
+ const av=r.avatar,step=Math.sin(av.phase)
+ let left=V(-.42,-.10+.145*Math.abs(step),-.16+.24*step),right=V(.47,.19,-.20),tilt=0
+ if(r.block){left=V(-.28,.58,-.46);right=V(.28,.60,-.46)}
+ else if(r.punch){right=V(.40,.62,-.84);left=V(-.40,.44,-.30)}
+ else if(r.hold===0){right=V(.46,.50,-.60)}
+ else if(r.hold===1){right=V(.47,.24,-.24)}
+ else if(r.hold===2){right=V(.47,.22,-.22)}
+ else if(r.hold===3){right=V(.46,.18,-.22)}
+ bend(av.arms[0],left)
+ bend(av.arms[1],right,tilt)
 }
 function mpTick(dt){
  if(!mpMode)return
@@ -8997,9 +9015,9 @@ function mpTick(dt){
    if(r.carObj)r.carObj.visible=false
    r.avatar.body.visible=true
    r.avatar.body.position.set(r.x,r.y,r.z);r.avatar.body.rotation.y=r.yaw
-   stride(r.avatar,r.moving?3.9:0,dt)
-   if(r.block){const av=r.avatar;av.arms[0].rotation.x=-1.25;av.arms[0].rotation.z=-.42;av.forearms[0].rotation.x=-1.55}
-   else if(r.punch){const av=r.avatar;av.arms[1].rotation.x=-1.35;av.arms[1].rotation.z=.3;av.forearms[1].rotation.x=-.9}
+   const mv=Math.hypot(tx-r.x,tz-r.z)>.06
+   stride(r.avatar,mv?3.9:0,dt)
+   poseRemoteArms(r)
   }
   if(r.items)setAvatarItems(r.items,v?-1:r.hold)
   r.tag.position.set(r.x,r.y+(v?2.15:2.08),r.z)
@@ -9314,8 +9332,8 @@ function mpDollTick(o,dt){
   o.rig.rotation.x=0
   for(const L of o.legs){L.leg.rotation.set(0,0,0);L.shin.rotation.set(0,0,0);L.foot.rotation.set(0,0,0)}
   o.torso.rotation.set(-.08,0,0);o.head.rotation.set(.05,0,0)
-  o.arms[0].rotation.set(-.95,0,-.42);o.forearms[0].rotation.set(-1.55,0,0)
-  o.arms[1].rotation.set(-.75,0,.42);o.forearms[1].rotation.set(-1.5,0,0)
+  o.arms[0].rotation.set(1.2,0,-.28);o.forearms[0].rotation.set(1.5,0,0)
+  o.arms[1].rotation.set(1.2,0,.28);o.forearms[1].rotation.set(1.5,0,0)
  }else if(pose==='burn'){
   o.rig.rotation.x=0
   pedestrianStride(o,5.5,dt)
@@ -10911,23 +10929,25 @@ function fireTick(dt){
  }
 }
 function prepareThrow(){
- if(!running||driving||(active!==1&&active!==2)||time-throwStart<1.05||using)return
- throwStart=time;throwPending=true;throwKind=active
+ if(!running||driving||(active!==1&&active!==2)||time-throwStart<1.05)return
+ using=0;throwStart=time;throwPending=true;throwKind=active
 }
 function releaseCig(){
  const model=new T.Group()
- const paper=mesh(model,tube,0xe9e7dd,0,0,0,.026,.216,.026);paper.rotation.x=PI/2
- const filter=mesh(model,tube,0xbd753a,0,0,.09,.027,.093,.027);filter.rotation.x=PI/2
- mesh(model,ball,new T.MeshBasicMaterial({color:0xff7a16}),0,0,-.118,.038,.038,.03)
- model.position.copy(hand.getWorldPosition(V()));scene.add(model)
+ const paper=mesh(model,tube,0xf2efe4,0,0,0,.042,.34,.042);paper.rotation.x=PI/2
+ const filter=mesh(model,tube,0xc47a35,0,0,.125,.044,.14,.044);filter.rotation.x=PI/2
+ mesh(model,ball,new T.MeshBasicMaterial({color:0xff8a1a}),0,0,-.185,.075,.075,.06)
+ const fwd=V(-Math.sin(yaw),0,-Math.cos(yaw)),hp=hand.getWorldPosition(V()).addScaledVector(fwd,.3);hp.y+=.06
+ model.position.copy(hp);scene.add(model);model.scale.setScalar(1.25)
  const pr=playerAimRay(),goal=pr.origin.clone().addScaledVector(pr.dir,12)
  let velocity=goal.sub(model.position).normalize().multiplyScalar(13.5)
- velocity.y+=2.3
+ velocity.y+=2.6
  thrown.push({model,velocity,age:0,kind:'cig'})
 }
 function releaseBottle(){
- const model=bottle.clone();model.visible=true
- model.position.copy(hand.getWorldPosition(V()))
+ const model=bottle.clone();model.visible=true;model.scale.setScalar(1.3)
+ const fwd=V(-Math.sin(yaw),0,-Math.cos(yaw)),hp=hand.getWorldPosition(V()).addScaledVector(fwd,.3);hp.y+=.08
+ model.position.copy(hp)
  model.rotation.y=yaw;scene.add(model)
  const pr=playerAimRay(),goal=pr.origin.clone().addScaledVector(pr.dir,12)
  let velocity=goal.sub(model.position).normalize().multiplyScalar(16.5)
@@ -10940,20 +10960,21 @@ function glassTick(dt){
   throwPending=false
   if(throwKind===1)releaseCig();else releaseBottle()
  }
- bottle.visible=active===2&&(throwPending||time-throwStart>.91)
- cig.visible=active===1&&(throwPending||time-throwStart>.91)
+ bottle.visible=active===2&&(throwPending||time-throwStart>.66)
+ cig.visible=active===1&&(throwPending||time-throwStart>.66)
  for(let i=thrown.length-1;i>=0;i--){
   const t=thrown[i],pos=t.model.position,isCig=t.kind==='cig'
-  t.age+=dt;t.model.rotation.x-=dt*(isCig?5.5:13.3)
+  t.age+=dt;t.model.rotation.x-=dt*(isCig?4.2:12.4)
+  const fresh=t.age<.07
   let smashed=false,hitNpc=false
   const n=Math.ceil(dt*120)
   for(let j=0;j<n&&!smashed;j++){
    t.velocity.y-=dt*12/n
    let step=t.velocity.clone().multiplyScalar(dt/n)
    let d=clearPath(pos,step.clone().normalize(),step.length(),isCig?.03:.05)
-   if(d<step.length()-1e-6)smashed=true
+   if(!fresh&&d<step.length()-1e-6)smashed=true
    pos.add(step.setLength(d))
-   if(pos.y<ground(pos.x,pos.z)+(isCig?.03:.13)||t.age>4)smashed=true
+   if(!fresh&&(pos.y<ground(pos.x,pos.z)+(isCig?.03:.13)||t.age>4))smashed=true
    for(let o of people){
     if(o.down)continue
     const v=o.body.position,top=o.crawl?.72*o.body.scale.y:1.89*o.body.scale.y
@@ -10969,8 +10990,8 @@ function glassTick(dt){
    t.smoke=(t.smoke||0)-dt
    if(t.smoke<=0){
     t.smoke=.045
-    burst(pos.clone(),V((rnd()-.5)*.25,.35+rnd()*.2,(rnd()-.5)*.25),.42,.13,0x8d8892,'smoke')
-    if(rnd()<.5)burst(pos.clone(),V((rnd()-.5)*.4,.2+rnd()*.3,(rnd()-.5)*.4),.18,.026,rnd()<.4?0xffd27a:0xff7a1a,'spark')
+    burst(pos.clone(),V((rnd()-.5)*.25,.35+rnd()*.2,(rnd()-.5)*.25),.62,.22,0x9a959e,'smoke')
+    if(rnd()<.7)burst(pos.clone(),V((rnd()-.5)*.4,.2+rnd()*.3,(rnd()-.5)*.4),.24,.045,rnd()<.4?0xffd27a:0xff7a1a,'spark')
    }
   }
   if(smashed){
@@ -12460,19 +12481,28 @@ function pause(){
  if(typeof missionsOpen!=='undefined'&&missionsOpen)toggleMissions(false)
  if(clothOpen)closeClothShop()
  pauseOpen=true;keys={};edgeX=edgeY=0;playerBlocking=false;playerPunch=null;using=0
+ throwPending=false;throwStart=-10
  clearTimeout(msgTimer);$('msg').textContent=''
  clearTimeout(hsTimer);$('hs').classList.remove('show')
  $('pauseMenu').hidden=false;$('hud').hidden=true
  $('pmOptions').hidden=true;$('pmControlsBox').hidden=true
  $('pmSettings').classList.remove('active');$('pmControls').classList.remove('active')
- const lv=$('pmLeave');if(lv)lv.hidden=!(mpMode||mpRole)
+ const lv=$('pmLeave');if(lv)lv.hidden=false
  if(document.pointerLockElement){menuUnlock=true;document.exitPointerLock()}
 }
 function resumeGame(){
  if(!pauseOpen)return
  pauseOpen=false;$('pauseMenu').hidden=true;$('hud').hidden=false
- last=performance.now()
+ prev=performance.now()
  try{canvas.requestPointerLock?.()?.catch(fallback)}catch{fallback()}
+}
+function leaveGame(){
+ running=false;pauseOpen=false;keys={};edgeX=edgeY=0
+ try{setNetMode(false)}catch{}
+ try{localStorage.setItem('ruhrcity-net','single')}catch{}
+ try{stopAllAudio()}catch{}
+ try{if(document.pointerLockElement)document.exitPointerLock()}catch{}
+ location.reload()
 }
 $('pmResume').onclick=resumeGame
 function pmFillControls(){
@@ -12483,14 +12513,18 @@ function pmFillControls(){
 }
 function pmFillOptions(){
  const b=$('pmOptions');if(!b)return
- b.innerHTML='<label class="pmSet"><span>Pause bei Fokusverlust (z. B. Alt-Tab)</span><input type="checkbox" id="pmBlurChk"'+(pauseOnBlur?' checked':'')+'></label>'
+ b.innerHTML='<div class="pmRow"><span>Grafikqualität</span><div class="pmSeg" id="pmQuality">'+presets.map((n,i)=>'<button type="button" data-q="'+i+'"'+(i===quality?' class="active"':'')+'>'+n+'</button>').join('')+'</div></div>'
+ b.innerHTML+='<div class="pmRow"><span>Grafikstil</span><div class="pmSeg" id="pmLook"><button type="button" data-look="0"'+(realistic?'':' class="active"')+'>Aktuell</button><button type="button" data-look="1"'+(realistic?' class="active"':'')+'>Realistisch</button></div></div>'
+ b.innerHTML+='<label class="pmSet"><span>Pause bei Fokusverlust (z. B. Alt-Tab)</span><input type="checkbox" id="pmBlurChk"'+(pauseOnBlur?' checked':'')+'></label>'
  b.innerHTML+='<label class="pmSet"><span>Ton an</span><input type="checkbox" id="pmSoundChk"'+(sound?' checked':'')+'></label>'
+ b.querySelectorAll('#pmQuality button').forEach(btn=>btn.onclick=()=>{chooseGraphics(+btn.dataset.q);pmFillOptions()})
+ b.querySelectorAll('#pmLook button').forEach(btn=>btn.onclick=()=>{setRealistic(btn.dataset.look==='1');pmFillOptions()})
  $('pmBlurChk').onchange=e=>{pauseOnBlur=!!e.target.checked;try{localStorage.setItem('ruhrcity-pauseblur',pauseOnBlur?'1':'0')}catch{}}
  $('pmSoundChk').onchange=e=>{if(!!e.target.checked!==sound)$('sound').click()}
 }
 $('pmControls').onclick=()=>{const b=$('pmControlsBox');const show=b.hidden;if(show)pmFillControls();b.hidden=!show;$('pmOptions').hidden=true;$('pmSettings').classList.remove('active');$('pmControls').classList.toggle('active',show)}
 $('pmSettings').onclick=()=>{const b=$('pmOptions');const show=b.hidden;if(show)pmFillOptions();b.hidden=!show;$('pmControlsBox').hidden=true;$('pmControls').classList.remove('active');$('pmSettings').classList.toggle('active',show)}
-$('pmLeave').onclick=()=>{mpLeaveRoom();resumeGame()}
+$('pmLeave').onclick=()=>leaveGame()
 $('start').onclick=start
 $('bustedBtn').onclick=respawnBusted
 $('sound').onclick=()=>{
@@ -12588,6 +12622,29 @@ function particle(from,to,life,smoke=false){
  if(!smoke){obj.scale.set(.014,.014,from.distanceTo(to));obj.lookAt(to)}else obj.scale.setScalar(.034)
  fx.push({obj,life,max:life,smoke})
 }
+const shotHoles=[]
+function bulletTrace(from,to,life=.16){
+ const len=from.distanceTo(to)
+ if(len<.08)return
+ const obj=mesh(scene,cube,new T.MeshBasicMaterial({color:0xfff0a8,transparent:true,opacity:1,depthWrite:false}),0,0,0)
+ obj.position.lerpVectors(from,to,.5)
+ obj.scale.set(.03,.03,len)
+ obj.lookAt(to)
+ fx.push({obj,life,max:life,tracer:true})
+}
+function addBulletHole(point,dir,parent){
+ const g=new T.Group()
+ const dark=new T.MeshBasicMaterial({color:0x090a0c,transparent:true,opacity:1,side:T.DoubleSide,depthWrite:false})
+ const rim=new T.MeshBasicMaterial({color:0xcac2b0,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false})
+ g.add(new T.Mesh(new T.CircleGeometry(.06,10),dark))
+ const ring=new T.Mesh(new T.RingGeometry(.06,.1,10),rim);ring.position.z=.001;g.add(ring)
+ const p=point.clone().addScaledVector(dir,-.015)
+ g.position.copy(p);g.lookAt(p.clone().sub(dir))
+ scene.add(g);g.updateMatrixWorld(true)
+ if(parent){parent.updateWorldMatrix(true,false);parent.attach(g)}
+ shotHoles.push({obj:g,mats:[dark,rim],base:[1,.6],age:0,life:9})
+ if(shotHoles.length>48){const old=shotHoles.shift();if(old.obj.parent)old.obj.parent.remove(old.obj);old.mats.forEach(m=>m.dispose())}
+}
 function addGlassHole(c,point){
  const lp=c.body.worldToLocal(point.clone())
  const g=new T.Group();g.position.copy(lp)
@@ -12649,18 +12706,33 @@ function shoot(){
   const inter=caster.intersectObject(r.avatar.rig,true)[0]
   if(inter&&inter.distance<dist){mpTarget=r;target=null;dist=inter.distance;targetPoint=inter.point.clone()}
  }
- const from=flash.getWorldPosition(V()),to=origin.addScaledVector(dir,dist),delta=to.clone().sub(from)
+ const from=flash.getWorldPosition(V()),to=origin.clone().addScaledVector(dir,dist),delta=to.clone().sub(from)
  let clear=clearPath(from,delta.clone().normalize(),delta.length())
  if(clear<delta.length()-.035){target=null;mpTarget=null;to.copy(from).addScaledVector(delta.normalize(),clear)}
- if(glassBlocked&&nearestGlassD<dist)dist=nearestGlassD
+ let carHit=null
+ if(glassBlocked&&nearestGlassD<dist){dist=nearestGlassD;to.copy(origin).addScaledVector(dir,dist)}
  if(bodyHit&&bodyHit.d<dist+.8&&!target&&!mpTarget&&!glassBlocked&&!(nearestGlassD<bodyHit.d+.18)){
-  dist=bodyHit.d;to.copy(bodyHit.point);damageCar(bodyHit.c,bodyHit.point,1)
+  dist=bodyHit.d;to.copy(bodyHit.point);carHit=bodyHit.c;damageCar(bodyHit.c,bodyHit.point,1)
   if(bodyHit.c===driving)damagePlayer(6)
+ }
+ if(!target&&!mpTarget&&!glassBlocked&&!carHit&&dist>=89.5&&clear>=delta.length()-.035&&dir.y<-.01){
+  for(let t=1;t<=120;t++){
+   const gx=origin.x+dir.x*t,gz=origin.z+dir.z*t
+   if(origin.y+dir.y*t<=ground(gx,gz)+.01){dist=t;to.copy(origin).addScaledVector(dir,t);break}
+  }
  }
  if(target)hitPerson(target,targetPoint,targetObj,dir)
  else if(mpTarget){bloodSpray(targetPoint,dir,1.2);hit=time;if(mpOutbox.length<40)mpOutbox.push({type:'hit',target:mpTarget.id,px:+targetPoint.x.toFixed(2),py:+targetPoint.y.toFixed(2),pz:+targetPoint.z.toFixed(2)})}
- else hitCar(to)
- particle(from,to,.075)
+ else{
+  hitCar(to)
+  if(carHit)addBulletHole(to,dir,carHit.body)
+  else if(!glassBlocked&&dist<89.5)addBulletHole(to,dir,null)
+  if(!glassBlocked||carHit){
+   burst(to.clone().addScaledVector(dir,-.05),dir.clone().multiplyScalar(-1.1).add(V(0,.32,0)),.3,.3,0xbdb5a6,'smoke')
+   for(let k=0;k<4;k++)burst(to.clone(),V(-dir.x*(1.2+rnd())+(rnd()-.5)*1.6,.5+rnd()*1.3,-dir.z*(1.2+rnd())+(rnd()-.5)*1.6),.13,.045+rnd()*.04,0xffd27a,'spark')
+  }
+ }
+ bulletTrace(from,to,.16)
  if(mpMode&&mpOutbox.length<40)mpOutbox.push({type:'shot',fx:+from.x.toFixed(2),fy:+from.y.toFixed(2),fz:+from.z.toFixed(2),tx:+to.x.toFixed(2),ty:+to.y.toFixed(2),tz:+to.z.toFixed(2)})
 }
 canvas.oncontextmenu=e=>e.preventDefault()
@@ -12669,7 +12741,7 @@ window.addEventListener('mousedown',e=>{
  if(!running||pauseOpen||bigMapOpen||bustedState||clothOpen||(typeof missionsOpen!=='undefined'&&missionsOpen))return
  const t=e.target
  if(t&&t.closest&&t.closest('button,input,a,#screen,#busted,#bigmap,#mpPanel,#cloth,#missions,#pauseMenu'))return
- if(everLocked&&!locked&&!bustedState&&canvas.requestPointerLock){try{canvas.requestPointerLock()?.catch(()=>{})}catch{};return}
+ if(everLocked&&!locked&&!bustedState&&canvas.requestPointerLock){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
  if(e.button===0){if(tankDrive){tankFire();return}if(fistsMode&&!driving)playerPunchStart();else useItem()}
  else if(e.button===2&&!tankDrive){if(fistsMode&&!driving)playerBlocking=true;else prepareThrow()}
 })
@@ -13367,6 +13439,12 @@ function tick(dt){
  f.obj.material.opacity=f.life/f.max*(f.smoke?.42:.85)
  if(f.smoke){if(f.drift)f.obj.position.addScaledVector(f.drift,dt);f.obj.position.y+=dt*.44;f.obj.position.x+=dt*.06;f.obj.scale.addScalar(dt*.145)}
  }
+ for(let i=shotHoles.length-1;i>=0;i--){
+  const h=shotHoles[i];h.age+=dt
+  if(h.age>=h.life||!h.obj.parent){if(h.obj.parent)h.obj.parent.remove(h.obj);h.mats.forEach(m=>m.dispose());shotHoles.splice(i,1);continue}
+  const a=clamp((h.life-h.age)/1.2,0,1)
+  h.mats[0].opacity=h.base[0]*a;h.mats[1].opacity=h.base[1]*a
+ }
  for(const c of cars){
   if(c.model&&c.model.visible){
    if(c.visualWheels&&c.visualWheels.length)animateDetailedWheels(c,dt)
@@ -13592,7 +13670,7 @@ function frame(t){
  const raw=Math.max(.001,(t-prev)/1000);prev=t
  let dt=clamp(raw,.001,.05)
  frameAvg=frameAvg*.94+Math.min(raw,.25)*1000*.06;frameCount++
- try{tick(dt)}catch(e){console.error('tick',e)}
+ if(!pauseOpen)try{tick(dt)}catch(e){console.error('tick',e)}
  dynT+=raw;dynCooldown=Math.max(0,dynCooldown-raw)
  if(dynT>.7&&dynCooldown<=0){
   dynT=0
