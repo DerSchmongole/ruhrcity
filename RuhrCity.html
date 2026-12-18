@@ -10955,7 +10955,7 @@ function releaseBottle(){
     thrown.push({model,velocity,age:0,kind:'bottle'})
 }
 function glassTick(dt){
- if(throwPending&&((active!==1&&active!==2)||driving)){throwPending=false;throwStart=-10}
+ if(throwPending&&((active!==1&&active!==2)||active!==throwKind||driving)){throwPending=false;throwStart=-10}
  if(throwPending&&time-throwStart>.226){
   throwPending=false
   if(throwKind===1)releaseCig();else releaseBottle()
@@ -12482,12 +12482,13 @@ function pause(){
  if(clothOpen)closeClothShop()
  pauseOpen=true;keys={};edgeX=edgeY=0;playerBlocking=false;playerPunch=null;using=0
  throwPending=false;throwStart=-10
+ if(motor){try{motor.g.gain.setTargetAtTime(0,audio.currentTime,.03)}catch{}}
+ if(siren){try{siren.g.gain.setTargetAtTime(0,audio.currentTime,.03)}catch{}}
  clearTimeout(msgTimer);$('msg').textContent=''
  clearTimeout(hsTimer);$('hs').classList.remove('show')
  $('pauseMenu').hidden=false;$('hud').hidden=true
  $('pmOptions').hidden=true;$('pmControlsBox').hidden=true
  $('pmSettings').classList.remove('active');$('pmControls').classList.remove('active')
- const lv=$('pmLeave');if(lv)lv.hidden=false
  if(document.pointerLockElement){menuUnlock=true;document.exitPointerLock()}
 }
 function resumeGame(){
@@ -12499,7 +12500,6 @@ function resumeGame(){
 function leaveGame(){
  running=false;pauseOpen=false;keys={};edgeX=edgeY=0
  try{setNetMode(false)}catch{}
- try{localStorage.setItem('ruhrcity-net','single')}catch{}
  try{stopAllAudio()}catch{}
  try{if(document.pointerLockElement)document.exitPointerLock()}catch{}
  location.reload()
@@ -12643,7 +12643,12 @@ function addBulletHole(point,dir,parent){
  scene.add(g);g.updateMatrixWorld(true)
  if(parent){parent.updateWorldMatrix(true,false);parent.attach(g)}
  shotHoles.push({obj:g,mats:[dark,rim],base:[1,.6],age:0,life:9})
- if(shotHoles.length>48){const old=shotHoles.shift();if(old.obj.parent)old.obj.parent.remove(old.obj);old.mats.forEach(m=>m.dispose())}
+ if(shotHoles.length>48)removeShotHole(shotHoles.shift())
+}
+function removeShotHole(h){
+ if(h.obj.parent)h.obj.parent.remove(h.obj)
+ h.obj.traverse(o=>{if(o.geometry)o.geometry.dispose()})
+ h.mats.forEach(m=>m.dispose())
 }
 function addGlassHole(c,point){
  const lp=c.body.worldToLocal(point.clone())
@@ -13441,7 +13446,7 @@ function tick(dt){
  }
  for(let i=shotHoles.length-1;i>=0;i--){
   const h=shotHoles[i];h.age+=dt
-  if(h.age>=h.life||!h.obj.parent){if(h.obj.parent)h.obj.parent.remove(h.obj);h.mats.forEach(m=>m.dispose());shotHoles.splice(i,1);continue}
+  if(h.age>=h.life||!h.obj.parent){removeShotHole(h);shotHoles.splice(i,1);continue}
   const a=clamp((h.life-h.age)/1.2,0,1)
   h.mats[0].opacity=h.base[0]*a;h.mats[1].opacity=h.base[1]*a
  }
@@ -13670,7 +13675,8 @@ function frame(t){
  const raw=Math.max(.001,(t-prev)/1000);prev=t
  let dt=clamp(raw,.001,.05)
  frameAvg=frameAvg*.94+Math.min(raw,.25)*1000*.06;frameCount++
- if(!pauseOpen)try{tick(dt)}catch(e){console.error('tick',e)}
+ if(!pauseOpen)tick(dt)
+ else{mpTick(dt);renderer.render(scene,camera)}
  dynT+=raw;dynCooldown=Math.max(0,dynCooldown-raw)
  if(dynT>.7&&dynCooldown<=0){
   dynT=0
