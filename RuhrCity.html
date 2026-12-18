@@ -10883,6 +10883,7 @@ function fireTick(dt){
   if(i===wrecks.length-1)blastLight.intensity=age<1.2?88*Math.exp(-age*3.5):0
   if(age>16){
    c.wreck=false;c.loose=false;c.vx=0;c.vz=0;c.yawRate=0;c.body.children[0].material=carBodyMaterial()
+   if(c.disabled&&!c.towed&&!c.towRequested&&!c._scrapped)requestTow(c,2)
    wrecks.splice(i,1);continue
   }
   if(time>w.next&&age<10){
@@ -12541,7 +12542,7 @@ window.onkeydown=e=>{
 }
 window.onkeyup=e=>keys[e.code]=false
 window.addEventListener('wheel',e=>{
- if(!running||pauseOpen||driving||bigMapOpen||clothOpen||bustedState||(typeof missionsOpen!=='undefined'&&missionsOpen))return
+ if(!running||pauseOpen||driving||tankDrive||bigMapOpen||clothOpen||bustedState||(typeof missionsOpen!=='undefined'&&missionsOpen))return
  if(!e.target||e.target.id!=='game'&&document.pointerLockElement!==canvas)return
  e.preventDefault();cycleEquipment(e.deltaY>=0?1:-1)
 },{passive:false})
@@ -13041,7 +13042,7 @@ function minimap(){
 }
 let minimapT=0,bigMapT=0,lodT=0,npcSpawnT=2.5
 // --- Panzer hinter der Polizeiwache (Modell: "Leopard 2A4M Main Battle Tank") ---
-const TANK_SPOT={x:-29,z:-19,angle:0}
+const TANK_SPOT={x:STATION.x-10,z:STATION.z,angle:0}
 const TANK_DATA=window.__RUHR_TANK
 const TANK_RANGE=240,TANK_SHELL_SPEED=110
 function tankTex(src,track){const t=new T.TextureLoader().load(src);t.colorSpace=T.SRGBColorSpace;if(track)t.wrapS=t.wrapT=T.RepeatWrapping;try{t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())}catch{}return t}
@@ -13068,6 +13069,7 @@ const tankShadow=mesh(tankBodyG,plane,carShadow,0,.055,0,4.0,8.0,1);tankShadow.r
 const TANK_DRIVE={...DRIVE,maxSpeed:9.5,maxReverse:4.2,accel:4.4,reverseAccel:2.6,brakeDecel:11,drag:.1,rolling:.8,engineBrake:1.2,gripNormal:11,gripPowerSlide:11,gripHandbrake:6,powerSlideSpeed:99,steerRate:2.6,maxSteerAngle:.85,steerFalloffStart:4,highSpeedSteer:.55,wheelBase:4.2,yawResponse:3.2,maxYawRate:.85,driftMinSpeed:99,driftMinAngle:9,halfWidth:1.62,halfLength:3.2,restitution:.04}
 const tank={x:TANK_SPOT.x,z:TANK_SPOT.z,y:ground(TANK_SPOT.x,TANK_SPOT.z)-.013,angle:TANK_SPOT.angle,vx:0,vz:0,yawRate:0,steer:0,speed:0,vRight:0,slip:0,contact:false,fireCd:0,recoil:0,roll:0,smokeT:0}
 tank.bounds=addBox(tank.x,tank.z,3.4,6.8,tank.angle,2.5);tank.bounds.car=tank
+tank._navX=tank.x;tank._navZ=tank.z
 tankGroup.position.set(tank.x,tank.y,tank.z);tankGroup.rotation.y=tank.angle
 let tankDrive=false
 const tankShells=[],tankGuards=[]
@@ -13117,7 +13119,7 @@ function enterTank(){
  if(tankDrive||driving)return
  tankDrive=true;keys={};playerBlocking=false;playerPunch=null;sprint=0;using=0;edgeX=edgeY=0
  player.body.visible=false
- $('reticle').hidden=true;$('tankAim').hidden=false
+ $('reticle').hidden=true;$('tankAim').hidden=false;$('inv').hidden=true
  yaw=tank.angle;pitch=-.18;front=false
  msg('Panzer gestartet · W/S fahren · A/D lenken · Maus zielt · Linksklick schießen · F aussteigen')
  tankAlert('Panzer gestohlen','Die Beamten: „Hey! Sofort aus dem Panzer aussteigen!"')
@@ -13132,20 +13134,23 @@ function exitTank(){
   if(!blocked(x,z,.36)){px=x;pz=z;break}
  }
  p.set(px,ground(px,pz),pz);player.body.position.copy(p);player.body.rotation.y=yaw
- player.body.visible=true;tankDrive=false;front=false;yaw=tank.angle;pitch=-.15;edgeX=edgeY=0;$('tankAim').hidden=true;equip(active)
+ player.body.visible=true;tankDrive=false;front=false;yaw=tank.angle;pitch=-.15;edgeX=edgeY=0;$('tankAim').hidden=true;$('inv').hidden=false;equip(active)
 }
 function tankTick(dt){
  const throttle=Number(!!keys.KeyW),brake=Number(!!keys.KeyS)
  const steer=Number(!!keys.KeyA)-Number(!!keys.KeyD)
  const prevAngle=tank.angle
  const impact=stepDrive(tank,{throttle,brake,steer,handbrake:!!keys.Space},dt,obsNear(tank.x,tank.z,16),TANK_DRIVE)
+ if(!throttle&&!brake&&Math.abs(steer)>.1&&Math.hypot(tank.vx,tank.vz)<.9){tank.angle+=steer*1.05*dt;tank.yawRate=steer*1.05;tank.speed=0}
  Object.assign(tank.bounds,{x:tank.x,z:tank.z,angle:tank.angle})
+ if(Math.hypot(tank.x-tank._navX,tank.z-tank._navZ)>2){tank._navX=tank.x;tank._navZ=tank.z;markNavDirty()}
  if(typeof yaw==='number'&&tank.angle!==prevAngle)yaw+=tank.angle-prevAngle
  const gy=ground(tank.x,tank.z)-.013
  tank.y+=(gy-tank.y)*(1-Math.exp(-dt*10))
  tank.body=tankGroup
  tankGroup.position.set(tank.x,tank.y,tank.z);tankGroup.rotation.y=tank.angle
- if(tankTrackTex)tankTrackTex.offset.y=(tankTrackTex.offset.y-tank.speed*dt*3.9)%1
+ const trackSpd=tank.speed+(Math.abs(tank.steer)>.05?Math.abs(tank.yawRate)*1.6:0)
+ if(tankTrackTex)tankTrackTex.offset.y=(tankTrackTex.offset.y-trackSpd*dt*3.9)%1
  tank.recoil=Math.max(0,tank.recoil-dt*3.2)
  tankBodyG.position.z=tank.recoil*.38
  if(impact>2.5){shake=Math.max(shake,clamp(impact*.05,.08,.4));crashSound(clamp(impact/14,.1,.6))}
@@ -13231,7 +13236,7 @@ function tankExplode(x,y,z){
   if(d<R)damageCar(c,V(c.x+(x-c.x)*.25,1.05,c.z+(z-c.z)*.25),Math.max(1,4.8-d*.55),6,{})
  }
  for(const o of people){
-  if(o.down||o.dead||o===player||!o.body.visible||(o.isCop&&o.copState==='car'))continue
+  if(o.down||o.dead||o===player||o.guardPost||!o.body.visible||(o.isCop&&o.copState==='car'))continue
   const q=o.body.position,d=Math.hypot(q.x-x,q.z-z)
   if(d>=R||Math.abs(q.y-y)>4.5)continue
   const dir=V(q.x-x,0,q.z-z);if(dir.lengthSq()<1e-4)dir.set(1,0,0);dir.normalize()
@@ -13264,7 +13269,7 @@ function explodeCar(c,opts={}){
   else damageCar(o,V(o.x+(x-o.x)*.25,1.05,o.z+(z-o.z)*.25),Math.max(1,2.6-d*.25),5,{})
  }
  for(const o of people){
-  if(o.down||o.dead||o===player||!o.body.visible||(o.isCop&&o.copState==='car'))continue
+  if(o.down||o.dead||o===player||o.guardPost||!o.body.visible||(o.isCop&&o.copState==='car'))continue
   const q=o.body.position,d=Math.hypot(q.x-x,q.z-z)
   if(d>=R||Math.abs(q.y-y)>4.5)continue
   const dir=V(q.x-x,0,q.z-z);if(dir.lengthSq()<1e-4)dir.set(1,0,0);dir.normalize()
@@ -13290,7 +13295,7 @@ function tankShellTick(dt){
    const gy=ground(s.pos.x,s.pos.z)+.12
    if(s.pos.y<=gy){hit={x:s.pos.x,y:gy,z:s.pos.z};break}
    for(const o of people){
-    if(o.down||o.dead||o===player||!o.body.visible||(o.isCop&&o.copState==='car'))continue
+    if(o.down||o.dead||o===player||o.guardPost||!o.body.visible||(o.isCop&&o.copState==='car'))continue
     const q=o.body.position
     if(Math.abs(q.x-s.pos.x)<1.05&&Math.abs(q.z-s.pos.z)<1.05&&s.pos.y>q.y&&s.pos.y<q.y+2.2){hit={x:s.pos.x,y:Math.max(q.y+.9,s.pos.y),z:s.pos.z};break}
    }
