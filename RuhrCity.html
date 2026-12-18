@@ -178,6 +178,47 @@ kbd:last-of-type{margin-right:.45em}
 #cloth #clothClose{background:none;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:9px 18px;cursor:pointer;font:600 14px "Segoe UI",Arial;margin-top:6px}
 #cloth #clothClose:hover{border-color:var(--gold);color:var(--gold)}
 #fade{position:fixed;inset:0;background:#05070b;opacity:0;pointer-events:none;z-index:30;transition:none}
+
+/* Overlay-Maus: Mauszeiger bleibt in Karte und Kleidershop sichtbar und benutzbar */
+#bigmap,#cloth{pointer-events:auto;cursor:default}
+#cloth button,#bigmap canvas{cursor:pointer}
+#bigmap canvas{cursor:crosshair}
+#missionsHud{position:absolute;right:3%;top:calc(4% + 132px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(340px,34vw);pointer-events:none}
+.mhCard{background:#101319c8;border:1px solid #ffffff2b;border-left:3px solid var(--gold);border-radius:7px;padding:7px 11px;text-align:right;line-height:1.28;max-width:100%}
+.mhCard b{display:block;font:normal 17px/1.15 var(--display);letter-spacing:.04em;color:var(--gold);text-transform:uppercase}
+.mhCard span{display:block;font-size:12.5px;font-weight:600;color:#eceff5}
+.mhCard small{display:block;font-size:12px;font-weight:700;color:#ffd76a}
+.mhCard small .warn{color:#ff8a7a}
+.mhHint{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.75;background:#101319b0;padding:3px 8px;border-radius:5px}
+#missions{position:fixed;inset:0;background:#0a0d13f7;z-index:80;display:flex;flex-direction:column;align-items:center;padding:3vh 3vw 2vh;gap:10px;text-shadow:none;font-family:"Segoe UI",Arial,sans-serif;cursor:default;pointer-events:auto}
+#missions[hidden]{display:none}
+#missions h2{margin:0;font:normal clamp(30px,4.4vw,58px)/1 var(--display);letter-spacing:.05em;transform:skew(-6deg);color:var(--gold)}
+#missions .mTop{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;justify-content:center;text-align:center}
+#missions .mTop small{font-size:13px;font-weight:700;letter-spacing:.06em;color:#b9f6c4}
+#missions .mCols{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(1220px,96vw);flex:1;min-height:0}
+#missions .mCol{display:flex;flex-direction:column;gap:9px;min-height:0}
+#missions h3{margin:0 0 2px;font:700 13px/1 "Segoe UI",Arial;letter-spacing:.14em;text-transform:uppercase;color:#98a3b4}
+#missions .mList{display:flex;flex-direction:column;gap:9px;overflow:auto;padding-right:4px}
+.mCard2{display:flex;gap:12px;background:#141a24;border:1px solid #ffffff26;border-radius:10px;padding:11px 12px;align-items:stretch}
+.mCard2.active{border-color:#ffcb3266;background:#171d26}
+.mCard2 .mPhoto{width:86px;height:108px;flex:none;border-radius:7px;border:2px solid #ffffff40;object-fit:cover;background:#0d1118;box-shadow:0 3px 10px #0009}
+.mCard2 .mPhoto.gen{display:grid;place-items:center;font-size:38px;color:#ffd76a;border-style:dashed}
+.mCard2 .mBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mCard2 .mType{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8fa0b8}
+.mCard2 .mTitle{font:normal 21px/1.05 var(--display);letter-spacing:.04em;color:var(--gold);text-transform:uppercase}
+.mCard2 .mDesc{font-size:13.5px;font-weight:500;line-height:1.35;color:#e7ebf2}
+.mCard2 .mWhere{font-size:12.5px;font-weight:700;color:#ffd76a}
+.mCard2 .mAct{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding-top:5px}
+.mBtn{border:1px solid #ffffff4d;background:#1c2027;color:#fff;border-radius:6px;padding:7px 13px;font:700 13px "Segoe UI",Arial;cursor:pointer;white-space:nowrap}
+.mBtn:hover{border-color:var(--gold);color:var(--gold)}
+.mBtn.go{border-color:#ffe08a;background:linear-gradient(#ffd24a,#e2a91f);color:#17130a}
+.mBtn.go:hover{color:#17130a;filter:brightness(1.08)}
+.mBtn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.mReward{font:normal 20px/1 var(--display);color:#b9f6c4;letter-spacing:.03em}
+.mMeta{font-size:12px;font-weight:600;color:#a9b6c8}
+.mEmpty{font-size:13px;color:#8a97a8;padding:10px 4px}
+#missionsClose{align-self:center}
+@media(max-width:820px){#missions .mCols{grid-template-columns:1fr;overflow:auto}#missions{overflow:auto}}
 </style>
 </head>
 <body>
@@ -190,10 +231,11 @@ kbd:last-of-type{margin-right:.45em}
 <div id="pause"><div id="money">30 $</div><div id="stars" hidden><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div><kbd>ESC</kbd> Pause</div>
 <canvas id="map" width="320" height="320"></canvas>
 <div id="reticle"></div>
+<div id="missionsHud"></div>
 <div id="hs"><div class="hs-band"><i></i><b>HEADSHOT</b><i></i></div><div class="hs-sub">Kopftreffer</div></div>
 <div id="msg" role="status"></div>
 <div id="callHud" hidden></div>
-<div id="bigmap" hidden><canvas id="bigmapCanvas" width="900" height="900"></canvas><div id="bmSearch"></div><div class="bmInfo"><span><i style="background:#ffcb32"></i>Spieler</span><span><i style="background:#a7cfdf"></i>Autos</span><span><i style="background:#ff2d3a"></i>Polizei</span><span><i style="background:#2d6bff"></i>Wache</span><span><i style="background:#d9a021"></i>Garage</span><span><i style="background:#67e8ff"></i>Ping</span><span><i style="background:#ff2d3a;opacity:.35"></i>Suchgebiet</span><span><i style="background:#ff2d3a;opacity:.7"></i>Wahrscheinlichkeit</span><span><i style="background:#ffcb32;border-radius:50%"></i>Suchziel</span><span><i style="background:#ffffff"></i>Absperrung</span><span><i style="background:#ffb347"></i>Suchzelle</span><span><i style="background:#67e8ff"></i>Fußstreife</span><small>Klick = Ping · M / ESC = schließen</small></div></div>
+<div id="bigmap" hidden><canvas id="bigmapCanvas" width="900" height="900"></canvas><div id="bmSearch"></div><div class="bmInfo"><span><i style="background:#ffcb32"></i>Spieler</span><span><i style="background:#a7cfdf"></i>Autos</span><span><i style="background:#ff2d3a"></i>Polizei</span><span><i style="background:#2d6bff"></i>Wache</span><span><i style="background:#d9a021"></i>Garage</span><span><i style="background:#67e8ff"></i>Ping</span><span><i style="background:#ff2d3a;opacity:.35"></i>Suchgebiet</span><span><i style="background:#ff2d3a;opacity:.7"></i>Wahrscheinlichkeit</span><span><i style="background:#ffcb32;border-radius:50%"></i>Suchziel</span><span><i style="background:#ffffff"></i>Absperrung</span><span><i style="background:#ffb347"></i>Suchzelle</span><span><i style="background:#67e8ff"></i>Fußstreife</span><span><i style="background:#ffb347;border-radius:50%"></i>Auftragsziel</span><small>M / ESC = schließen</small></div></div>
 <div id="prompt" hidden=""><kbd id="promptKey">F</kbd><span id="promptText"></span></div>
 <div id="cloth" hidden><h3>Kleidershop</h3><div id="clothMoney"></div><div class="lbl">Komplettes Outfit wechseln</div><div class="row" id="clothOutfits"></div><div class="lbl">Frisur wechseln</div><div class="row" id="clothHairs"></div><button type="button" id="clothClose">Schließen (B)</button></div>
 <div id="dash" hidden=""><div><span id="speed">0</span> km/h</div><small>W Gas · S Bremsen / zurück</small><small>A / D Lenken · Leertaste Handbremse</small><small>F Aussteigen</small></div>
@@ -206,6 +248,14 @@ kbd:last-of-type{margin-right:.45em}
 </div><div id="action"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="18" rx="6"></rect><path fill="currentColor" d="M1 9V7q0-6 6-6v8z"></path></svg><span id="actionText">Boxen · Linksklick schlagen, Rechtsklick blocken</span></div></div>
 </div>
 <div id="fade"></div>
+<div id="missions" hidden>
+<div class="mTop"><h2>MISSIONEN</h2><small id="msStats"></small></div>
+<div class="mCols">
+<div class="mCol"><h3>Aktive Aufträge</h3><div class="mList" id="msActive"></div></div>
+<div class="mCol"><h3>Neue Aufträge</h3><div class="mList" id="msOffers"></div></div>
+</div>
+<button type="button" class="mBtn" id="missionsClose">Schließen (J / ESC)</button>
+</div>
 <div id="busted" hidden>
 <h2>ERWISCHT</h2>
 <p id="bustedSub">Die Polizei hat dich festgenommen.</p>
@@ -251,7 +301,7 @@ kbd:last-of-type{margin-right:.45em}
 <div><kbd>Linksklick</kbd> Benutzen · Schlagen</div><div><kbd>E</kbd> / <kbd>Mausrad</kbd> Fäuste · Waffe · Zigarette · Schnaps</div>
 <div><kbd>Q</kbd> Fäuste / Waffe</div><div><kbd>M</kbd> Karte</div>
 <div><kbd>Rechtsklick</kbd> Blocken · Zigarette / Schnaps werfen</div><div><kbd>V</kbd> Frontansicht (Bewegen &amp; Interagieren bleibt aktiv)</div>
-<div><kbd>Esc</kbd> Pause</div>
+<div><kbd>J</kbd> Missionen</div><div><kbd>Esc</kbd> Pause</div>
 </div>
 </div>
 <div id="info"></div><div style="position:absolute;left:4vw;bottom:1vh;font-size:12px"><a style="color:#ddd" href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6">Ferrari 458 Italia · vicent091036</a> · <a style="color:#ddd" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · für Ruhr City angepasst · <a style="color:#ddd" href="https://github.com/librecorsa/librecorsa/blob/main/CREDITS.md">AMG und BMW · LibreCorsa</a> · <a style="color:#ddd" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a style="color:#ddd" href="https://github.com/JaronKBragg7337/spectral-gt-rs">Spectral GT RS · CC0</a> · <a style="color:#ddd" href="https://mint.gg/free-3d-models/collection/vehicles-and-transport/realistic">Mint.gg (CC0)</a></div>
@@ -1360,6 +1410,8 @@ function garageBuilding(x,z){
  }
  // Schild und Zone
  labelPlane(1.9,.45,'#d9a021','#1b1d22','PRIVATGARAGE',-13.4,2.35,7.36,0)
+ // Dach-Kollider ueber dem Markt (Decke bei 3,30 m): Kamera bleibt unter dem Dach.
+ addBox(-13,13,11.8,11.8,0,60,3.05)
  CUSTOM_ROOMS.push({id:'garage',name:'Privatgarage',x1:-18.6,z1:7.36,x2:-7.36,z2:18.64,cx:-13,cz:13,light:0xffe9c9,power:34})
  // Hof vor dem Tor
  B(0x333842,GARAGE.bayX-.25,.108,GARAGE.bayZ,3.6,.018,4.6)
@@ -1560,6 +1612,8 @@ function buildSupermarket(x,z,back){
  labelPlane(1.8,.6,'#1f7a3d','#ffffff','SUPERMARKT',left+wt+.04,2.75,-105.4,PI/2)
  // Kassierer
  makeVendor(100.35,-104.95,PI,{shirt:0x2f7a4c,pants:0x242b33,cap:0x1f5635,brim:0x1f5635,apron:0x1f5635,accent:0xf6f1df,skin:0xc98f68,hair:0x241a15,badge:true})
+ // Dach-Kollider ueber dem Supermarkt (Decke bei 3,30 m).
+ addBox(bx,bz,W,D,0,60,3.12)
  CUSTOM_ROOMS.push({id:'super',name:'Supermarkt',x1:left+wt,z1:rz+wt,x2:right-wt,z2:fz-.05,cx:bx,cz:bz,light:0xf2f7ff,power:36})
 }
 
@@ -1736,6 +1790,8 @@ function block(x,z){
  ob=addWall(X+segU,Z+sz*off,segW,wt,0);ob.shop=bld
  ob=addWall(X,Z+sz*off,lintelW,wt,lintelY);ob.shop=bld
  ob=addWall(X,Z-sz*off,12,wt,0);ob.shop=bld
+ // Dach-Kollider: Die Kamera kann nicht durch Decke oder Dach des Hauses fahren.
+ const roofCol=addBox(X,Z,12.04,12.04,0,h+.5,3.6);roofCol.roof=bld
  // Möbel-Hitboxen aus dem Ladenlayout (Mittelachsen bleiben frei).
  const tpl=makeShopTemplate(bld.type)
  for(const c of tpl.cs){const fb=addBox(X+c.x*sx,Z+c.z*sz,c.w,c.d,0,c.h);fb.shop=bld}
@@ -1860,6 +1916,8 @@ function policeStation(x,z){
  for(let i=0;i<4;i++){const px=-18.1+i*.72;B(0xe8e2d2,px,1.72,-13.345,.5,.56,.025);B(0x4c5560,px,1.82,-13.365,.34,.3,.02)}
  labelPlane(2.2,.55,'#26303b','#f2f5f8','HINWEISE',-24.67,2.1,-16.4,PI/2)
  // Zone und Licht
+ // Dach-Kollider ueber der ganzen Wache (Decke bei 3,44 m): Kamera bleibt drinnen.
+ addBox(-19,-19,11.72,11.72,0,60,3.24)
  CUSTOM_ROOMS.push({id:'zelle',name:'Zelle',x1:-24.68,z1:-24.68,x2:-20.34,z2:-18.9,cx:-22.5,cz:-21.8,light:0xdce9ff,power:30})
  CUSTOM_ROOMS.push({id:'polizei',name:'Polizeiwache',x1:-24.7,z1:-24.7,x2:-13.3,z2:-13.3,cx:-19,cz:-19,light:0xe6efff,power:36})
 }
@@ -3678,6 +3736,8 @@ function buildKfcInterior(design){
  labelPlane(1.3,.55,'#2a2228','#fff1d8','FRIED CHICKEN',8.3,2.45,18.64,PI)
  // Verkaeufer
  makeVendor(17.35,10.95,PI/2,{shirt:0xf4efe2,pants:0x262b34,cap:red,brim:red,apron:red,accent:cream,skin:0xd8a27a,hair:0x2a1d18,badge:true,scale:.95})
+ // Dach-Kollider ueber dem KFC (Decke bei 3,42 m): Kamera bleibt unter der Decke.
+ addBox(13,13,12.04,12.04,0,60,3.16)
  CUSTOM_ROOMS.push({id:'kfc',name:'KFC',x1:7.05,z1:7.05,x2:18.95,z2:18.95,cx:13,cz:13,light:0xffd9a8,power:36})
 }
 
@@ -4362,20 +4422,29 @@ function pedestrian(){
  const shadow=mesh(body,tube,npcShade,0,.021,0,.61,.004,.48)
  const arms=[],legs=[],forearms=[]
  const trim=(c,f)=>new T.Color(c).multiplyScalar(f)
- const slim=rnd()<.48, jacket=rnd()<.49, hoodie=!jacket&&rnd()<.58, short=!jacket&&!hoodie
- const width=(slim?.89:1.01)+rnd()*.12, hip=slim?.105:.101
+ const slim=rnd()<.46
+ const outerRoll=rnd(),outer=outerRoll<.33?'jacket':outerRoll<.54?'hoodie':outerRoll<.7?'coat':'shirt'
+ const jacket=outer==='jacket',hoodie=outer==='hoodie',short=outer==='shirt',coat=outer==='coat'
+ const width=(slim?.89:1.01)+rnd()*.14, hip=slim?.105:.101
  const [top,under,pants]=pick([
   [0x426789,0xf6f4e9,0x252c38],[0x944638,0xedd9bc,0x283d58],
   [0x287a74,0xfffcf2,0x252231],[0x343f3c,0xe8b562,0x617491],
   [0xd29941,0x282e37,0x364763],[0xc7a483,0x211c28,0x403b42],
   [0x684967,0xf6e8cd,0x2e2d39],[0x28455c,0x98bdcd,0x978370],
   [0xc75b50,0xf4dbc3,0x30435a],[0xe9dfcc,0x5a3039,0x555b60],
-  [0x647044,0x232327,0x242a38],[0x242637,0xc48b7b,0x4c677f]
+  [0x647044,0x232327,0x242a38],[0x242637,0xc48b7b,0x4c677f],
+  [0x3d4f8f,0xf2f0e6,0x1e2129],[0x7a2f4d,0xe9d7bd,0x2e3440],
+  [0x1f6b5e,0x33363d,0x22252c],[0xb8b1a2,0x3c2c3f,0x3b4a63]
  ])
- const face=pick([0xf1c4a0,0x935437,0x643824,0xbb7853,0xde9f73,0xeeb38b,0xc18b60,0xf2cfb4])
- const hair=pick([0x39211c,0x211b1a,0x191720,0x473027,0x9b6039,0xba8d55,0x5e3522,0x7b736d])
- const style=slim?pick(['bob','bun','long','wave']):pick(['crop','crop','wave','curl'])
- const beard=!slim&&rnd()<.42,glasses=rnd()<.2,bag=rnd()<.24,hat=rnd()<.18
+ const face=pick([0xf1c4a0,0x935437,0x643824,0xbb7853,0xde9f73,0xeeb38b,0xc18b60,0xf2cfb4,0xd09a72,0x7d4a30,0xa86a45,0xe6b58f])
+ const hair=pick([0x39211c,0x211b1a,0x191720,0x473027,0x9b6039,0xba8d55,0x5e3522,0x7b736d,0x0f0e11,0xc9c2b8,0xd8b56e,0x8a3b1f,0x6a2f1c])
+ const style=slim?pick(['bob','bun','long','wave','afro','mohawk']):pick(['crop','crop','wave','curl','bald','bald','bald','afro','mohawk'])
+ const facial=slim?pick(['none','none','none','mustache']):pick(['none','none','none','stubble','mustache','goatee','full','full'])
+ const beard=facial==='full'
+ const eyewear=rnd()<.26?(rnd()<.56?'glasses':'shades'):null,glasses=!!eyewear,shades=eyewear==='shades'
+ const bag=rnd()<.22
+ const hatRoll=rnd(),hatStyle=hatRoll<.27?'beanie':hatRoll<.45?'cap':hatRoll<.54?'bucket':null,hat=!!hatStyle
+ const hatCol=pick([0x8e2d2e,0x2b3f66,0x1f2026,0x3d5e3a,0xc9a13b,0x5b3a63,0xd9d2c4])
  const shoe=pick([0x212533,0xf0e8d9,0x342422,0x353e4e]),sole=pick([0xe8e4db,0xddcdb7,0x292b31])
  const darkTop=trim(top,.57),seam=trim(pants,.61)
  let pos=[],color=[],index=[],uv=[]
@@ -4428,7 +4497,7 @@ function pedestrian(){
   ell(trim(hair,.64),.041*s,.012,-.097,.026,.0055,.01)
   if(glasses){
    ell(0x252733,.046*s,-.009,-.114,.042,.026,.009)
-   ell(0x414758,.046*s,-.012,-.121,.037,.019,.004)
+   ell(shades?0x11141d:0x414758,.046*s,-.012,-.121,.037,.019,.004)
    ell(0x322b27,.092*s,-.001,-.049,.006,.005,.066)
   }
  }
@@ -4440,24 +4509,50 @@ function pedestrian(){
    shape(hair,[[-.116,.025,.052,-.049,.055*s],[-.085,.023,.057,-.035,.066*s],
     [-.048,.013,.036,-.017,.084*s],[.042,.011,.019,.005,.091*s]],8)
   }
+ }else if(facial==='goatee'){
+  ell(hair,0,-.118,-.082,.036,.034,.03)
+  ell(hair,0,-.055,-.11,.02,.006,.008)
+  for(let s of [-1,1])ell(hair,.028*s,-.058,-.107,.019,.007,.007)
+ }else if(facial==='mustache'){
+  ell(hair,0,-.057,-.11,.042,.012,.012)
+  for(let s of [-1,1])ell(hair,.029*s,-.063,-.106,.017,.007,.007)
+ }else if(facial==='stubble'){
+  shape(trim(face,.6),[[-.155,.036,.046,-.041],[-.136,.063,.076,-.028],[-.115,.077,.091,-.016]],14)
  }
- shape(hair,[[.047,.1,.116,0],[.09,.103,.116,.007],[.129,.084,.095,.011],
-  [.153,.052,.06,.013],[.161,.018,.024,.007]],14)
- ell(hair,0,.028,.058,.101,.122,.072,12)
- for(let s of [-1,1])ell(hair,.087*s,.055,.008,.02,.067,.065)
- if(style==='bob'||style==='long'){
-  let bottom=style==='bob'?-.145:-.278
-  shape(hair,[[bottom,.106,.057,.081],[bottom+.041,.12,.074,.074],
-   [.029,.114,.081,.057],[.104,.088,.076,.031]],12)
-  for(let s of [-1,1])shape(hair,[[bottom+.025,.014,.021,-.045,.11*s],
-   [-.083,.028,.057,-.025,.099*s],[.031,.025,.069,-.021,.095*s],[.112,.022,.056,-.008,.062*s]])
+ if(style==='bald'){
+  for(let s of [-1,1])ell(trim(hair,.85),.099*s,.035,.012,.016,.055,.072)
+ }else{
+  shape(hair,[[.047,.1,.116,0],[.09,.103,.116,.007],[.129,.084,.095,.011],
+   [.153,.052,.06,.013],[.161,.018,.024,.007]],14)
+  ell(hair,0,.028,.058,.101,.122,.072,12)
+  for(let s of [-1,1])ell(hair,.087*s,.055,.008,.02,.067,.065)
+  if(style==='bob'||style==='long'){
+   let bottom=style==='bob'?-.145:-.278
+   shape(hair,[[bottom,.106,.057,.081],[bottom+.041,.12,.074,.074],
+    [.029,.114,.081,.057],[.104,.088,.076,.031]],12)
+   for(let s of [-1,1])shape(hair,[[bottom+.025,.014,.021,-.045,.11*s],
+    [-.083,.028,.057,-.025,.099*s],[.031,.025,.069,-.021,.095*s],[.112,.022,.056,-.008,.062*s]])
+  }
+  if(style==='bun')ell(hair,0,.114,.114,.074,.076,.069,10)
+  if(style==='wave')for(let j=0;j<5;j++)ell(trim(hair,.91+j*.045),j*.031-.059,.117-.022*Math.cos(j),-.062+j*.008,.052,.059,.066)
+  if(style==='curl')for(let j=0;j<14;j++)ell(trim(hair,.8+rnd()*.4),.079*Math.cos(j*2.4),.093+rnd()*.04,.084*Math.sin(j*2.4),.043,.046,.048,6)
+  if(style==='afro'){ell(hair,0,.078,.016,.19,.192,.184,12);for(let s of [-1,1])ell(trim(hair,.9),.125*s,.02,.02,.06,.125,.105,8)}
+  if(style==='mohawk')shape(trim(hair,.95),[[.015,.028,.1,.025],[.07,.04,.118,.012],[.13,.034,.098,.006],[.172,.02,.045,.002]],8)
  }
- if(style==='bun')ell(hair,0,.114,.114,.074,.076,.069,10)
- if(style==='wave')for(let j=0;j<5;j++)ell(trim(hair,.91+j*.045),j*.031-.059,.117-.022*Math.cos(j),-.062+j*.008,.052,.059,.066)
- if(style==='curl')for(let j=0;j<14;j++)ell(trim(hair,.8+rnd()*.4),.079*Math.cos(j*2.4),.093+rnd()*.04,.084*Math.sin(j*2.4),.043,.046,.048,6)
- if(hat){
-  shape(darkTop,[[.033,.113,.13],[.068,.12,.134],[.126,.104,.124],[.173,.066,.078],[.187,.014,.02]],12)
-  shape(top,[[.034,.119,.138],[.074,.121,.139]],12)
+ if(hatStyle){
+  if(hatStyle==='beanie'){
+   shape(trim(hatCol,.66),[[.033,.113,.13],[.068,.12,.134],[.126,.104,.124],[.173,.066,.078],[.187,.014,.02]],12)
+   shape(hatCol,[[.034,.119,.138],[.074,.121,.139]],12)
+  }else if(hatStyle==='cap'){
+   shape(hatCol,[[.038,.114,.126],[.088,.12,.133],[.148,.108,.122],[.18,.074,.088],[.19,.022,.03]],12)
+   shape(trim(hatCol,.66),[[.034,.119,.131],[.072,.122,.136]],12)
+   ell(trim(hatCol,.8),0,.048,-.164,.088,.019,.1)
+   ell(hatCol,0,.194,.008,.024,.016,.024,6)
+  }else{
+   shape(hatCol,[[.045,.117,.127],[.1,.121,.131],[.158,.102,.112],[.184,.062,.072]],12)
+   shape(trim(hatCol,.82),[[.012,.163,.171],[.046,.16,.168]],12)
+   shape(trim(hatCol,.66),[[.05,.121,.131],[.074,.122,.133]],12)
+  }
  }
  finish(head)
  // Nacken, Oberbekleidung und aufgesetzte Details
@@ -4490,6 +4585,10 @@ function pedestrian(){
    [.464,.021,.021,-.12,s*.145*width],[.569,.023,.04,-.081,s*.132*width],[.604,.024,.08,.002,s*.126*width]],8)
  }
  finish(torso)
+ if(coat){
+  shape(top,[[.4,.214,.154,.007],[.55,.208,.149,.005],[.74,.2,.142,.003],[.9,.184,.134]],14)
+  shape(darkTop,[[.386,.216,.156,.007],[.42,.216,.156,.007]],14)
+ }
  ell(pants,0,.908,.01,.202*width,.127,.14,12);finish(rig)
  for(let s of [-1,1]){
   const arm=group(torso,s*.226*width,.532,0),elbow=group(arm,0,-.303,0)
@@ -4524,7 +4623,8 @@ function pedestrian(){
   limbHome[i?'armR':'armL']={parent:torso,pos:arms[i].position.clone(),quat:arms[i].quaternion.clone()}
   limbHome[i?'legR':'legL']={parent:rig,pos:legs[i].leg.position.clone(),quat:legs[i].leg.quaternion.clone()}
  }
- return {body,rig,torso,head,arms,forearms,legs,shadow,limbHome,phase:rnd()*2*PI,gaze:rnd()*6}
+ return {body,rig,torso,head,arms,forearms,legs,shadow,limbHome,phase:rnd()*2*PI,gaze:rnd()*6,
+  look:{skin:face,hair,top,under,pants,outer,style,facial,hat:hatStyle,hatCol,eyewear,bag,slim,shoe,sole}}
 }
 
 // Standbein und Schwungbein werden über Knie- und Sprunggelenk getrennt
@@ -5013,20 +5113,21 @@ function playerPunchHit(pp){
  hit=time
  npcTakePunch(best,20+rnd()*8+(pp.arm?2:0),pp.arm,fx,fz)
 }
-let lastHint='',lastHintText=''
+let lastHint='',lastHintText='',lastNoKey=false
 function hints(){
  if(driving)$('speed').textContent=driveSpeed()
  if(typeof arrest!=='undefined'&&arrest.active){$('prompt').hidden=true;lastHint='';lastHintText='';return}
  const barber=!driving&&atBarber()
  const gc=driving?null:garageCar()
  const rep=garageRepairContext()
- let hint='',text=''
+ let hint='',text='',noKey=false
  if(jailed){hint='E';text='Strafe absitzen · −20 $ · Neustart am KFC'}
  else if(driving){
   if(garageDoorInReach()){hint='E';text=GARAGE.target?'Garagentor schließen':'Garagentor öffnen'}
   else if(rep){hint='E';text=garageRepairText(rep)}
   else if(nearRepairBay(driving.x,driving.z,6)&&repairCost(driving)>0){hint='F';text='In der Werkstatt reparieren – '+repairCost(driving)+' $'}
  }else if(jump>0){}
+ else if(missionHint()){const mh=missionHint();hint=mh.hint;text=mh.text}
  else if(atShop()){hint='E';text='KFC Bucket kaufen · 5 $'}
  else if(atSuperCashier()){hint='E';text=hp<hpMax?'Snack kaufen · 3 $ · +20 Leben':'Kasse · Leben ist voll'}
  else if(barber){hint='B';text='Kleidershop · Outfit & Frisur'}
@@ -5034,9 +5135,11 @@ function hints(){
  else if(garageDoorInReach()){hint='E';text=GARAGE.target?'Garagentor schließen':'Garagentor öffnen'}
  else if(gc&&repairCost(gc)>0&&nearRepairPoint(gc)){hint='F';text='In der Werkstatt reparieren – '+repairCost(gc)+' $'}
  else if(nearestCar()){hint='F';text='Einsteigen'}
- if(hint===lastHint&&text===lastHintText)return
- lastHint=hint;lastHintText=text
- $('prompt').hidden=!hint
+ if(!hint&&!text&&!driving){const nm=msNearName();if(nm){text=nm;noKey=true}}
+ if(hint===lastHint&&text===lastHintText&&noKey===lastNoKey)return
+ lastHint=hint;lastHintText=text;lastNoKey=noKey
+ $('prompt').hidden=!hint&&!text
+ $('promptKey').hidden=!hint||noKey
  $('promptKey').textContent=hint
  $('promptText').textContent=text
 }
@@ -6063,6 +6166,7 @@ function beginArrestDrive(){
  $('fade').style.opacity='1'
 }
 function finishJail(){
+ if(typeof msOnBusted==='function')msOnBusted('arrest')
  const A=arrest
  A.active=false;A.t=0
  jailed=true;bustedState=true;keys={};using=0
@@ -6228,6 +6332,7 @@ function arrestTick(dt){
 }
 function busted(kind){
  if(bustedState||jailed||arrest.active)return
+ if(typeof msOnBusted==='function')msOnBusted(kind)
  if(kind==='arrest'){startArrest();return}
  bustedState=true;keys={};using=0;running=false
  if(document.pointerLockElement)document.exitPointerLock()
@@ -9049,6 +9154,7 @@ function repairSpots(){
 const garageRepair={t:0,car:null}
 function inGarageInterior(x,z){return x>-18.6&&x<-7.35&&z>7.35&&z<18.65}
 function handleInteractPress(){
+ if(typeof missionInteract==='function'&&missionInteract())return true
  if(jailed){serveSentence();return true}
  if(atShop()){buy();return true}
  if(atSuperCashier()){buySuper();return true}
@@ -9862,10 +9968,15 @@ function itemTick(dt){glassTick(dt);collectMoney();fireTick(dt);bloodTick(dt);gi
 
 
 const people=[]
+const NPC_FIRST=['Kevin','Maik','Sven','Dennis','Marco','Tobias','Yusuf','Mehmet','Luca','Jonas','Timo','Erik','Dirk','Uwe','Bernd','Holger','Kai','Jan','Murat','Ali','Hakan','Andre','Pascal','Marek','Piotr','Oleg','Viktor','Rene','Thorsten','Emre','Leandro','Finn','Bastian','Cem','Ivan','Lars','Nico','Ralf','Jens','Milan']
+const NPC_LAST=['Kowalski','Nowak','Schmidt','Müller','Yilmaz','Demir','Kaya','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Hoffmann','Koch','Richter','Klein','Wolf','Neumann','Schwarz','Zimmermann','Braun','Krüger','Hartmann','Lange','Werner','Krause','Meier','Lehmann','Köhler','Öztürk','Cakir','Petrov','Novak','Schulz','König','Walter','Mayer','Huber','Kaiser']
+function npcNewName(){return pick(NPC_FIRST)+' '+pick(NPC_LAST)}
 function spawn(o){
+ if(!o.name)o.name=npcNewName()
  o.dropped=false;o.crash=null
  o.calling=null;if(o.callPhone)o.callPhone.visible=false;if(o.callIcon)o.callIcon.visible=false
  o.down=0;o.panic=0;o.body.visible=true
+ if(o.msUse&&typeof MISSIONS!=='undefined'&&!MISSIONS.offers.some(f=>f.target===o)&&!MISSIONS.active.some(m=>m.target===o))o.msUse=false
  o.rig.rotation.set(0,0,0);o.rig.position.set(0,0,0);o.torso.rotation.set(0,0,0);o.head.rotation.set(0,0,0)
  if(o.severed){
   for(const limb of ['armL','armR','legL','legR']){
@@ -10578,6 +10689,600 @@ function initNpcTraffic(){
  NpcTakeovers.nextT=time+4
  npcStartTakeover(2)
 }
+// ===================== MISSIONEN =====================
+const MS_MAX_ACTIVE=3
+const MISSIONS={active:[],offers:[],done:0,earned:0,seq:0}
+let missionsOpen=false
+const missionBeacons=[]
+const MS_COL={goal:0xffcb32,pick:0x5fd7ff,drop:0xffb347,area:0xff5a4a}
+const MS_TGT_TYPES=['kill','head','ko','hitrun','scare','burn','findnpc','tail']
+const MS_ALL_TYPES=['kill','head','ko','hitrun','scare','burn','findnpc','tail','stealcar','taxi','package','find','collect','extort','kfc','losecops','ambush','repair','cp','speed','drift','outfit']
+const msFmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function msTypeLabel(type){
+ if(['kill','head','ko','hitrun','burn'].includes(type))return 'Tötungsdelikt'
+ if(type==='scare'||type==='extort')return 'Einschüchtern'
+ if(type==='tail')return 'Beschattung'
+ if(type==='stealcar')return 'Diebstahl'
+ if(type==='taxi'||type==='package'||type==='kfc')return 'Transport'
+ if(type==='find'||type==='findnpc'||type==='collect')return 'Suche'
+ if(type==='losecops'||type==='ambush')return 'Fahndung'
+ if(type==='repair')return 'Werkstatt'
+ if(type==='cp'||type==='speed'||type==='drift')return 'Fahrt'
+ if(type==='outfit')return 'Tarnung'
+ return 'Auftrag'
+}
+// Ortsname wie auf dem Minimap-HUD
+function msPlaceName(x,z){
+ for(const r of CUSTOM_ROOMS)if(x>r.x1&&x<r.x2&&z>r.z1&&z<r.z2)return r.name
+ for(const b of shops)if(Math.abs(x-b.X)<5.9&&Math.abs(z-b.Z)<5.9)return b.shopName
+ const si=((Math.round(x/38)%5)+5)%5,sj=((Math.round(z/38)%5)+5)%5
+ return Math.abs(x-38*Math.round(x/38))<Math.abs(z-38*Math.round(z/38))?['Hafenstrasse','Ringstrasse','Zechenstrasse','Bahnhofstrasse','Stahlstrasse'][si]:['Hafenweg','Nordring','Marktstrasse','Südwall','Parkweg'][sj]
+}
+function msStreetPoint(minD,maxD,from,spots){
+ const base=from||p
+ for(let t=0;t<90;t++){
+  const k=pick([-3,-2,-1,0,1,2,3]),along=Math.round((rnd()*2-1)*126),axis=rnd()<.5,off=(rnd()-.5)*3
+  const x=axis?38*k+off:along,z=axis?along:38*k+off
+  if(Math.abs(x)>140||Math.abs(z)>140)continue
+  const d=Math.hypot(x-base.x,z-base.z)
+  if(d<minD||d>maxD)continue
+  if(spots&&spots.some(s=>Math.hypot(s.x-x,s.z-z)<28))continue
+  if(blocked(x,z,.9,1.9))continue
+  return {x,z}
+ }
+ return {x:clamp(base.x+38*Math.round((rnd()-.5)*2),-132,132),z:clamp(base.z+38*Math.round((rnd()-.5)*2),-132,132)}
+}
+// --- Zielpersonen & Foto ---
+function msPickTarget(){
+ const cand=[]
+ for(const o of people){
+  if(o.isCop||o.dead||o.down||o.crash||o.crawl||o.burning||o.inVehicle||o.msUse||o.insideShop||o.walkTo||o.calling||o.fight||o.carTask||o.panic>.1)continue
+  if(!o.name||!o.look)continue
+  const q=o.body.position,d=Math.hypot(q.x-p.x,q.z-p.z)
+  if(d<10||d>70)continue
+  if(Math.abs(q.y-p.y)>1.5)continue
+  cand.push(o)
+ }
+ if(!cand.length)return null
+ return pick(cand)
+}
+// Echtfoto der Figur: kurze Renderaufnahme mit einer eigenen Kamera vor der Person.
+function msPhoto(o){
+ const oldT=renderer.getRenderTarget()
+ const wasVis=o.body.visible
+ try{
+  const w=176,h=220
+  const q=o.body.position,gy=ground(q.x,q.z)
+  o.body.visible=true;o.rig.updateWorldMatrix(true,true)
+  const ry=o.body.rotation.y,fx=-Math.sin(ry),fz=-Math.cos(ry)
+  const eye=V(q.x,gy+1.35,q.z)
+  let pickd=null
+  for(const off of [0,PI*.32,-PI*.32,PI*.6,-PI*.6,PI*.9,-PI*.9,PI]){
+   const dx=fx*Math.cos(off)-fz*Math.sin(off),dz=fx*Math.sin(off)+fz*Math.cos(off)
+   const free=clearPath(eye,V(dx,0,dz),2.1,.1)
+   const cand={dx,dz,free,dist:Math.max(.8,Math.min(1.95,free-.08))}
+   if(!pickd||cand.free>pickd.free)pickd=cand
+   if(free>=2.0)break
+  }
+  const cam=new T.PerspectiveCamera(31,w/h,.05,30)
+  cam.position.set(q.x+pickd.dx*pickd.dist,gy+1.52,q.z+pickd.dz*pickd.dist)
+  cam.lookAt(q.x,gy+1.4,q.z)
+  const rt=new T.WebGLRenderTarget(w,h)
+  try{rt.texture.colorSpace=T.SRGBColorSpace}catch{}
+  const cc=renderer.getClearColor(new T.Color()),ca=renderer.getClearAlpha()
+  renderer.setRenderTarget(rt);renderer.setClearColor(0x252d3a,1);renderer.clear()
+  renderer.render(scene,cam)
+  const buf=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(rt,0,0,w,h,buf)
+  renderer.setRenderTarget(oldT);renderer.setClearColor(cc,ca)
+  rt.dispose()
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(w,h)
+  for(let y=0;y<h;y++){
+   const sy=h-1-y
+   for(let x=0;x<w;x++){const si=(sy*w+x)*4,di=(y*w+x)*4;img.data[di]=buf[si];img.data[di+1]=buf[si+1];img.data[di+2]=buf[si+2];img.data[di+3]=255}
+  }
+  ctx.putImageData(img,0,0)
+  const g=ctx.createRadialGradient(w/2,h*.44,h*.22,w/2,h/2,h*.78)
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(6,8,14,.6)')
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h)
+  return cv.toDataURL('image/jpeg',.86)
+ }catch(e){console.warn('Foto fehlgeschlagen',e)}
+ try{o.body.visible=wasVis}catch{}
+ try{renderer.setRenderTarget(oldT)}catch{}
+ return null
+}
+// --- Fahrzeuge, Schläger, Laden für Aufträge ---
+function msPickStealCar(){
+ const out=[]
+ for(const c of cars){
+  if(c===driving||c.police||c.tow||c.wreck||c.aiTraffic||c._scrapped||c.towed||c.msCar||!c.model)continue
+  const d=Math.hypot(c.x-p.x,c.z-p.z)
+  if(d<15||d>100)continue
+  out.push(c)
+ }
+ if(!out.length)return null
+ const c=pick(out);c.msCar=true
+ return c
+}
+function msPickRepairCar(){
+ const out=[]
+ for(const c of cars){
+  if(c===driving||c.police||c.tow||c.wreck||c.aiTraffic||c._scrapped||c.towed||c.msCar||!c.model)continue
+  const d=Math.hypot(c.x-p.x,c.z-p.z)
+  if(d<25||d>100)continue
+  out.push(c)
+ }
+ if(!out.length)return null
+ const c=pick(out);c.msCar=true
+ return c
+}
+function msThugCandidates(){
+ const c=[]
+ for(const o of people){
+  if(o.isCop||o.dead||o.down||o.crash||o.crawl||o.burning||o.inVehicle||o.insideShop||o.fight||o.calling||o.carTask||o.msUse||!o.limbHome)continue
+  const q=o.body.position,d=Math.hypot(q.x-p.x,q.z-p.z)
+  if(d<7||d>55)continue
+  c.push(o)
+ }
+ c.sort((a,b)=>Math.hypot(a.body.position.x-p.x,a.body.position.z-p.z)-Math.hypot(b.body.position.x-p.x,b.body.position.z-p.z))
+ return c
+}
+function msPickThugs(n){
+ const c=msThugCandidates()
+ if(c.length<n)return []
+ const out=c.slice(0,n)
+ out.forEach((o,i)=>{
+  const ang=yaw+(i?-.5:.5)
+  const s=separate(p.x-Math.sin(ang)*8,p.z-Math.cos(ang)*8,.4,1.9)
+  o.body.position.set(s[0],ground(s[0],s[1]),s[1])
+  o.rig.position.set(0,0,0);o.rig.rotation.set(0,0,0);o.down=0;o.crash=null;o.crawl=null
+  o.insideShop=null;o.exitPath=null;o.walkTo=null;o.panic=0;o.boxHp=100
+  o.weapon=null;if(o.weaponGroup)o.weaponGroup.visible=false
+  startNpcFight(o)
+  if(o.fight){o.fight.patience=42;o.fight.threatT=0}
+ })
+ return out
+}
+// --- Aufträge bauen ---
+function msTargetData(o){
+ const t=msPickTarget();if(!t)return null
+ t.msUse=true;o.target=t;o.name=t.name
+ const q=t.body.position;o.lastSeen={x:q.x,z:q.z};o.place=msPlaceName(q.x,q.z);o.photo=msPhoto(t)
+ return t
+}
+function msBuildOffer(type){
+ const o={type,reward:0,title:'',desc:'',short:''}
+ switch(type){
+  case 'kill':{if(!msTargetData(o))return null;o.title='Auftragsmord';o.reward=380+Math.floor(rnd()*140);o.short='Finde und töte '+o.name;o.desc='Ein Auftraggeber will '+o.name+' tot sehen. Du hast nur ein Foto und den letzten bekannten Aufenthaltsort. Finde die Person und töte sie.';break}
+  case 'head':{if(!msTargetData(o))return null;o.title='Kopfgeld: Kopfschuss';o.reward=520+Math.floor(rnd()*140);o.short='Erledige '+o.name+' mit einem Kopfschuss';o.desc=o.name+' muss durch einen Schuss in den Kopf sterben. Ein anderer Treffer zählt nicht.';break}
+  case 'ko':{if(!msTargetData(o))return null;o.title='Abrechnung';o.reward=210+Math.floor(rnd()*70);o.short='Schlag '+o.name+' K.O.';o.desc='Schlag '+o.name+' mit den Fäusten K.O. – aber töte die Person nicht, sonst ist der Auftrag geplatzt.';break}
+  case 'hitrun':{if(!msTargetData(o))return null;o.title='Unfall';o.reward=300+Math.floor(rnd()*80);o.short='Fahr '+o.name+' mit dem Auto an';o.desc='Fahr '+o.name+' mit einem Fahrzeug an. Ein kräftiger Unfall reicht dem Auftraggeber.';break}
+  case 'scare':{if(!msTargetData(o))return null;o.title='Einschüchtern';o.reward=160+Math.floor(rnd()*60);o.short='Versetze '+o.name+' in Panik';o.desc='Mach '+o.name+' Angst: Schieß in die Nähe, zieh die Waffe oder schlag die Person nieder, bis sie flieht.';break}
+  case 'burn':{if(!msTargetData(o))return null;o.title='Brandanschlag';o.reward=260+Math.floor(rnd()*70);o.short='Zünde '+o.name+' an';o.desc='Zünde '+o.name+' mit einer geworfenen Zigarette an: Zigarette wählen (E oder Mausrad), mit Rechtsklick werfen und treffen.';break}
+  case 'findnpc':{if(!msTargetData(o))return null;o.title='Personensuche';o.reward=130+Math.floor(rnd()*50);o.short='Finde '+o.name+' und sprich mit der Person';o.desc='Ein Angehöriger sucht '+o.name+'. Finde die Person anhand des Fotos und des letzten Aufenthaltsorts und sprich sie an (E in der Nähe).';break}
+  case 'tail':{if(!msTargetData(o))return null;o.title='Beschatten';o.reward=280+Math.floor(rnd()*70);o.short='Folge '+o.name+' unauffällig (16 s)';o.desc='Beschatte '+o.name+': Bleib 16 Sekunden lang im Abstand von 4 bis 18 Metern. Komm nicht zu nah heran und lass dich nicht erwischen.';break}
+  case 'stealcar':{const c=msPickStealCar();if(!c)return null;o.title='Autoklau';o.reward=300+Math.floor(rnd()*130);o.car=c;o.drop=msStreetPoint(95,235,c);const tn=TYPE_NAMES[c.type]||'Wagen';o.short='Klau das markierte Fahrzeug ('+colorName(c.carPaint)+' '+tn+') und bring es zur Übergabe';o.desc='Am markierten Ort steht ein Fahrzeug ('+colorName(c.carPaint)+' '+tn+'). Klau es und fahr es mit dem Auto zur Übergabe.';break}
+  case 'taxi':{o.pick=msStreetPoint(55,150);o.drop=msStreetPoint(70,190,o.pick);o.title='Fahrgast';o.reward=230+Math.floor(rnd()*70);o.short='Hol den Fahrgast ab und bring ihn zum Ziel';o.desc='Ein Fahrgast wartet am markierten Ort. Hol ihn ab und fahr ihn mit dem Auto zum Ziel (du musst dort im Auto sitzen).';break}
+  case 'package':{o.pick=msStreetPoint(40,130);o.drop=msStreetPoint(90,230,o.pick);o.title='Paketlieferung';o.reward=200+Math.floor(rnd()*60);o.short='Hol das Paket ab und liefere es aus';o.desc='Hol das Paket am markierten Ort ab und bring es zum Empfänger.';break}
+  case 'find':{const ax=38*pick([-3,-2,-1,0,1,2,3]),az=38*pick([-3,-2,-1,0,1,2,3]);const a=rnd()*PI*2,rr=4+rnd()*7;let sx=ax+Math.cos(a)*rr,sz=az+Math.sin(a)*rr;if(blocked(sx,sz,.5,1.9)){sx=ax;sz=az}o.area={x:ax,z:az,r:16};o.spot={x:sx,z:sz};o.title='Verstecktes Geld';o.reward=170+Math.floor(rnd()*60);o.short='Finde das Versteck im markierten Gebiet';o.desc='Ein Tipp führt zu einem Versteck im markierten Suchgebiet (Karte: M). Geh nah an die Stelle heran, um das Geld zu finden.';break}
+  case 'collect':{const spots=[];let prev={x:p.x,z:p.z};for(let i=0;i<3;i++){const sp=msStreetPoint(i?45:50,i?150:130,prev,spots);spots.push(sp);prev=sp}o.spots=spots;o.title='Beweise sichern';o.reward=320+Math.floor(rnd()*80);o.short='Sammle 3 Beweise und bring sie zum Treffpunkt';o.desc='Sichere drei Beweise an den markierten Orten und bring sie danach zum Treffpunkt (dein Standort beim Annehmen).';break}
+  case 'extort':{const b=pick(shops),d=b.doors[0];o.shop={name:b.shopName};o.mx=d.x+d.nx*1.7;o.mz=d.z+d.nz*1.7;o.title='Schutzgeld';o.reward=130+Math.floor(rnd()*70);o.short='Kassiere Schutzgeld bei „'+b.shopName+'"';o.desc='Der Laden „'+b.shopName+'" zahlt nicht. Geh zur markierten Tür und fordere das Schutzgeld (E).';break}
+  case 'kfc':{o.drop=msStreetPoint(70,200);o.title='Essenslieferung';o.reward=130+Math.floor(rnd()*60);o.short='Bring einen KFC-Bucket zur markierten Adresse';o.desc='Kauf beim KFC einen Bucket (5 $) und liefere ihn an die markierte Adresse.';break}
+  case 'losecops':{o.title='Fahndung abschütteln';o.reward=360+Math.floor(rnd()*80);o.short='Lass die Fahndung abklingen – ohne Verhaftung';o.desc='Der Auftraggeber will Aufsehen: Die Polizei wird auf dich aufmerksam. Lass die Fahndung abklingen, ohne erwischt zu werden.';break}
+  case 'ambush':{o.title='Hinterhalt';o.reward=300+Math.floor(rnd()*70);o.short='Überlebe 30 Sekunden gegen zwei Schläger';o.desc='Zwei Schläger haben es auf dich abgesehen. Wehr dich mit den Fäusten und überlebe 30 Sekunden (oder strecke beide nieder).';break}
+  case 'repair':{const c=msPickRepairCar();if(!c)return null;o.car=c;const tn=TYPE_NAMES[c.type]||'Wagen';o.title='Werkstatt';o.reward=220+Math.floor(rnd()*60);o.short='Bring das beschädigte Fahrzeug ('+colorName(c.carPaint)+' '+tn+') zur Werkstatt';o.desc='Am markierten Ort steht ein beschädigtes Fahrzeug ('+colorName(c.carPaint)+' '+tn+'). Bring es zur Werkstatt und lass es reparieren (Rechnung: 35 $).';break}
+  case 'cp':{const cps=[];let prev={x:p.x,z:p.z};for(let i=0;i<4;i++){const sp=msStreetPoint(i?45:60,i?130:150,prev,cps);cps.push(sp);prev=sp}o.cps=cps;o.title='Stadtrundfahrt';o.reward=280+Math.floor(rnd()*70);o.short='Fahr die 4 Checkpoints der Reihe nach an';o.desc='Fahr die vier markierten Checkpoints in der vorgegebenen Reihenfolge an – zu Fuß oder mit dem Auto.';break}
+  case 'speed':{o.title='Raserei';o.reward=160+Math.floor(rnd()*60);o.short='Fahr 3 Sekunden schneller als 70 km/h';o.desc='Schnapp dir ein Auto und fahr 3 Sekunden am Stück schneller als 70 km/h.';break}
+  case 'drift':{o.title='Driftkönig';o.reward=190+Math.floor(rnd()*60);o.short='Drifte insgesamt 5 Sekunden';o.desc='Drifte mit einem Auto insgesamt 5 Sekunden (z. B. mit der Handbremse um Kurven).';break}
+  case 'outfit':{o.title='Untertauchen';o.reward=110+Math.floor(rnd()*50);o.short='Ändere im Kleidershop dein Aussehen';o.desc='Die Polizei sucht dich. Ändere beim Kleidershop (Friseur, dort B drücken) dein Outfit oder deine Frisur.';break}
+  default:return null
+ }
+ return o
+}
+function msMakeOffer(){
+ for(let tries=0;tries<18;tries++){
+  const used=new Set([...MISSIONS.active,...MISSIONS.offers].map(x=>x.type))
+  const pool=MS_ALL_TYPES.filter(t=>!used.has(t))
+  const o=msBuildOffer(pick(pool.length?pool:MS_ALL_TYPES))
+  if(o)return o
+ }
+ return null
+}
+function refreshOffers(){
+ for(let i=MISSIONS.offers.length-1;i>=0;i--){const o=MISSIONS.offers[i];if(o.target&&o.target.dead){o.target.msUse=false;MISSIONS.offers.splice(i,1)}}
+ let guard=0
+ while(MISSIONS.offers.length<3&&guard++<6){const o=msMakeOffer();if(!o)break;MISSIONS.offers.push(o)}
+}
+// --- Start, Ende, Aufgabenlogik ---
+function msInitMission(m){
+ m.markers=[]
+ switch(m.type){
+  case 'stealcar':m.markers=[{get:()=>[m.car.x,m.car.z],label:'Auto',color:MS_COL.pick},{x:m.drop.x,z:m.drop.z,label:'Übergabe',color:MS_COL.drop}];m.failAt=time+240;break
+  case 'taxi':m.markers=[{x:m.pick.x,z:m.pick.z,label:'Fahrgast',color:MS_COL.pick}];break
+  case 'package':m.markers=[{x:m.pick.x,z:m.pick.z,label:'Paket',color:MS_COL.pick}];break
+  case 'collect':m.markers=m.spots.map((s,i)=>({get:()=>[s.x,s.z],label:'Beweis '+(i+1),color:MS_COL.pick}));m.back={x:p.x,z:p.z};m.failAt=time+230;break
+  case 'extort':m.markers=[{x:m.mx,z:m.mz,label:'Schutzgeld',color:MS_COL.goal}];break
+  case 'kfc':m.markers=[{x:m.drop.x,z:m.drop.z,label:'Adresse',color:MS_COL.drop}];break
+  case 'repair':{m.markers=[{get:()=>[m.car.x,m.car.z],label:'Auto',color:MS_COL.pick},{x:WORKSHOP.serviceBay.x,z:WORKSHOP.serviceBay.z,label:'Werkstatt',color:MS_COL.drop}];const c=m.car;c.damage=Math.max(c.damage||0,2);try{dentCar(c,V(c.x+(rnd()-.5)*1.4,.85,c.z+(rnd()-.5)*2.0),6)}catch(e){}break}
+  case 'cp':m.cpI=0;m.markers=[{x:m.cps[0].x,z:m.cps[0].z,label:'Checkpoint 1',color:MS_COL.goal}];m.failAt=time+200;break
+  case 'outfit':m.startOutfit=currentOutfit;m.startHair=currentHair;break
+  case 'ambush':{const th=msPickThugs(2);if(th.length<2){msg('Keine zwei Schläger in der Nähe – versuch es woanders.');return false}m.attackers=th;m.endAt=time+30;break}
+  case 'losecops':{if(!policeMode)setPoliceMode(true);alertPolice(6,'Auftrag: Fahndung provozieren',p.x,p.z);m.escaped=false;break}
+  case 'tail':m.tail=0;m.close=0;break
+  case 'speed':case 'drift':m.acc=0;break
+ }
+ return true
+}
+function msAccept(offer){
+ if(!offer||MISSIONS.active.length>=MS_MAX_ACTIVE)return false
+ if(!MISSIONS.offers.includes(offer))return false
+ const m=Object.assign({},offer)
+ m.id=++MISSIONS.seq;m.state='active'
+ if(!msInitMission(m))return false
+ const i=MISSIONS.offers.indexOf(offer);if(i>=0)MISSIONS.offers.splice(i,1)
+ MISSIONS.active.push(m)
+ msSyncMarkers(m)
+ refreshOffers()
+ msg('Auftrag angenommen: '+m.title);beep(620,.07);beep(880,.1,.07)
+ return true
+}
+function msCleanup(m){
+ if(m.target){m.target.msUse=false;m.target=null}
+ if(m.car){m.car.msCar=false;m.car=null}
+ for(const a of m.attackers||[])if(a.fight){a.fight.patience=8.5;a.boxHp=100}
+ for(let i=missionBeacons.length-1;i>=0;i--)if(missionBeacons[i].mid===m.id){scene.remove(missionBeacons[i].g);missionBeacons.splice(i,1)}
+}
+function msComplete(m,extra){
+ if(!m||m.state!=='active')return
+ m.state='done'
+ cash+=m.reward;MISSIONS.done++;MISSIONS.earned+=m.reward
+ updateInventory();msCleanup(m)
+ const i=MISSIONS.active.indexOf(m);if(i>=0)MISSIONS.active.splice(i,1)
+ msg('Mission erfüllt: '+m.title+' · +'+m.reward+' $'+(extra?' · '+extra:''))
+ beep(660,.08);beep(880,.1,.08);beep(1180,.16,.17)
+}
+function msFail(m,reason){
+ if(!m||m.state!=='active')return
+ m.state='failed'
+ msCleanup(m)
+ const i=MISSIONS.active.indexOf(m);if(i>=0)MISSIONS.active.splice(i,1)
+ msg('Mission fehlgeschlagen: '+m.title+(reason?' – '+reason:''))
+ beep(330,.14);beep(220,.2,.12)
+}
+function msAbandon(m){
+ if(!m||m.state!=='active')return
+ m.state='failed'
+ msCleanup(m);msRemoveBeacons(m)
+ const i=MISSIONS.active.indexOf(m);if(i>=0)MISSIONS.active.splice(i,1)
+ msg('Auftrag aufgegeben: '+m.title)
+ renderMissions()
+}
+function msRemoveBeacons(m){for(let i=missionBeacons.length-1;i>=0;i--)if(missionBeacons[i].mid===m.id){scene.remove(missionBeacons[i].g);missionBeacons.splice(i,1)}}
+function msOnBusted(kind){
+ for(const m of [...MISSIONS.active]){
+  if(m.type==='losecops'||m.type==='ambush')msFail(m,kind==='wasted'?'Angeschossen':'Verhaftet')
+ }
+}
+function msMarkerPos(mk){return mk.get?mk.get():[mk.x,mk.z]}
+function msStatusText(m){
+ switch(m.type){
+  case 'tail':return 'Beschattung '+Math.round(Math.min(1,(m.tail||0)/16)*100)+' %'
+  case 'collect':{const n=m.spots.filter(s=>s.done).length;return n+'/3 Beweise'+(m.allDone?' · zum Treffpunkt':'')}
+  case 'cp':return 'Checkpoint '+Math.min(m.cpI+1,m.cps.length)+'/'+m.cps.length
+  case 'speed':return Math.round(Math.min(1,(m.acc||0)/3)*100)+' % über 70 km/h'
+  case 'drift':return Math.round(Math.min(1,(m.acc||0)/5)*100)+' % gedriftet'
+  case 'losecops':return m.escaped?('Fahndung '+wanted+'★ – lass sie abklingen'):'Fahndung läuft …'
+  case 'ambush':return 'Noch '+Math.max(0,Math.ceil(m.endAt-time))+' s durchhalten'
+  case 'taxi':return m.picked?'Fahrgast an Bord – zum Ziel':'Fahrgast abholen'
+  case 'package':return m.picked?'Paket dabei – zum Empfänger':'Paket abholen'
+  case 'stealcar':return 'Auto zur Übergabe fahren'
+  case 'repair':return 'Reparatur in der Werkstatt (F, 35 $)'
+  case 'find':return 'Suchgebiet auf der Karte (M)'
+  case 'extort':return 'E an der Ladentür drücken'
+  case 'findnpc':return 'E in der Nähe der Person drücken'
+  case 'kfc':return buckets>0?'Bucket liefern':'Bucket beim KFC kaufen (5 $)'
+  case 'outfit':return 'Kleidershop (beim Friseur) · B'
+  case 'kill':case 'head':case 'ko':case 'hitrun':case 'scare':case 'burn':return 'Zuletzt gesehen: '+(m.place||'?')
+  default:return ''
+ }
+}
+function msTickOne(m,dt){
+ const t=m.target
+ if(m.failAt&&time>m.failAt){msFail(m,'Zeit abgelaufen');return}
+ switch(m.type){
+  case 'kill':if(t&&t.dead)msComplete(m,'Ziel ausgeschaltet');break
+  case 'head':
+   if(t&&t.dead){if(t.dead==='head')msComplete(m,'Kopfschuss');else msFail(m,'Ziel nicht mit Kopfschuss getötet')}
+   break
+  case 'ko':
+   if(t){
+    if(t.dead)msFail(m,'Ziel ist gestorben')
+    else if(t.down&&!t.crash)msComplete(m,'Ziel K.O.')
+   }
+   break
+  case 'hitrun':if(t&&t.crash)msComplete(m,'Unfall gebaut');break
+  case 'scare':
+   if(t&&(t.panic>0.5||t.calling||(t.down&&!t.dead)))msComplete(m,'Respekt verschafft')
+   break
+  case 'burn':if(t&&t.burning)msComplete(m,'Ziel brennt');break
+  case 'findnpc':break
+  case 'tail':
+   if(t){
+    if(t.dead||t.down||t.panic>0.1||t.calling){msFail(m,'Aufgeflogen');break}
+    const d=Math.hypot(t.body.position.x-p.x,t.body.position.z-p.z)
+    if(d<2.6){m.close=(m.close||0)+dt;if(m.close>1.1){msFail(m,'Du bist aufgefallen');break}}
+    else m.close=Math.max(0,(m.close||0)-dt*.6)
+    if(d>=4&&d<=18)m.tail=(m.tail||0)+dt
+    else if(d>26)m.tail=Math.max(0,(m.tail||0)-dt*.5)
+    if(m.tail>=16)msComplete(m,'Unbemerkt geblieben')
+   }
+   break
+  case 'stealcar':{
+   const c=m.car
+   if(!c||c._scrapped||!cars.includes(c)||c.wreck){msFail(m,'Auto ist weg');break}
+   if(driving===c&&Math.hypot(c.x-m.drop.x,c.z-m.drop.z)<5.5)msComplete(m,'Auto abgeliefert')
+   break
+  }
+  case 'taxi':{
+   if(!m.picked){
+    if(Math.hypot(p.x-m.pick.x,p.z-m.pick.z)<3.2&&!driving){m.picked=true;m.failAt=time+85;m.markers=[{x:m.drop.x,z:m.drop.z,label:'Ziel',color:MS_COL.drop}];msSyncMarkers(m);msg('Fahrgast eingestiegen – jetzt zum Ziel fahren!');beep(640,.08)}
+   }else if(driving&&Math.hypot(driving.x-m.drop.x,driving.z-m.drop.z)<5.5)msComplete(m,'Fahrgast abgesetzt')
+   break
+  }
+  case 'package':{
+   if(!m.picked){
+    if(Math.hypot(p.x-m.pick.x,p.z-m.pick.z)<2.5){m.picked=true;m.failAt=time+125;m.markers=[{x:m.drop.x,z:m.drop.z,label:'Abgabe',color:MS_COL.drop}];msSyncMarkers(m);msg('Paket abgeholt – jetzt ausliefern!');beep(640,.08)}
+   }else if(Math.hypot(p.x-m.drop.x,p.z-m.drop.z)<2.8)msComplete(m,'Paket zugestellt')
+   break
+  }
+  case 'find':if(Math.hypot(p.x-m.spot.x,p.z-m.spot.z)<(driving?2.8:1.9))msComplete(m,'Geld gefunden');break
+  case 'collect':{
+   for(const it of m.spots){
+    if(it.done)continue
+    if(Math.hypot(p.x-it.x,p.z-it.z)<2.4){it.done=true;beep(720,.07);msg('Beweis gesichert ('+m.spots.filter(s=>s.done).length+'/3)');msSyncMarkers(m)}
+   }
+   if(!m.allDone&&m.spots.every(s=>s.done)){
+    m.allDone=true;m.markers=[{x:m.back.x,z:m.back.z,label:'Abgabe',color:MS_COL.drop}];msSyncMarkers(m);msg('Alle Beweise gesichert – jetzt zum Treffpunkt!');beep(760,.08)
+   }else if(m.allDone&&Math.hypot(p.x-m.back.x,p.z-m.back.z)<2.8)msComplete(m,'Beweise abgeliefert')
+   break
+  }
+  case 'extort':break
+  case 'kfc':if(buckets>0&&Math.hypot(p.x-m.drop.x,p.z-m.drop.z)<3.0){buckets--;updateInventory();if(!buckets&&active===3&&!fistsMode)equip(0);msComplete(m,'Essen geliefert')}break
+  case 'losecops':{
+   if(bustedState||jailed){msFail(m,'Erwischt');break}
+   if(wanted>0)m.escaped=true
+   if(m.escaped&&wanted<=0)msComplete(m,'Entkommen')
+   break
+  }
+  case 'ambush':{
+   if(bustedState){msFail(m,'Erwischt');break}
+   const alive=(m.attackers||[]).filter(a=>!a.down&&!a.crash)
+   if(!alive.length){msComplete(m,'Angreifer abgewehrt');break}
+   if(time>=m.endAt)msComplete(m,'Durchgehalten')
+   break
+  }
+  case 'repair':{
+   const c=m.car
+   if(!c||c._scrapped||!cars.includes(c)){msFail(m,'Auto ist weg');break}
+   if((c.damage||0)<=0&&!c.disabled&&!c.tow)msComplete(m,'Auto repariert')
+   break
+  }
+  case 'cp':{
+   const c=m.cps[m.cpI]
+   if(!c){msComplete(m);break}
+   const px=driving?driving.x:p.x,pz=driving?driving.z:p.z
+   if(Math.hypot(px-c.x,pz-c.z)<5.5){
+    m.cpI++;beep(760,.07)
+    if(m.cpI>=m.cps.length)msComplete(m,'Alle Checkpoints erreicht')
+    else{const nx=m.cps[m.cpI];msg('Checkpoint '+m.cpI+'/'+m.cps.length+' erreicht');m.markers=[{x:nx.x,z:nx.z,label:'Checkpoint '+(m.cpI+1),color:MS_COL.goal}];msSyncMarkers(m)}
+   }
+   break
+  }
+  case 'speed':if(driving){if(driveSpeed()>=70)m.acc=(m.acc||0)+dt;else m.acc=0;if(m.acc>=3)msComplete(m,'3 s über 70 km/h')}else m.acc=0;break
+  case 'drift':if(driving&&isCarDrifting(driving)){m.acc=(m.acc||0)+dt;if(m.acc>=5)msComplete(m,'Driftprofi')}break
+  case 'outfit':if(currentOutfit!==m.startOutfit||currentHair!==m.startHair)msComplete(m,'Neues Aussehen');break
+ }
+}
+function missionHint(){
+ for(const m of MISSIONS.active){
+  if(m.type==='extort'&&!driving&&Math.hypot(p.x-m.mx,p.z-m.mz)<3.2)return {hint:'E',text:'Schutzgeld fordern (+'+m.reward+' $ Lohn)'}
+  if(m.type==='findnpc'&&m.target&&!driving&&Math.hypot(p.x-m.target.body.position.x,p.z-m.target.body.position.z)<3.0)return {hint:'E',text:(m.target.name||'Person')+' ansprechen'}
+ }
+ return null
+}
+function missionInteract(){
+ for(const m of MISSIONS.active){
+  if(m.type==='extort'){if(!driving&&Math.hypot(p.x-m.mx,p.z-m.mz)<3.2){msComplete(m,'Schutzgeld kassiert');return true}}
+  else if(m.type==='findnpc'&&m.target){if(!driving&&Math.hypot(p.x-m.target.body.position.x,p.z-m.target.body.position.z)<3.2){msComplete(m,'Person gefunden');return true}}
+ }
+ return false
+}
+function msNearName(){
+ let best=null,bd=3.4
+ for(const o of people){
+  if(o.isCop||o.down||o.crash||!o.name||!o.body.visible)continue
+  const q=o.body.position
+  if(Math.abs(q.y-p.y)>1)continue
+  const d=Math.hypot(q.x-p.x,q.z-p.z)
+  if(d<bd){bd=d;best=o}
+ }
+ if(!best)return ''
+ return best.name+(MISSIONS.active.some(m=>m.target===best)?' · Zielperson':'')
+}
+// --- Leuchtmarker in der Welt ---
+function msMakeBeacon(mid,mk){
+ const color=mk.color||MS_COL.goal
+ const g=new T.Group();const q=msMarkerPos(mk);g.position.set(q[0],0,q[1])
+ const beam=new T.Mesh(new T.CylinderGeometry(.075,.075,10,8,1,true),new T.MeshBasicMaterial({color,transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide}))
+ beam.position.y=5;g.add(beam)
+ const orb=new T.Mesh(new T.OctahedronGeometry(.3,0),new T.MeshBasicMaterial({color}));orb.position.y=1.6;g.add(orb)
+ const ring=new T.Mesh(new T.RingGeometry(.62,.8,22),new T.MeshBasicMaterial({color,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}))
+ ring.rotation.x=-PI/2;ring.position.y=.14;g.add(ring)
+ const cv=document.createElement('canvas');cv.width=320;cv.height=64
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
+ const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}))
+ sp.scale.set(3.4,.68,1);sp.position.y=3.0;sp.renderOrder=11;g.add(sp)
+ scene.add(g)
+ return {mid,g,beam,orb,ring,cv,ctx:cv.getContext('2d'),tex,sp,mk,key:''}
+}
+function msSyncMarkers(m){
+ msRemoveBeacons(m)
+ for(const mk of m.markers||[])missionBeacons.push(msMakeBeacon(m.id,mk))
+}
+function msTickBeacons(){
+ for(const b of missionBeacons){
+  const mk=b.mk,q=msMarkerPos(mk)
+  b.g.position.x=q[0];b.g.position.z=q[1]
+  b.orb.rotation.y=time*1.7;b.orb.position.y=1.6+Math.sin(time*2.2+q[0])*.12
+  b.ring.scale.setScalar(1+.08*Math.sin(time*3+q[1]))
+  const d=Math.round(Math.hypot(q[0]-p.x,q[1]-p.z))
+  const key=(mk.label||'')+'|'+d
+  if(key===b.key)continue
+  b.key=key
+  const k=b.ctx,c='#'+(mk.color||MS_COL.goal).toString(16).padStart(6,'0')
+  k.clearRect(0,0,320,64)
+  k.fillStyle='#0d1016e0';k.beginPath();k.roundRect(4,8,312,48,12);k.fill()
+  k.strokeStyle=c;k.lineWidth=3;k.stroke()
+  k.fillStyle=c;k.font='bold 24px Arial';k.textAlign='center';k.textBaseline='middle'
+  k.fillText(((mk.label||'')+(mk.label?' · ':'')+d+' m').slice(0,22),160,33)
+  b.tex.needsUpdate=true
+ }
+}
+// --- HUD, Overlay, Karte ---
+let msHudT=-99,msHudSig=''
+function msHud(){
+ const box=$('missionsHud');if(!box)return
+ if(time-msHudT<.2)return
+ msHudT=time
+ let html=''
+ for(const m of MISSIONS.active){
+  let extra=msStatusText(m)
+  let sub2=''
+  if(m.failAt)sub2+='<span class="warn">⏱ '+msFmt(m.failAt-time)+'</span> '
+  const mk=(m.markers||[])[0]
+  if(mk){const q=msMarkerPos(mk);sub2+=Math.round(Math.hypot(q[0]-p.x,q[1]-p.z))+' m'}
+  html+='<div class="mhCard"><b>'+m.title+'</b><span>'+m.short+'</span>'+(extra?'<span>'+extra+'</span>':'')+(sub2?'<small>'+sub2+'</small>':'')+'</div>'
+ }
+ if(!html)html='<div class="mhHint">J · Missionen</div>'
+ if(html!==msHudSig){msHudSig=html;box.innerHTML=html}
+}
+function missionTick(dt){
+ msTickBeacons()
+ for(const m of [...MISSIONS.active]){try{msTickOne(m,dt)}catch(e){console.error('mission',e)}}
+ msHud()
+}
+function msPhotoEl(src){
+ if(src){const im=document.createElement('img');im.className='mPhoto';im.src=src;im.alt='Foto der Zielperson';im.draggable=false;return im}
+ const d=document.createElement('div');d.className='mPhoto gen';d.textContent='👤';return d
+}
+function msCard(m,active){
+ const card=document.createElement('div');card.className='mCard2'+(active?' active':'')
+ if(MS_TGT_TYPES.includes(m.type))card.appendChild(msPhotoEl(m.photo||null))
+ const b=document.createElement('div');b.className='mBody'
+ const head=document.createElement('div')
+ head.innerHTML='<div class="mType">'+msTypeLabel(m.type)+'</div><div class="mTitle">'+m.title+'</div><div class="mDesc">'+m.desc+'</div>'
+ b.appendChild(head)
+ if(m.place&&MS_TGT_TYPES.includes(m.type)){const w=document.createElement('div');w.className='mWhere';w.textContent='Zuletzt gesehen: '+m.place;b.appendChild(w)}
+ const act=document.createElement('div');act.className='mAct'
+ const rw=document.createElement('span');rw.className='mReward';rw.textContent='+'+m.reward+' $';act.appendChild(rw)
+ if(active){
+  const st=document.createElement('span');st.className='mMeta';st.textContent=msStatusText(m)+(m.failAt?' · ⏱ '+msFmt(m.failAt-time):'');act.insertBefore(st,rw)
+  const ab=document.createElement('button');ab.type='button';ab.className='mBtn';ab.textContent='Aufgeben';ab.onclick=()=>msAbandon(m);act.appendChild(ab)
+ }else{
+  const full=MISSIONS.active.length>=MS_MAX_ACTIVE,noThugs=m.type==='ambush'&&msThugCandidates().length<2
+  const btn=document.createElement('button');btn.type='button';btn.className='mBtn go';btn.textContent=full?'Max. 3 Aufträge':noThugs?'Keine Schläger in der Nähe':'Annehmen';btn.disabled=full||noThugs
+  btn.onclick=()=>{if(msAccept(m))renderMissions()}
+  act.insertBefore(btn,rw)
+ }
+ b.appendChild(act);card.appendChild(b)
+ return card
+}
+function renderMissions(){
+ const act=$('msActive'),off=$('msOffers');if(!act||!off)return
+ $('msStats').textContent='Erledigt: '+MISSIONS.done+' · Verdient: '+MISSIONS.earned+' $ · Bargeld: '+cash+' $'
+ act.innerHTML=''
+ if(!MISSIONS.active.length)act.innerHTML='<div class="mEmpty">Keine aktiven Aufträge. Nimm rechts einen Auftrag an.</div>'
+ for(const m of MISSIONS.active)act.appendChild(msCard(m,true))
+ off.innerHTML=''
+ if(!MISSIONS.offers.length)off.innerHTML='<div class="mEmpty">Gerade keine neuen Aufträge. Erfülle zuerst einen laufenden Auftrag.</div>'
+ for(const o of MISSIONS.offers)off.appendChild(msCard(o,false))
+}
+function toggleMissions(force){
+ const was=missionsOpen
+ missionsOpen=force===undefined?!missionsOpen:!!force
+ $('missions').hidden=!missionsOpen
+ if(missionsOpen){
+  keys={};edgeX=edgeY=0;playerBlocking=false;playerPunch=null
+  if(!MISSIONS.offers.length)refreshOffers()
+  renderMissions()
+  if(document.pointerLockElement){missionsUnlock=true;document.exitPointerLock()}
+ }else if(was&&running&&!bustedState&&!(typeof arrest!=='undefined'&&arrest.active)&&!jailed){
+  try{canvas.requestPointerLock?.()?.catch(fallback)}catch{fallback()}
+ }
+}
+function drawMissionsBig(k,X,Z,S){
+ for(const m of MISSIONS.active){
+  if(m.lastSeen&&MS_TGT_TYPES.includes(m.type)){
+   const cx=X(m.lastSeen.x),cz=Z(m.lastSeen.z),R=17*S
+   k.save()
+   k.fillStyle='rgba(255,92,66,.12)';k.strokeStyle='#ff6a4dcc';k.lineWidth=2;k.setLineDash([7,5])
+   k.beginPath();k.arc(cx,cz,R,0,2*PI);k.fill();k.stroke();k.setLineDash([])
+   k.font='bold 11px Arial';k.textAlign='center';k.lineJoin='round';k.strokeStyle='rgba(10,12,18,.9)';k.lineWidth=3
+   k.strokeText('ZULETZT GESEHEN',cx,cz-R-6);k.fillStyle='#ffd0c4';k.fillText('ZULETZT GESEHEN',cx,cz-R-6)
+   k.restore()
+  }
+  if(m.area){
+   const cx=X(m.area.x),cz=Z(m.area.z),R=m.area.r*S
+   k.save()
+   k.fillStyle='rgba(255,179,71,.13)';k.strokeStyle='#ffb347dd';k.lineWidth=2.5;k.setLineDash([9,6])
+   k.beginPath();k.arc(cx,cz,R,0,2*PI);k.fill();k.stroke();k.setLineDash([])
+   k.font='bold 12px Arial';k.textAlign='center';k.lineJoin='round';k.strokeStyle='rgba(10,12,18,.9)';k.lineWidth=3
+   k.strokeText('SUCHGEBIET',cx,cz-R-7);k.fillStyle='#ffd9a0';k.fillText('SUCHGEBIET',cx,cz-R-7)
+   k.restore()
+  }
+  for(const mk of m.markers||[]){
+   const q=msMarkerPos(mk),c='#'+(mk.color||MS_COL.goal).toString(16).padStart(6,'0')
+   const px=X(q[0]),pz=Z(q[1])
+   k.save()
+   k.strokeStyle=c;k.lineWidth=3;k.beginPath();k.arc(px,pz,10+Math.sin(time*4)*2.5,0,2*PI);k.stroke()
+   k.fillStyle=c;k.beginPath();k.arc(px,pz,5,0,2*PI);k.fill()
+   k.font='bold 12px Arial';k.textAlign='center';k.lineJoin='round';k.strokeStyle='rgba(10,12,18,.9)';k.lineWidth=3
+   k.strokeText(mk.label||'',px,pz-15);k.fillStyle='#fff';k.fillText(mk.label||'',px,pz-15)
+   k.restore()
+  }
+ }
+}
+function drawMissionsMini(ctx){
+ for(const m of MISSIONS.active){
+  if(m.lastSeen&&MS_TGT_TYPES.includes(m.type)){
+   ctx.fillStyle='rgba(255,92,66,.16)';ctx.strokeStyle='rgba(255,106,77,.9)';ctx.lineWidth=.8
+   ctx.beginPath();ctx.arc(m.lastSeen.x,m.lastSeen.z,17,0,2*PI);ctx.fill();ctx.stroke()
+  }
+  if(m.area){
+   ctx.fillStyle='rgba(255,179,71,.16)';ctx.strokeStyle='rgba(255,179,71,.95)';ctx.lineWidth=.8
+   ctx.beginPath();ctx.arc(m.area.x,m.area.z,m.area.r,0,2*PI);ctx.fill();ctx.stroke()
+  }
+  for(const mk of m.markers||[]){
+   const q=msMarkerPos(mk)
+   ctx.fillStyle='#'+(mk.color||MS_COL.goal).toString(16).padStart(6,'0')
+   ctx.beginPath();ctx.arc(q[0],q[1],1.7,0,2*PI);ctx.fill()
+   ctx.strokeStyle='#fff';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(q[0],q[1],2.7+Math.sin(time*4)*.5,0,2*PI);ctx.stroke()
+  }
+ }
+}
+function updateMissionMapInfo(){
+ const box=$('bmSearch');if(!box)return
+ const hd=document.createElement('h3');hd.textContent='Missionen ('+MISSIONS.active.length+'/3)';box.appendChild(hd)
+ if(!MISSIONS.active.length){const d=document.createElement('div');d.className='row dim';d.textContent='Keine aktiven Aufträge – J öffnet die Missionen.';box.appendChild(d);return}
+ for(const m of MISSIONS.active){
+  const d=document.createElement('div');d.className='row'
+  const sp=document.createElement('span');sp.className='lbl';sp.textContent=m.title+': ';d.appendChild(sp)
+  d.appendChild(document.createTextNode(msStatusText(m)+(m.place&&MS_TGT_TYPES.includes(m.type)?' · zuletzt '+m.place:'')+(m.failAt?' · ⏱ '+msFmt(m.failAt-time):'')))
+  box.appendChild(d)
+ }
+}
+$('missionsClose').onclick=()=>toggleMissions(false)
+
 const NPC_POIS=[]
 // Steuerung
 let running=false,front=false,locked=false,yaw=-.54,pitch=-.101,active=0,time=0,last=-1,hit=-1,sound=true,audio,keys={},msgTimer,fx=[],nextSmoke=0
@@ -10633,6 +11338,7 @@ function pause(){
  if(!running)return
  running=false;keys={};edgeX=edgeY=0;playerBlocking=false;playerPunch=null
  if(bigMapOpen)toggleBigMap(false)
+ if(typeof missionsOpen!=='undefined'&&missionsOpen){missionsOpen=false;$('missions').hidden=true}
  stopAllAudio()
  if(mpMode)mpUi()
  if(document.pointerLockElement)document.exitPointerLock()
@@ -10650,11 +11356,11 @@ $('sound').onclick=()=>{
  if(!sound){stopSiren();if(motor){try{motor.g.gain.value=0;motor.tone.stop()}catch{};motor=null}}
  else if(running)enableAudio()
 }
-let mapUnlock=false
+let mapUnlock=false,missionsUnlock=false
  document.onpointerlockchange=()=>{
  const was=locked;locked=document.pointerLockElement===canvas
- if(was&&!locked&&!mapUnlock)pause()
- mapUnlock=false
+ if(was&&!locked&&!mapUnlock&&!missionsUnlock)pause()
+ mapUnlock=false;missionsUnlock=false
  if(locked&&!running)document.exitPointerLock()
 }
 document.onpointerlockerror=fallback
@@ -10667,11 +11373,13 @@ window.onkeydown=e=>{
  if(jailed){if(e.code==='Escape'){pause();return}if(e.code==='KeyE'&&!e.repeat)serveSentence();return}
  if(clothOpen){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyB')){e.preventDefault();closeClothShop()}return}
  if(bigMapOpen){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyM')){e.preventDefault();toggleBigMap(false)}return}
+ if(typeof missionsOpen!=='undefined'&&missionsOpen){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyJ'||e.code==='KeyM')){e.preventDefault();toggleMissions(false)}return}
  if(e.code==='Space')e.preventDefault()
  keys[e.code]=true
  if(e.repeat)return
  if(e.code==='Escape'){if(bigMapOpen){toggleBigMap(false);return}pause()}
  if(e.code==='KeyM'){toggleBigMap();return}
+ if(e.code==='KeyJ'){toggleMissions();return}
  if(e.code==='KeyP'){localPing();return}
  if(e.code==='KeyF'&&jump===0&&!jumpSpeed){
   if(driving&&nearRepairBay(driving.x,driving.z,6.0)&&repairCost(driving)>0){repairAtGarage();return}
@@ -10689,7 +11397,7 @@ window.onkeydown=e=>{
 }
 window.onkeyup=e=>keys[e.code]=false
 window.addEventListener('wheel',e=>{
- if(!running||driving||bigMapOpen||clothOpen||bustedState)return
+ if(!running||driving||bigMapOpen||clothOpen||bustedState||(typeof missionsOpen!=='undefined'&&missionsOpen))return
  if(!e.target||e.target.id!=='game'&&document.pointerLockElement!==canvas)return
  e.preventDefault();cycleEquipment(e.deltaY>=0?1:-1)
 },{passive:false})
@@ -10698,7 +11406,7 @@ function look(dx,dy){
  yaw-=dx*.0024;pitch=clamp(pitch-dy*.0021,-.96,.66)
 }
 document.onmousemove=e=>{
- if(!running||bigMapOpen||clothOpen)return
+ if(!running||bigMapOpen||clothOpen||(typeof missionsOpen!=='undefined'&&missionsOpen))return
  look(e.movementX,e.movementY)
  edgeX=locked?0:e.clientX<6?-1:e.clientX>innerWidth-7?1:0
  edgeY=locked?0:e.clientY<6?-1:e.clientY>innerHeight-7?1:0
@@ -10813,9 +11521,9 @@ function shoot(){
 canvas.oncontextmenu=e=>e.preventDefault()
 window.addEventListener('contextmenu',e=>{if(e.target===canvas||document.pointerLockElement===canvas)e.preventDefault()})
 window.addEventListener('mousedown',e=>{
- if(!running||bigMapOpen||bustedState||clothOpen)return
+ if(!running||bigMapOpen||bustedState||clothOpen||(typeof missionsOpen!=='undefined'&&missionsOpen))return
  const t=e.target
- if(t&&t.closest&&t.closest('button,input,a,#screen,#busted,#bigmap,#mpPanel,#cloth'))return
+ if(t&&t.closest&&t.closest('button,input,a,#screen,#busted,#bigmap,#mpPanel,#cloth,#missions'))return
  if(e.button===0){if(fistsMode&&!driving)playerPunchStart();else useItem()}
  else if(e.button===2){if(fistsMode&&!driving)playerBlocking=true;else prepareThrow()}
 })
@@ -10975,6 +11683,7 @@ function drawBigMap(){
   k.fillStyle=c;k.beginPath();k.arc(px,pz,6,0,2*PI);k.fill()
   if(pg.name){k.fillStyle='#fff';k.font='bold 13px Arial';k.fillText(pg.name,px,pz-18)}
  }
+ if(typeof drawMissionsBig==='function')drawMissionsBig(k,X,Z,S)
  // Spieler
  k.save();k.translate(X(p.x),Z(p.z));k.rotate(-(driving?driving.angle:yaw))
  k.fillStyle='#ffcb32';k.strokeStyle='#181a20';k.lineWidth=3
@@ -10982,6 +11691,7 @@ function drawBigMap(){
  k.fillStyle='#fff';k.font='bold 22px Arial';k.fillText('N',W-28,32)
  k.beginPath();k.moveTo(W-28,44);k.lineTo(W-36,62);k.lineTo(W-28,57);k.lineTo(W-20,62);k.closePath();k.fill()
  updateBigMapInfo(pr)
+ if(typeof updateMissionMapInfo==='function')updateMissionMapInfo()
 }
 function updateBigMapInfo(pr=policeCase.plan){
  const box=$('bmSearch');if(!box)return
@@ -11140,6 +11850,7 @@ function minimap(){
  for(let o of people){if(o.down)continue;ctx.beginPath();ctx.arc(o.body.position.x,o.body.position.z,.92,0,2*PI);ctx.fill()}
  ctx.fillStyle='#67e8ff'
  for(const r of mpRemotes.values()){if(Math.abs(r.x-p.x)>41||Math.abs(r.z-p.z)>41)continue;ctx.beginPath();ctx.arc(r.x,r.z,1.15,0,2*PI);ctx.fill()}
+ if(typeof drawMissionsMini==='function')drawMissionsMini(ctx)
  for(const pg of pings){
   ctx.fillStyle=pingColorHex(pg.color);ctx.beginPath();ctx.arc(pg.x,pg.z,1.7,0,2*PI);ctx.fill()
   ctx.strokeStyle='#fff';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(pg.x,pg.z,2.8+Math.sin(time*4)*.6,0,2*PI);ctx.stroke()
@@ -11185,7 +11896,7 @@ function minimap(){
 }
 let minimapT=0,bigMapT=0,lodT=0,npcSpawnT=2.5
 function tick(dt){
- if(bigMapOpen)return
+ if(bigMapOpen||(typeof missionsOpen!=='undefined'&&missionsOpen))return
  time+=dt
  if(typeof arrest!=='undefined'&&arrest.active){arrestTick(dt);hints();drawScene(dt);return}
  if(jailed){
@@ -11207,6 +11918,7 @@ function tick(dt){
  if(policeMode){policeTick(dt);wantedTick(dt)}
  corpseTick(dt)
  witnessTick(dt);towTick(dt)
+ if(typeof missionTick==='function')missionTick(dt)
  if(mpMode)mpTick(dt)
  itemTick(dt)
  const wide=62+(driving?driveSpeed()*.095:sprint*4)
@@ -11460,7 +12172,7 @@ function ready(){
  faceTexture.needsUpdate=true
  $('avatar').style.backgroundImage='url('+$('photo').src+')'
  $('start').disabled=false;$('start').textContent='SPIEL STARTEN'
- window.__ruhrDebug={get cars(){return cars},get people(){return people},get cops(){return cops},get corpses(){return corpses},get policeUnits(){return policeUnits},get towQueue(){return towQueue},get towTrucks(){return towTrucks},get traffic(){return TRAFFIC},get patrolRoute(){return PATROL_ROUTE},get cityExits(){return CITY_EXITS},get map(){return MAP},get obstacles(){return obstacles},get running(){return running},get audio(){return audio},get activeAudio(){return activeAudio.size},get siren(){return !!siren},get motor(){return !!motor},get renderer(){return renderer},get frameAvg(){return frameAvg},get realGeoCache(){return realGeoCache},get frameCount(){return frameCount},signalState,roadAt,trafficNodePath,nearestTrafficNode,buildRealGeo,spawnPolice,pause,start,clearPolice,setPoliceMode,markCopDead,corpseTick,scrapCar,requestTow,towTick,damageCar,updateCamera,setView(x,z,y,pit){p.set(x,ground(x,z),z);yaw=y;pitch=pit;updateCamera()},get playerPos(){return p},get yaw(){return yaw},get driving(){return driving}}
+ window.__ruhrDebug={get cars(){return cars},get people(){return people},get cops(){return cops},get corpses(){return corpses},get policeUnits(){return policeUnits},get towQueue(){return towQueue},get towTrucks(){return towTrucks},get traffic(){return TRAFFIC},get patrolRoute(){return PATROL_ROUTE},get cityExits(){return CITY_EXITS},get map(){return MAP},get obstacles(){return obstacles},get running(){return running},get audio(){return audio},get activeAudio(){return activeAudio.size},get siren(){return !!siren},get motor(){return !!motor},get renderer(){return renderer},get frameAvg(){return frameAvg},get realGeoCache(){return realGeoCache},get frameCount(){return frameCount},signalState,roadAt,trafficNodePath,nearestTrafficNode,buildRealGeo,spawnPolice,pause,start,clearPolice,setPoliceMode,markCopDead,corpseTick,scrapCar,requestTow,towTick,damageCar,updateCamera,setView(x,z,y,pit){p.set(x,ground(x,z),z);yaw=y;pitch=pit;updateCamera()},get playerPos(){return p},get yaw(){return yaw},get driving(){return driving},get missions(){return MISSIONS},toggleMissions,msAccept,msRefresh:refreshOffers,msPhoto,get missionBeacons(){return missionBeacons}}
 }
 if($('photo').complete)ready();else $('photo').onload=ready
 
