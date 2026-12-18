@@ -1,0 +1,45 @@
+name: Spiel aktualisieren
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Direkte Download-URL der neuen RuhrCity.html"
+        required: true
+      message:
+        description: "Commit-Nachricht"
+        required: false
+        default: "RuhrCity.html aktualisieren"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Datei herunterladen
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          curl -fL --retry 3 --retry-delay 3 -o RuhrCity.html "$URL"
+          ls -la RuhrCity.html
+          head -c 80 RuhrCity.html; echo
+      - name: Pruefen und committen
+        env:
+          MSG: ${{ inputs.message }}
+        run: |
+          size=$(stat -c%s RuhrCity.html)
+          echo "Groesse: $size"
+          test "$size" -gt 1000000
+          grep -q "Ruhr City" RuhrCity.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add RuhrCity.html
+          if git diff --cached --quiet; then
+            echo "Keine Aenderung."
+          else
+            git commit -m "$MSG"
+            git push
+          fi
