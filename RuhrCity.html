@@ -1304,6 +1304,7 @@ function shopsTick(dt){
  // Automatische Schiebetueren: oeffnen fuer Spieler und Fussgaenger in der Naehe.
  const agents=[];if(!driving)agents.push(p)
  for(const o of people)if(!o.down&&!o.crash&&o.body.visible)agents.push(o.body.position)
+ if(mpMode)for(const r of mpRemotes.values())if(!r.drive)agents.push(r)
  for(const d of storefrontDoors){
   const pd=Math.abs(p.x-d.x)+Math.abs(p.z-d.z)
   if(d.open<.005&&!d.target&&pd>30)continue
@@ -4417,16 +4418,18 @@ const npcMaterial=new T.MeshLambertMaterial({vertexColors:true})
 const npcMaterialReal=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:.02})
 const npcMat=()=>realistic?npcMaterialReal:npcMaterial
 const npcShade=new T.MeshBasicMaterial({color:0x141421,opacity:.27,transparent:true,depthWrite:false})
-function pedestrian(){
+let npcNetSeq=0
+function pedestrian(netSeed){
+ const _seed=(netSeed===undefined?(rnd()*4294967296)>>>0:netSeed>>>0);let _rs=_seed;const _R=()=>((_rs=Math.imul(_rs,1664525)+1013904223>>>0)/4294967296),_P=a=>a[Math.floor(_R()*a.length)]
  const body=group(),rig=group(body),torso=group(rig,0,.9,0),head=group(torso,0,.787,-.026)
  const shadow=mesh(body,tube,npcShade,0,.021,0,.61,.004,.48)
  const arms=[],legs=[],forearms=[]
  const trim=(c,f)=>new T.Color(c).multiplyScalar(f)
- const slim=rnd()<.46
- const outerRoll=rnd(),outer=outerRoll<.33?'jacket':outerRoll<.54?'hoodie':outerRoll<.7?'coat':'shirt'
+ const slim=_R()<.46
+ const outerRoll=_R(),outer=outerRoll<.33?'jacket':outerRoll<.54?'hoodie':outerRoll<.7?'coat':'shirt'
  const jacket=outer==='jacket',hoodie=outer==='hoodie',short=outer==='shirt',coat=outer==='coat'
- const width=(slim?.89:1.01)+rnd()*.14, hip=slim?.105:.101
- const [top,under,pants]=pick([
+ const width=(slim?.89:1.01)+_R()*.14, hip=slim?.105:.101
+ const [top,under,pants]=_P([
   [0x426789,0xf6f4e9,0x252c38],[0x944638,0xedd9bc,0x283d58],
   [0x287a74,0xfffcf2,0x252231],[0x343f3c,0xe8b562,0x617491],
   [0xd29941,0x282e37,0x364763],[0xc7a483,0x211c28,0x403b42],
@@ -4436,16 +4439,16 @@ function pedestrian(){
   [0x3d4f8f,0xf2f0e6,0x1e2129],[0x7a2f4d,0xe9d7bd,0x2e3440],
   [0x1f6b5e,0x33363d,0x22252c],[0xb8b1a2,0x3c2c3f,0x3b4a63]
  ])
- const face=pick([0xf1c4a0,0x935437,0x643824,0xbb7853,0xde9f73,0xeeb38b,0xc18b60,0xf2cfb4,0xd09a72,0x7d4a30,0xa86a45,0xe6b58f])
- const hair=pick([0x39211c,0x211b1a,0x191720,0x473027,0x9b6039,0xba8d55,0x5e3522,0x7b736d,0x0f0e11,0xc9c2b8,0xd8b56e,0x8a3b1f,0x6a2f1c])
- const style=slim?pick(['bob','bun','long','wave','afro','mohawk']):pick(['crop','crop','wave','curl','bald','bald','bald','afro','mohawk'])
- const facial=slim?pick(['none','none','none','mustache']):pick(['none','none','none','stubble','mustache','goatee','full','full'])
+ const face=_P([0xf1c4a0,0x935437,0x643824,0xbb7853,0xde9f73,0xeeb38b,0xc18b60,0xf2cfb4,0xd09a72,0x7d4a30,0xa86a45,0xe6b58f])
+ const hair=_P([0x39211c,0x211b1a,0x191720,0x473027,0x9b6039,0xba8d55,0x5e3522,0x7b736d,0x0f0e11,0xc9c2b8,0xd8b56e,0x8a3b1f,0x6a2f1c])
+ const style=slim?_P(['bob','bun','long','wave','afro','mohawk']):_P(['crop','crop','wave','curl','bald','bald','bald','afro','mohawk'])
+ const facial=slim?_P(['none','none','none','mustache']):_P(['none','none','none','stubble','mustache','goatee','full','full'])
  const beard=facial==='full'
- const eyewear=rnd()<.26?(rnd()<.56?'glasses':'shades'):null,glasses=!!eyewear,shades=eyewear==='shades'
- const bag=rnd()<.22
- const hatRoll=rnd(),hatStyle=hatRoll<.27?'beanie':hatRoll<.45?'cap':hatRoll<.54?'bucket':null,hat=!!hatStyle
- const hatCol=pick([0x8e2d2e,0x2b3f66,0x1f2026,0x3d5e3a,0xc9a13b,0x5b3a63,0xd9d2c4])
- const shoe=pick([0x212533,0xf0e8d9,0x342422,0x353e4e]),sole=pick([0xe8e4db,0xddcdb7,0x292b31])
+ const eyewear=_R()<.26?(_R()<.56?'glasses':'shades'):null,glasses=!!eyewear,shades=eyewear==='shades'
+ const bag=_R()<.22
+ const hatRoll=_R(),hatStyle=hatRoll<.27?'beanie':hatRoll<.45?'cap':hatRoll<.54?'bucket':null,hat=!!hatStyle
+ const hatCol=_P([0x8e2d2e,0x2b3f66,0x1f2026,0x3d5e3a,0xc9a13b,0x5b3a63,0xd9d2c4])
+ const shoe=_P([0x212533,0xf0e8d9,0x342422,0x353e4e]),sole=_P([0xe8e4db,0xddcdb7,0x292b31])
  const darkTop=trim(top,.57),seam=trim(pants,.61)
  let pos=[],color=[],index=[],uv=[]
  // Jede Zeile legt Höhe, beide Radien und die Verschiebung in z und x fest.
@@ -4535,7 +4538,7 @@ function pedestrian(){
   }
   if(style==='bun')ell(hair,0,.114,.114,.074,.076,.069,10)
   if(style==='wave')for(let j=0;j<5;j++)ell(trim(hair,.91+j*.045),j*.031-.059,.117-.022*Math.cos(j),-.062+j*.008,.052,.059,.066)
-  if(style==='curl')for(let j=0;j<14;j++)ell(trim(hair,.8+rnd()*.4),.079*Math.cos(j*2.4),.093+rnd()*.04,.084*Math.sin(j*2.4),.043,.046,.048,6)
+  if(style==='curl')for(let j=0;j<14;j++)ell(trim(hair,.8+_R()*.4),.079*Math.cos(j*2.4),.093+_R()*.04,.084*Math.sin(j*2.4),.043,.046,.048,6)
   if(style==='afro'){ell(hair,0,.078,.016,.19,.192,.184,12);for(let s of [-1,1])ell(trim(hair,.9),.125*s,.02,.02,.06,.125,.105,8)}
   if(style==='mohawk')shape(trim(hair,.95),[[.015,.028,.1,.025],[.07,.04,.118,.012],[.13,.034,.098,.006],[.172,.02,.045,.002]],8)
  }
@@ -4575,7 +4578,7 @@ function pedestrian(){
   ell(top,0,.227,-.111,.139,.079,.026,12)
   for(let s of [-1,1])shape(under,[[.396,.004,.005,-.16,s*.051],[.48,.004,.005,-.158,s*.043],
     [.558,.004,.005,-.124,s*.035],[.613,.004,.005,-.091,s*.036]],5)
- }else if(rnd()<.55){
+ }else if(_R()<.55){
   shape(under,[[.381,.205*width,.144,-.012],[.43,.224*width,.149,-.013]],14)
  }
  if(bag){
@@ -4623,8 +4626,8 @@ function pedestrian(){
   limbHome[i?'armR':'armL']={parent:torso,pos:arms[i].position.clone(),quat:arms[i].quaternion.clone()}
   limbHome[i?'legR':'legL']={parent:rig,pos:legs[i].leg.position.clone(),quat:legs[i].leg.quaternion.clone()}
  }
- return {body,rig,torso,head,arms,forearms,legs,shadow,limbHome,phase:rnd()*2*PI,gaze:rnd()*6,
-  look:{skin:face,hair,top,under,pants,outer,style,facial,hat:hatStyle,hatCol,eyewear,bag,slim,shoe,sole}}
+ return {body,rig,torso,head,arms,forearms,legs,shadow,limbHome,phase:_R()*2*PI,gaze:_R()*6,
+  look:{skin:face,hair,top,under,pants,outer,style,facial,hat:hatStyle,hatCol,eyewear,bag,slim,shoe,sole},netSeed:_seed,netId:++npcNetSeq}
 }
 
 // Standbein und Schwungbein werden über Knie- und Sprunggelenk getrennt
@@ -4778,19 +4781,22 @@ function playerLook(){
  const o=OUTFITS[currentOutfit]
  return {outfit:currentOutfit,name:o.name,desc:o.short,jacket:o.jacket,sleeve:o.sleeve,pants:o.pants,fur:!!o.fur,chain:!!o.chain,cap:o.cap??null,glasses:!!o.glasses,hood:!!o.hood}
 }
+function applyOutfitTo(av,i){
+ const o=OUTFITS[((i%OUTFITS.length)+OUTFITS.length)%OUTFITS.length],idx=OUTFITS.indexOf(o)
+ av.leather.color.setHex(realistic&&idx===0?0x7d7276:o.jacket)
+ av.coatMat.color.setHex(o.sleeve)
+ av.trousersMat.color.setHex(o.pants)
+ for(const m of av.furMeshes)m.visible=!!o.fur
+ av.furMesh.visible=!!o.fur
+ for(const m of av.chainMeshes)m.visible=!!o.chain
+ av.acc.cap.visible=!!o.cap
+ if(o.cap!=null)av.acc.capMat.color.setHex(o.cap)
+ av.acc.glasses.visible=!!o.glasses
+ av.acc.hood.visible=!!o.hood
+ return idx
+}
 function applyOutfit(i){
- const o=OUTFITS[((i%OUTFITS.length)+OUTFITS.length)%OUTFITS.length]
- currentOutfit=OUTFITS.indexOf(o)
- player.leather.color.setHex(realistic&&currentOutfit===0?0x7d7276:o.jacket)
- player.coatMat.color.setHex(o.sleeve)
- player.trousersMat.color.setHex(o.pants)
- for(const m of player.furMeshes)m.visible=!!o.fur
- player.furMesh.visible=!!o.fur
- for(const m of player.chainMeshes)m.visible=!!o.chain
- player.acc.cap.visible=!!o.cap
- if(o.cap!=null)player.acc.capMat.color.setHex(o.cap)
- player.acc.glasses.visible=!!o.glasses
- player.acc.hood.visible=!!o.hood
+ currentOutfit=applyOutfitTo(player,i)
  try{localStorage.setItem('ruhrcity-outfit',String(currentOutfit))}catch{}
 }
 try{const so=Number(localStorage.getItem('ruhrcity-outfit'));if(Number.isInteger(so)&&so>0&&so<OUTFITS.length)applyOutfit(so)}catch{}
@@ -4803,34 +4809,33 @@ const HAIR_STYLES=[
  {name:'Lang',short:'Schulterlang',color:0x3a2a20,crop:[.338,.285,.37,0,.085,.026]},
  {name:'Locken',short:'Locken',color:0x241a17,crop:[.35,.30,.375,0,.09,.022]}
 ]
-let currentHair=0,hairExtras=null,hairExtraMat=null
-function initPlayerHairExtras(){
- if(hairExtras)return
- hairExtraMat=new T.MeshPhongMaterial({color:0x2a1d1a,specular:0x493839,shininess:12})
- const add=(x,y,z,sx,sy,sz)=>{const m=mesh(player.head,ball,hairExtraMat,x,y,z,sx,sy,sz);m.visible=false;return m}
- hairExtras={
-  bun:add(0,.215,.105,.205,.195,.21),
-  long:add(0,-.075,.125,.365,.47,.30),
-  side:add(.175,-.02,.02,.10,.25,.22),
-  curls:[]
- }
- hairExtras.side2=add(-.175,-.02,.02,.10,.25,.22)
+let currentHair=0
+function makeHairExtras(head){
+ const mat=new T.MeshPhongMaterial({color:0x2a1d1a,specular:0x493839,shininess:12})
+ const add=(x,y,z,sx,sy,sz)=>{const m=mesh(head,ball,mat,x,y,z,sx,sy,sz);m.visible=false;return m}
+ const ex={mat,bun:add(0,.215,.105,.205,.195,.21),long:add(0,-.075,.125,.365,.47,.30),side:add(.175,-.02,.02,.10,.25,.22),curls:[]}
+ ex.side2=add(-.175,-.02,.02,.10,.25,.22)
  for(let i=0;i<11;i++){
   const a=i/11*PI*2
-  hairExtras.curls.push(add(Math.cos(a)*.12,.155+Math.sin(a*2)*.035,.04+Math.sin(a)*.095,.115,.10,.11))
+  ex.curls.push(add(Math.cos(a)*.12,.155+Math.sin(a*2)*.035,.04+Math.sin(a)*.095,.115,.10,.11))
  }
+ return ex
 }
-function applyHair(i){
- initPlayerHairExtras()
- currentHair=((i%HAIR_STYLES.length)+HAIR_STYLES.length)%HAIR_STYLES.length
- const st=HAIR_STYLES[currentHair],c=st.crop
- player.cropMat.color.setHex(st.color)
- player.cropMat.specular.setHex(0x493839)
- player.cropMesh.scale.set(c[0],c[1],c[2]);player.cropMesh.position.set(c[3],c[4],c[5])
- hairExtraMat.color.setHex(st.color)
+function applyHairTo(av,ex,i){
+ i=((i%HAIR_STYLES.length)+HAIR_STYLES.length)%HAIR_STYLES.length
+ const st=HAIR_STYLES[i],c=st.crop
+ av.cropMat.color.setHex(st.color)
+ av.cropMat.specular.setHex(0x493839)
+ av.cropMesh.scale.set(c[0],c[1],c[2]);av.cropMesh.position.set(c[3],c[4],c[5])
+ ex.mat.color.setHex(st.color)
  const long=st.name==='Lang',bun=st.name==='Dutt',curls=st.name==='Locken'
- hairExtras.bun.visible=bun;hairExtras.long.visible=long;hairExtras.side.visible=long;hairExtras.side2.visible=long
- for(const m of hairExtras.curls)m.visible=curls
+ ex.bun.visible=bun;ex.long.visible=long;ex.side.visible=long;ex.side2.visible=long
+ for(const m of ex.curls)m.visible=curls
+ return i
+}
+const hairExtras=makeHairExtras(player.head)
+function applyHair(i){
+ currentHair=applyHairTo(player,hairExtras,i)
  try{localStorage.setItem('ruhrcity-hair',String(currentHair))}catch{}
 }
 try{const sh=Number(localStorage.getItem('ruhrcity-hair'));if(Number.isInteger(sh)&&sh>=0&&sh<HAIR_STYLES.length)applyHair(sh);else applyHair(0)}catch{applyHair(0)}
@@ -4951,6 +4956,40 @@ const bite=group(player.arms[0].grip)
 mesh(bite,leaf,0xdc8a2b,0,.089,-.081,.123,.135,.148)
 cyl(bite,0xffecd4,0,.055,-.04,.031,.12,.031).rotation.x=-.62
 bottle.position.z=.085
+function makeAvatarHandItems(av){
+ const hand=av.arms[1].grip
+ const gun=group(hand),cig=group(hand),bottle=group(hand)
+ box(gun,0x282733,0,.025,-.017,.087,.222,.114).rotation.x=-.18
+ box(gun,0x171925,0,.138,-.133,.098,.102,.414)
+ box(gun,0x555863,0,.167,-.133,.104,.058,.418)
+ box(gun,black,0,.204,.041,.071,.024,.046)
+ box(gun,black,0,.206,-.308,.022,.022,.021)
+ cyl(cig,0xe9e7dd,0,.058,-.144,.026,.216,.026).rotation.x=PI/2
+ cyl(cig,0xbd753a,0,.058,-.041,.027,.093,.027).rotation.x=PI/2
+ oval(cig,new T.MeshBasicMaterial({color:0xff590b}),0,.058,-.254,.028,.027,.024)
+ cyl(bottle,0x713409,0,.04,-.085,.151,.337,.151)
+ oval(bottle,0x8c410b,0,.195,-.085,.152,.119,.152)
+ cyl(bottle,0x88400b,0,.285,-.085,.068,.15,.068)
+ cyl(bottle,0xe4bf70,0,.038,-.085,.156,.14,.156)
+ cyl(bottle,black,0,.355,-.085,.077,.06,.077)
+ bottle.position.z=.085
+ const bucket=group(hand,.085,.01,-.132)
+ mesh(bucket,bucketDesign.shell,bucketDesign.skinMaterial,0,0,0,.311,.311,.311).rotation.y=PI*.25
+ cyl(bucket,0xfff3da,0,.145,0,.399,.019,.399)
+ cyl(bucket,0xfff3da,0,-.145,0,.291,.016,.291)
+ for(let i=0;i<12;i++){
+  const a=i*2.4,r=i<8?.117:.064
+  const piece=mesh(bucket,leaf,[0xc95a11,0xe28a2e,0xe8a744,0xc86817][i%4],Math.sin(a)*r,i<8?.16:.204,Math.cos(a)*r,.121,.138,.125)
+  piece.rotation.set(a,i*.48,.37)
+ }
+ gun.visible=cig.visible=bottle.visible=bucket.visible=false
+ return {gun,cig,bottle,bucket,active:-2}
+}
+function setAvatarItems(it,hold){
+ if(it.active===hold)return
+ it.active=hold
+ it.gun.visible=hold===0;it.cig.visible=hold===1;it.bottle.visible=hold===2;it.bucket.visible=hold===3
+}
 // Zwei bewegliche Glieder zwischen jeder Schulter und Hand
 function armRig(torso,side,coatMat,goldMat){
  const shoulder=V(side*.328,.512,0),grip=group(torso)
@@ -5465,9 +5504,16 @@ function npcSees(o,x,z){
 }
 function reportCrime(points,reason,x=p.x,z=p.z){
  if(!policeMode||bustedState)return
+ if(mpAct){mpGuestCrime(points,reason,x,z);return}
+ if(mpMode&&mpRole==='guest'){
+  let seen=false
+  for(const o of people){if(!o.netDoll||o.down||o.crash||o.burning||o.crawl||o.calling)continue;const q=o.body.position;if(Math.hypot(q.x-x,q.z-z)<28){seen=true;break}}
+  if(!seen){msg('Niemand hat es gesehen.');return}
+  mpSendAct({a:'crime',points:Math.max(0,Math.min(5,points|0)),reason:String(reason||'Straftat'),x:+x.toFixed(1),z:+z.toFixed(1)});return
+ }
  let best=null,bd=29
  for(const o of people){
-  if(o.down||o.crash||o.burning||o.cop||o.calling||o.crawl)continue
+  if(o.netDoll||o.down||o.crash||o.burning||o.cop||o.calling||o.crawl)continue
   const q=o.body.position,d=Math.hypot(q.x-x,q.z-z)
   if(d>28||d>=bd)continue
   if(!npcSees(o,x,z))continue
@@ -5491,6 +5537,12 @@ function makePhone(o){
  s.scale.set(.9,.45,1);s.renderOrder=9;scene.add(s);s.visible=false;o.callIcon=s
 }
 function startCall(o,points,reason,x,z,fast){
+ if(o.netDoll){
+  if(time-(o._netCallT||-99)<2.5)return
+  o._netCallT=time
+  mpSendAct({a:'crime',points:Math.max(0,Math.min(5,points|0)),reason:String(reason||'Straftat'),x:+(isFinite(x)?x:p.x).toFixed(1),z:+(isFinite(z)?z:p.z).toFixed(1)})
+  return
+ }
  makePhone(o)
  const dir=playerMotionDir()
  o.calling={t:0,dur:fast?1.6:4,points,reason,x,z,dir:{x:dir.x,z:dir.z,t:time,vehicle:!!dir.vehicle,source:dir.source}}
@@ -5500,6 +5552,7 @@ function startCall(o,points,reason,x,z,fast){
 }
 function endCall(o,ok){
  const c=o.calling;if(!c)return
+ if(o.netDoll){o.calling=null;return}
  o.calling=null
  if(o.callPhone)o.callPhone.visible=false
  if(o.callIcon)o.callIcon.visible=false
@@ -5510,6 +5563,7 @@ function endCall(o,ok){
 function witnessTick(dt){
  let active=null,left=0
  for(const o of people){
+  if(o.netDoll)continue
   if(!o.calling)continue
   const c=o.calling,q=o.body.position
   c.t+=dt
@@ -5569,7 +5623,7 @@ function corpseTick(dt){
  }
  if(!policeMode)return
  for(const o of people){
-  if(!o.dead||o.reportedCorpse||o.crash||o.inVehicle)continue
+  if(o.netDoll||!o.dead||o.reportedCorpse||o.crash||o.inVehicle)continue
   if((o.down||0)<.8||(o.down||0)>CORPSE_RESET-2)continue
   const q=o.body.position
   let seer=false
@@ -8037,6 +8091,7 @@ function mpCleanupPeer(){
  mpConnected=false;mpStarting=false;mpPeerName='';mpRoomCode='';mpRole=null;mpId=null;mpLastSent=-1;mpOutbox=[]
  for(const r of mpRemotes.values())mpRemoveRemote(r)
  mpRemotes.clear()
+ mpResetWorldSync()
  for(let i=policeExtraCases.length-1;i>=0;i--)policeDropCase(policeExtraCases[i])
 }
 
@@ -8406,7 +8461,8 @@ function mpHostData(conn,d){
    mpApplyRemote(rid,msg)
    mpBroadcastGuest(msg,conn)
   }
- }else if(d.t==='start-req')mpHostStart()
+ }else if(d.t==='act'){mpHostApplyAct(g,d)}
+ else if(d.t==='start-req')mpHostStart()
  else if(d.t==='leave'){try{conn.close()}catch{};if(mpGuestConns.some(g=>g.conn===conn))mpHostGuestLeft(conn)}
 }
 
@@ -8449,6 +8505,8 @@ function mpGuestData(d,conn){
  }else if(d.t==='state')mpApplyRemote(d.id||mpRoomCode,d)
  else if(d.t==='start')mpStartCountdown(Math.max(0,Math.min(10000,+d.delay||1800)))
  else if(d.t==='leave'){mpHostConn=null;mpHostGone()}
+ else if(d.t==='actback')mpGuestActBack(d)
+ else if(d.t==='world')mpApplyWorld(d)
  else if(d.t==='gone'){const r=mpRemotes.get(d.id);if(r){mpRemoveRemote(r);mpRemotes.delete(d.id)}}
 }
 function mpJoinRoom(){
@@ -8533,11 +8591,12 @@ function setNetMode(on){
 }
 function mpLocalState(){
  const w={wanted,seen:policeSeen?1:0}
+ const l={o:currentOutfit,h:currentHair,fi:fistsMode?1:0,it:fistsMode?-1:active,bk:playerBlocking?1:0,pu:playerPunch?1:0}
    if(driving)return {x:+driving.x.toFixed(2),y:+(driving.y||0).toFixed(2),z:+driving.z.toFixed(2),a:+driving.angle.toFixed(2),
-   v:{t:driving.type,c:driving.carPaint,x:+driving.x.toFixed(2),z:+driving.z.toFixed(2),a:+driving.angle.toFixed(2),s:+driving.speed.toFixed(1),st:+driving.steer.toFixed(2)},w}
+   v:{t:driving.type,c:driving.carPaint,x:+driving.x.toFixed(2),z:+driving.z.toFixed(2),a:+driving.angle.toFixed(2),s:+driving.speed.toFixed(1),st:+driving.steer.toFixed(2)},w,l}
 
 
- return {x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),a:+player.body.rotation.y.toFixed(2),w}
+ return {x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),a:+player.body.rotation.y.toFixed(2),w,l}
 }
 
 function mpSyncSend(force){
@@ -8601,6 +8660,7 @@ function mpApplyRemote(id,d){
  r.tx=nx;r.ty=ny;r.tz=nz;r.tyaw=+me.a||0
  r.drive=me.v&&typeof me.v==='object'?me.v:null
  r.name=d.name||r.name
+ if(me.l)mpApplyRemoteLook(r,me.l)
  if(r.drive&&r.drive.t&&r.carKey!==r.drive.t+'|'+r.drive.c+'|'+(realistic?1:0))mpRemoteCar(r)
  mpPoliceCaseSync(r,me)
  for(const ev of d.ev||[])mpEvent(ev)
@@ -8623,7 +8683,18 @@ function mpCreateRemote(pl){
  const tag=mpTag(pl.name||'Spieler');scene.add(tag)
  const me=pl.me||{},x=+me.x||0,y=+me.y||0,z=+me.z||0
  av.body.position.set(x,y,z);av.body.rotation.y=+me.a||0
- return {id:pl.id,name:pl.name||'Spieler',avatar:av,tag,x,y,z,tx:x,ty:y,tz:z,yaw:+me.a||0,tyaw:+me.a||0,drive:null,carObj:null,carKey:'',moving:false}
+ const r={id:pl.id,name:pl.name||'Spieler',avatar:av,tag,x,y,z,tx:x,ty:y,tz:z,yaw:+me.a||0,tyaw:+me.a||0,drive:null,carObj:null,carKey:'',moving:false,look:null,hairEx:makeHairExtras(av.head),items:makeAvatarHandItems(av),ap:{o:-1,h:-1},hold:-1,block:false,punch:false}
+ if(me.l)mpApplyRemoteLook(r,me.l)
+ return r
+}
+function mpApplyRemoteLook(r,l){
+ if(!r||!l)return
+ const o=+l.o|0
+ if(r.ap.o!==o){applyOutfitTo(r.avatar,o);r.ap.o=o}
+ const h=+l.h|0
+ if(r.ap.h!==h){applyHairTo(r.avatar,r.hairEx,h);r.ap.h=h}
+ r.hold=+l.fi?-1:((+l.it>=0&&+l.it<=3)?+l.it:-1)
+ r.block=!!+l.bk;r.punch=!!+l.pu
 }
 function mpRemoteCar(r){
  if(r.carObj){scene.remove(r.carObj);r.carObj=null}
@@ -8663,6 +8734,7 @@ function mpEvent(ev){
 function mpTick(dt){
  if(!mpMode)return
  mpSyncSend(false)
+ if(mpRole==='host')mpWorldSend(false)
  const k=1-Math.exp(-dt*12)
  for(const r of mpRemotes.values()){
   const v=r.drive
@@ -8680,10 +8752,260 @@ function mpTick(dt){
    r.avatar.body.visible=true
    r.avatar.body.position.set(r.x,r.y,r.z);r.avatar.body.rotation.y=r.yaw
    stride(r.avatar,r.moving?3.9:0,dt)
+   if(r.block){const av=r.avatar;av.arms[0].rotation.x=-1.25;av.arms[0].rotation.z=-.42;av.forearms[0].rotation.x=-1.55}
+   else if(r.punch){const av=r.avatar;av.arms[1].rotation.x=-1.35;av.arms[1].rotation.z=.3;av.forearms[1].rotation.x=-.9}
   }
+  if(r.items)setAvatarItems(r.items,v?-1:r.hold)
   r.tag.position.set(r.x,r.y+(v?2.15:2.08),r.z)
   r.tag.visible=true
  }
+}
+// --- Gemeinsame Welt: Gastgeber rechnet NPCs, Tueren und Zustaende fuer alle ---
+let mpWorldOn=false,mpWorldT=0,mpInfoT=0,mpInfoCount=-1,mpWorldRx=0,mpWorldDirty=false
+const mpDolls=new Map(),mpPedInfo=new Map(),mpPruned=[]
+let mpAct=null
+function mpSendAct(d){
+ if(!mpMode||mpRole!=='guest'||!mpConnected||!mpHostConn||!mpHostConn.open)return
+ d.t='act';try{mpHostConn.send(d)}catch{}
+}
+function mpFoeSend(foe,d){try{if(foe&&foe.conn&&foe.conn.open)foe.conn.send(d)}catch{}}
+function mpFoeHurt(foe,dmg){mpFoeSend(foe,{t:'actback',a:'hurt',dmg:Math.max(1,Math.round(dmg))})}
+// Straftat eines Gastes: Zeugen sind die Host-Passeranten; die Fahndung laeuft beim Gast.
+function mpGuestCrime(points,reason,x,z){
+ const g=mpAct&&mpAct.g,r=mpAct&&mpAct.r
+ if(!g||!g.conn||!g.conn.open)return
+ if(!isFinite(x))x=r?r.x:p.x
+ if(!isFinite(z))z=r?r.z:p.z
+ let best=null,bd=29
+ for(const o of people){
+  if(o.isCop||o.netDoll||o.down||o.crash||o.burning||o.calling||o.crawl)continue
+  const q=o.body.position,d=Math.hypot(q.x-x,q.z-z)
+  if(d>28||d>=bd)continue
+  if(!npcSees(o,x,z))continue
+  bd=d;best=o
+ }
+ if(!best)return
+ best.panic=Math.max(best.panic||0,5)
+ try{g.conn.send({t:'actback',a:'crime',points:Math.max(0,Math.min(5,points|0)),reason:String(reason||'Straftat'),x:+x.toFixed(1),z:+z.toFixed(1)})}catch{}
+}
+function mpGuestActBack(d){
+ if(!mpMode||mpRole!=='guest'||!d)return
+ if(bustedState)return
+ if(d.a==='crime'){
+  if(!policeMode)return
+  alertPolice(Math.max(0,Math.min(5,+d.points||0)),d.reason||'Straftat',isFinite(+d.x)?+d.x:p.x,isFinite(+d.z)?+d.z:p.z,false,null)
+ }else if(d.a==='hurt'){
+  if(policeMode)damagePlayer(Math.max(1,+d.dmg||5),'generic');else hurt=Math.max(hurt,.7)
+  shake=Math.max(shake,.3);beep(112,.08);breath(.01,.09,true)
+  burst(V(p.x,1.2,p.z),V((rnd()-.5)*1.4,.5,(rnd()-.5)*1.4),.25,.04,0xa30a12,'blood')
+ }
+}
+function mpFindPedByNet(id){
+ for(const o of people)if(o.netId===id&&!o.netDoll&&!o.isCop)return o
+ return null
+}
+function mpHostCarHit(o,d){
+ const q=o.body.position,vx=+d.vx||0,vz=+d.vz||0,strength=clamp(+d.st||.4,.14,1)
+ if(o.crawl)o.crawl=null
+ if(o.burning)stopBurn(o)
+ o.down=.001
+ const angle=o.body.rotation.y,yawDelta=Math.atan2(vx,vz)-angle
+ o.crash={car:{bounds:{}},vx,vz,side:Math.sign(vx)||1,strength,vy:1.12+2.23*strength,y:.9+o.rig.position.y,angle,turn:Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta)),landed:0,shadow:o.shadow.scale.clone()}
+ runOverBlood(o,vx,vz,strength)
+ reportCrime(2,'Person überfahren',q.x,q.z)
+}
+function mpHostApplyAct(g,d){
+ if(!d||typeof d!=='object'||!mpMode)return
+ const nm=(g&&g.name)||'Mitspieler'
+ const prevAct=mpAct
+ mpAct={g,r:g&&g.conn?mpRemotes.get(g.conn.peer):null}
+ try{
+ if(d.a==='crime'){mpGuestCrime(Math.max(0,Math.min(5,+d.points|0)),String(d.reason||'Straftat'),+d.x,+d.z);return}
+ if(d.a==='garage'){
+  if(d.v){
+   if(GARAGE.target!==1){GARAGE.target=1;msg(nm+' öffnet das Garagentor');beep(340,.2)}
+  }else{
+   const blockedDoor=cars.some(c=>Math.abs(c.x+7.1)<2.5&&Math.abs(c.z-13)<2.9)
+   if(blockedDoor)return
+   if(GARAGE.target!==0){GARAGE.target=0;msg(nm+' schließt das Garagentor');beep(260,.2)}
+  }
+  mpWorldDirty=true;return
+ }
+ const o=mpFindPedByNet(+d.id)
+ if(!o||o.isCop)return
+ if(d.a==='hit')hitPersonLimb(o,String(d.limb||'torso'),V(+d.px||0,+d.py||1.2,+d.pz||0),V(+d.fx||0,0,+d.fz||-1))
+ else if(d.a==='punch')npcTakePunch(o,+d.dmg||15,d.arm?1:0,+d.fx||0,+d.fz||-1)
+ else if(d.a==='ko')knockOutPerson(o)
+ else if(d.a==='burn')igniteNpc(o)
+ else if(d.a==='fight')startNpcFight(o)
+ else if(d.a==='carhit'){if(!o.down&&!o.crash)mpHostCarHit(o,d)}
+ mpWorldDirty=true
+ }finally{mpAct=prevAct}
+}
+function mpBuildWorld(now){
+ const peds=[]
+ for(const o of people){
+  if(o.isCop||o.netDoll)continue
+  const q=o.body.position
+  let bits=0
+  if(o.down)bits|=1
+  if(o.dead)bits|=2
+  if(o.dead==='head')bits|=512
+  if(o.crash)bits|=4
+  if(o.burning)bits|=8
+  if(o.calling)bits|=16
+  if(o.fight)bits|=32
+  if(o.crawl)bits|=64
+  if(o.inVehicle)bits|=128
+  if(o.weaponGroup&&o.weaponGroup.visible)bits|=256
+  peds.push([o.netId,Math.round(q.x*50),Math.round(q.z*50),Math.round(o.body.rotation.y*50),bits])
+ }
+ const w={t:'world',gd:GARAGE.target,peds}
+ if(mpInfoT<=0||now>=mpInfoT||peds.length!==mpInfoCount){
+  mpInfoT=now+1200;mpInfoCount=peds.length
+  w.info=people.filter(o=>!o.isCop&&!o.netDoll).map(o=>[o.netId,o.name||'',o.netSeed||0,Math.round(o.body.scale.x*1000),o.weapon||''])
+ }
+ return w
+}
+function mpWorldSend(force){
+ if(!mpMode||mpRole!=='host'||!mpConnected)return
+ const now=performance.now()
+ if(!force&&!mpWorldDirty&&now-mpWorldT<130)return
+ mpWorldT=now;mpWorldDirty=false
+ const guests=mpHostGuests();if(!guests.length)return
+ const w=mpBuildWorld(now)
+ for(const g of guests){try{g.conn.send(w)}catch{}}
+}
+function mpDollWeapon(o,type){
+ if(o.weaponGroup)return
+ const g=group(o.forearms[1],0,-.35,-.055)
+ if(type==='knife'){
+  box(g,0x2a211d,0,-.01,0,.035,.11,.035)
+  box(g,new T.MeshPhongMaterial({color:0xc7ced6,specular:0xffffff,shininess:70}),0,-.06,-.13,.034,.022,.23)
+  g.rotation.x=.25
+ }else{
+  box(g,0x24262d,0,0,0,.05,.10,.045)
+  box(g,0x1a1c22,0,.012,-.11,.035,.04,.20)
+  box(g,0x343842,0,.06,.02,.012,.03,.05)
+ }
+ g.visible=false;o.weaponGroup=g;o.weapon=type
+}
+function mpCreateDoll(id,info){
+ const o=pedestrian(info.seed)
+ o.netDoll=true;o.netId=id;o.name=info.name||''
+ o.body.scale.setScalar((info.sc||1000)/1000)
+ if(info.weapon)mpDollWeapon(o,info.weapon)
+ o.netX=0;o.netZ=0;o.netYaw=0;o.netBits=0;o.netInit=false;o.tx=0;o.tz=0;o.tyaw=0
+ scene.add(o.body)
+ people.push(o)
+ mpDolls.set(id,o)
+ return o
+}
+function mpRemoveDoll(id,o){
+ scene.remove(o.body)
+ const i=people.indexOf(o);if(i>=0)people.splice(i,1)
+ mpDolls.delete(id)
+}
+function mpGuestPruneLocalPeds(){
+ if(mpWorldOn)return
+ mpWorldOn=true
+ for(let i=people.length-1;i>=0;i--){
+  const o=people[i]
+  if(o.netDoll||o.isCop)continue
+  scene.remove(o.body)
+  people.splice(i,1);mpPruned.push(o)
+ }
+}
+function mpResetWorldSync(){
+ for(const [id,o] of [...mpDolls])mpRemoveDoll(id,o)
+ mpDolls.clear();mpPedInfo.clear()
+ if(mpPruned.length){
+  for(const o of mpPruned){people.push(o);scene.add(o.body)}
+  mpPruned.length=0
+ }
+ mpWorldOn=false;mpWorldRx=0;mpWorldT=0;mpInfoT=0;mpInfoCount=-1;mpWorldDirty=false;mpAct=null
+}
+function mpApplyWorld(d){
+ if(mpRole!=='guest'||!mpMode)return
+ mpWorldRx++
+ mpGuestPruneLocalPeds()
+ if(d.info)for(const e of d.info)mpPedInfo.set(e[0],{name:e[1],seed:e[2],sc:e[3],weapon:e[4]})
+ if(d.gd!==undefined){
+  const gd=d.gd?1:0
+  if(GARAGE.target!==gd){GARAGE.target=gd;if(gd){msg('Garagentor öffnet …');beep(340,.2)}else{msg('Garagentor schließt …');beep(260,.2)}}
+ }
+ if(d.peds){
+  const seen=new Set()
+  for(const e of d.peds){
+   const id=e[0];let o=mpDolls.get(id)
+   const info=mpPedInfo.get(id)
+   if(!o){if(!info)continue;o=mpCreateDoll(id,info)}
+   seen.add(id)
+   const tx=e[1]/50,tz=e[2]/50,ty=e[3]/50
+   o.netBits=e[4]|0
+   if(!o.netInit||Math.hypot(tx-o.netX,tz-o.netZ)>12){o.netX=tx;o.netZ=tz;o.netYaw=ty;o.netInit=true}
+   o.tx=tx;o.tz=tz;o.tyaw=ty
+   if(info){const sc=(info.sc||1000)/1000;if(Math.abs(o.body.scale.x-sc)>.002)o.body.scale.setScalar(sc)}
+  }
+  for(const [id,o] of [...mpDolls])if(!seen.has(id)){mpRemoveDoll(id,o);mpPedInfo.delete(id)}
+ }
+}
+function mpDollTick(o,dt){
+ const bits=o.netBits||0
+ const k=1-Math.exp(-dt*14)
+ const ox=o.netX,oz=o.netZ
+ o.netX+=(o.tx-o.netX)*k;o.netZ+=(o.tz-o.netZ)*k
+ let dy=o.tyaw-o.netYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));o.netYaw+=dy*k
+ const sp=Math.hypot(o.netX-ox,o.netZ-oz)/Math.max(dt,.001)
+ const y=ground(o.netX,o.netZ)
+ o.body.position.set(o.netX,y,o.netZ)
+ o.body.rotation.y=o.netYaw
+ o.inVehicle=!!(bits&128)
+ o.down=(bits&1)?Math.max(o.down||0,.5)+dt:0
+ o.dead=(bits&2)?((bits&512)?'head':'torso'):null
+ o.crash=(bits&4)?(o.crash||{net:true}):null
+ o.burning=!!(bits&8)
+ o.calling=(bits&16)?(o.calling||{net:true}):null
+ o.fight=(bits&32)?(o.fight||{net:true}):null
+ o.crawl=(bits&64)?(o.crawl||{net:true}):null
+ const pose=(bits&8)?'burn':(bits&4)?'crash':(bits&1)?'down':(bits&64)?'crawl':(bits&32)?'fight':(bits&16)?'call':'walk'
+ const d2=p.distanceToSquared(o.body.position)
+ const vis=!(bits&128)&&(o.isCop||d2<32*32)
+ o.body.visible=vis
+ if(o.weaponGroup)o.weaponGroup.visible=vis&&!!(bits&256)&&(pose==='walk'||pose==='fight')
+ if(!vis)return
+ o.rig.rotation.z=0;o.rig.position.x=0;o.rig.position.y=0;o.rig.position.z=0
+ if(pose==='walk'){
+  o.rig.rotation.x=0;o.torso.rotation.set(0,0,0);o.head.rotation.set(0,0,0)
+  pedestrianStride(o,sp>.35?Math.min(5.4,sp):0,dt)
+ }else if(pose==='down'||pose==='crash'||pose==='crawl'){
+  o.rig.rotation.x=-PI*.5;o.rig.position.y=.21
+  for(const L of o.legs){L.leg.rotation.set(0,0,0);L.shin.rotation.set(0,0,0);L.foot.rotation.set(0,0,0)}
+  for(let i=0;i<2;i++){o.arms[i].rotation.set(0,0,0);o.forearms[i].rotation.set(0,0,0)}
+  o.torso.rotation.set(0,0,0);o.head.rotation.set(0,0,0)
+ }else if(pose==='call'){
+  o.rig.rotation.x=0
+  for(const L of o.legs){L.leg.rotation.set(0,0,0);L.shin.rotation.set(0,0,0);L.foot.rotation.set(0,0,0)}
+  o.torso.rotation.set(0,0,0);o.head.rotation.set(0,0,0)
+  o.arms[1].rotation.set(1.15,0,-.85);o.forearms[1].rotation.set(2.15,0,0)
+  o.arms[0].rotation.set(0,0,0);o.forearms[0].rotation.set(0,0,0)
+ }else if(pose==='fight'){
+  o.rig.rotation.x=0
+  for(const L of o.legs){L.leg.rotation.set(0,0,0);L.shin.rotation.set(0,0,0);L.foot.rotation.set(0,0,0)}
+  o.torso.rotation.set(-.08,0,0);o.head.rotation.set(.05,0,0)
+  o.arms[0].rotation.set(-.95,0,-.42);o.forearms[0].rotation.set(-1.55,0,0)
+  o.arms[1].rotation.set(-.75,0,.42);o.forearms[1].rotation.set(-1.5,0,0)
+ }else if(pose==='burn'){
+  o.rig.rotation.x=0
+  pedestrianStride(o,5.5,dt)
+  o.torso.rotation.x=-.3;o.torso.rotation.z=Math.sin(time*29)*.12
+  o.head.rotation.x=-.4;o.head.rotation.z=Math.sin(time*26)*.16
+  for(let i=0;i<2;i++){const sg=i?1:-1;o.arms[i].rotation.x=-2.35+Math.sin(time*17+i*2.1)*.5;o.arms[i].rotation.z=sg*.5+Math.sin(time*13+i)*.3;o.forearms[i].rotation.x=.5+Math.sin(time*15+i*1.7)*.4}
+  const fx=makeFireFx(o);fx.visible=true
+  fx.children.forEach((m,i)=>{m.scale.setScalar(m.userData.base*(1+.2*Math.sin(time*23+i*2.3)));m.material.rotation=time*1.5+i})
+  if(d2<45*45&&rnd()<dt*14){const bx=o.netX,by=y+.55*o.body.scale.y,bz=o.netZ;burst(V(bx+(rnd()-.5)*.4,by+rnd()*.75,bz+(rnd()-.5)*.4),V((rnd()-.5)*.7,1.2+rnd()*.9,(rnd()-.5)*.7),.32+rnd()*.26,.6+rnd()*.4,rnd()<.35?0xffe69a:0xff5a08,'fire')}
+ }
+ if(pose!=='burn'&&o.fireFx)o.fireFx.visible=false
 }
 function mpEndSession(notify){
  if(!mpMode&&!mpRole&&!mpPeer)return
@@ -8733,6 +9055,10 @@ function trafficImpact(dt){
    const along=forward*(.93-.49*glancing)*speed
    const across=side*(.92+.244*speed+.67*glancing)
    const vx=co*across-si*along,vz=-si*across-co*along
+   if(o.netDoll){
+    mpSendAct({a:'carhit',id:o.netId,vx:+vx.toFixed(2),vz:+vz.toFixed(2),st:+strength.toFixed(2)})
+    runOverBlood(o,vx,vz,strength);force=Math.max(force,strength);break
+   }
    const angle=o.body.rotation.y
    const yawDelta=Math.atan2(vx,vz)-angle
    if(o.crawl)o.crawl=null
@@ -9180,11 +9506,19 @@ function garageDoorInReach(){
 }
 function toggleGarageDoor(){
  if(!garageDoorInReach())return
+ if(mpMode&&mpRole==='guest'){
+  if(GARAGE.target===1){
+   const blockedDoor=cars.some(c=>Math.abs(c.x+7.1)<2.5&&Math.abs(c.z-13)<2.9)||(!driving&&Math.abs(p.x+7.1)<1.9&&Math.abs(p.z-13)<2.8)
+   if(blockedDoor){msg('Tor blockiert – Fahrzeug oder Person im Weg.');return}
+  }
+  mpSendAct({a:'garage',v:(GARAGE.target===1?0:1)});return
+ }
  if(GARAGE.target===1){
   const blockedDoor=cars.some(c=>Math.abs(c.x+7.1)<2.5&&Math.abs(c.z-13)<2.9)||(!driving&&Math.abs(p.x+7.1)<1.9&&Math.abs(p.z-13)<2.8)
   if(blockedDoor){msg('Tor blockiert – Fahrzeug oder Person im Weg.');return}
   GARAGE.target=0;msg('Garagentor schließt …');beep(260,.2)
  }else{GARAGE.target=1;msg('Garagentor öffnet …');beep(340,.2)}
+ if(mpMode)mpWorldDirty=true
 }
 function selfRepairCar(c){
  c.damage=0;c.disabled=false;c.dents=0;c.dentList=[]
@@ -9658,6 +9992,7 @@ function startCrawl(o){
  o.panic=8;o.down=0;o.crash=null
 }
 function knockOutPerson(o){
+ if(o.netDoll){mpSendAct({a:'ko',id:o.netId});return}
  const s=o.crash,wasDown=!!(s||o.down||o.crawl||o.rig.rotation.x<-.4)
  o.crawl=null;stopBurn(o);o.bleed=0;o.twitch=0;o.pain=0;o.crash=null
  o.rig.rotation.z=0;o.rig.position.x=0;o.rig.position.z=0
@@ -9721,12 +10056,19 @@ function gibTick(dt){
 }
 function hitPerson(o,point,obj,dir){
  hit=time
+ if(o.netDoll){
+  mpSendAct({a:'hit',id:o.netId,limb:limbFromHit(o,obj),fx:+((dir&&dir.x)||0).toFixed(2),fz:+((dir&&dir.z)||0).toFixed(2),px:+point.x.toFixed(2),py:+point.y.toFixed(2),pz:+point.z.toFixed(2)})
+  bloodSpray(point,dir,1.1)
+  return
+ }
+ hitPersonLimb(o,limbFromHit(o,obj),point,dir)
+}
+function hitPersonLimb(o,limb,point,dir){
  if(!o.limbs)o.limbs=freshLimbs()
  if(!o.limbHits)o.limbHits=freshLimbHits()
  if(!o.severed)o.severed=freshSevered()
  if(!o.limbKill)o.limbKill={armL:3+Math.floor(rnd()*2),armR:3+Math.floor(rnd()*2),legL:3+Math.floor(rnd()*2),legR:3+Math.floor(rnd()*2)}
  if(!o.torsoKill)o.torsoKill=2+Math.floor(rnd()*2)
- const limb=limbFromHit(o,obj)
  o.wounds=(o.wounds||0)+1
  o.pain=1.25;o.twitch=1.5;o.panic=8
  o.bleed=Math.max(o.bleed||0,10);o.bloodTimer=Math.min(o.bloodTimer??.4,.12)
@@ -9811,6 +10153,7 @@ function makeFireFx(o){
 function stopBurn(o){o.burning=false;o.burn=0;if(o.fireFx)o.fireFx.visible=false}
 function igniteNpc(o){
  if(o.burning||o.down||o.crash)return
+ if(o.netDoll){mpSendAct({a:'burn',id:o.netId});return}
  o.burning=true;o.burn=6.5;o.panic=8;o.screamTimer=0;o.fireTimer=0;o.firePose=0;o.twitch=1
  if(o.crawl)o.crawl=null
  o.bleed=Math.min(o.bleed||0,2)
@@ -9939,6 +10282,7 @@ function glassTick(dt){
     const v=o.body.position,top=o.crawl?.72*o.body.scale.y:1.89*o.body.scale.y
     if(Math.hypot(v.x-pos.x,v.z-pos.z)<(isCig?.42:.37)&&pos.y>v.y-.05&&pos.y<v.y+top){
      if(isCig){igniteNpc(o)}
+     else if(o.netDoll)mpSendAct({a:'ko',id:o.netId})
      else{if(o.burning)stopBurn(o);if(o.crawl)o.crawl=null;o.bleed=0;o.down=.001}
      hitNpc=true;smashed=true;hit=time;break
     }
@@ -9972,6 +10316,7 @@ const NPC_FIRST=['Kevin','Maik','Sven','Dennis','Marco','Tobias','Yusuf','Mehmet
 const NPC_LAST=['Kowalski','Nowak','Schmidt','Müller','Yilmaz','Demir','Kaya','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Hoffmann','Koch','Richter','Klein','Wolf','Neumann','Schwarz','Zimmermann','Braun','Krüger','Hartmann','Lange','Werner','Krause','Meier','Lehmann','Köhler','Öztürk','Cakir','Petrov','Novak','Schulz','König','Walter','Mayer','Huber','Kaiser']
 function npcNewName(){return pick(NPC_FIRST)+' '+pick(NPC_LAST)}
 function spawn(o){
+ if(o.netDoll)return
  if(!o.name)o.name=npcNewName()
  o.dropped=false;o.crash=null
  o.calling=null;if(o.callPhone)o.callPhone.visible=false;if(o.callIcon)o.callIcon.visible=false
@@ -10049,6 +10394,8 @@ function placeNpcInside(o){
 }
 function startNpcFight(o){
  if(o.isCop||o.down||o.burning||o.crash||o.crawl)return
+ if(o.netDoll){mpSendAct({a:'fight',id:o.netId});return}
+ if(mpAct&&mpAct.r&&mpAct.g&&mpAct.g.conn&&mpAct.g.conn.open)o.mpFoe={id:mpAct.r.id,conn:mpAct.g.conn}
  if(o.calling)endCall(o,false)
  o.panic=0
  if(!o.fight)o.fight={t:0,cd:.28+rnd()*.35,blocking:0,blockT:.3+rnd()*.4,wind:0,side:Math.floor(rnd()*2),hit:false,stun:0,threatT:0,strafe:rnd()<.5?1:-1,moves:0,patience:7.8+rnd()*2.2}
@@ -10060,7 +10407,7 @@ function nearestRouteT(o,x,z){
  return bestT
 }
 function endNpcFight(o){
- o.fight=null
+ o.fight=null;o.mpFoe=null
  o.rig.rotation.set(0,0,0);o.rig.position.set(0,0,0);o.torso.rotation.set(0,0,0);o.head.rotation.set(0,0,0)
  if(o.insideShop&&o.exitPath)return
  const q=o.body.position
@@ -10073,6 +10420,12 @@ function endNpcFight(o){
 }
 function npcTakePunch(o,dmg,arm,fx,fz){
  if(o.down||o.burning||o.crash)return
+ if(o.netDoll){
+  let fl=Math.hypot(fx,fz);if(fl<.01){const q=o.body.position;fx=(q.x-p.x)||.01;fz=q.z-p.z;fl=Math.hypot(fx,fz)||1}
+  mpSendAct({a:'punch',id:o.netId,dmg:Math.max(1,Math.round(dmg)),arm:arm?1:0,fx:+(fx/fl).toFixed(2),fz:+(fz/fl).toFixed(2)})
+  hit=time;burst(V(o.body.position.x,1.25,o.body.position.z),V(0,.5,0),.25,.04,0xffffff,'spark');beep(105,.07)
+  return
+ }
  const q=o.body.position
  let fl=Math.hypot(fx,fz);if(fl<.01){fx=(q.x-p.x)||.01;fz=q.z-p.z;fl=Math.hypot(fx,fz)||1}
  fx/=fl;fz/=fl
@@ -10096,6 +10449,7 @@ function npcTakePunch(o,dmg,arm,fx,fz){
   }
   return
  }
+ o.mpFoe=(mpAct&&mpAct.r&&mpAct.g&&mpAct.g.conn&&mpAct.g.conn.open)?{id:mpAct.r.id,conn:mpAct.g.conn}:null
  const wasFight=!!o.fight
  if(!o.fight)startNpcFight(o)
  if(o.calling)endCall(o,false)
@@ -10111,31 +10465,39 @@ function npcTakePunch(o,dmg,arm,fx,fz){
  f.threatT=0;f.stun=.24+rnd()*.12
  burst(V(q.x,1.25,q.z),V(fx*.8,.35,fz*.8),.3,.045,0xa30a12,'blood');addBlood(q.x,q.z,.25);scream(280+rnd()*80,.18);beep(105,.07)
  const sep=separate(q.x+fx*.28,q.z+fz*.28,.34,1.7);q.x=sep[0];q.z=sep[1];q.y=ground(q.x,q.z)
- if(!wasFight)reportCrime(1,'Schlägerei',p.x,p.z)
+ if(!wasFight)reportCrime(1,'Schlägerei',q.x,q.z)
  if(o.boxHp<=0){o.fight=null;knockOutPerson(o);bloodSpray(V(q.x,1.2,q.z),V(fx*.4,.5,fz*.4),1.1);msg('Passant K.o.!');beep(92,.14)}
 }
 function updateNpcFight(o,dt){
  const f=o.fight,q=o.body.position
+ const foe=o.mpFoe&&o.mpFoe.conn&&o.mpFoe.conn.open&&mpRemotes.get(o.mpFoe.id)?o.mpFoe:null
+ if(o.mpFoe&&!foe)o.mpFoe=null
  f.t+=dt
- const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz)||.001
- if(driving){endNpcFight(o);o.panic=5;return}
- if(!fistsMode&&active===0&&!using&&d<8.5&&time-(o.hitByPlayerT||-99)>1.2){endNpcFight(o);o.panic=6.5;reportCrime(1,'Bedrohung mit Waffe',p.x,p.z);return}
- if((fistsMode&&d<3.2)||time-(o.hitByPlayerT||-99)<1.2)f.threatT=0;else f.threatT+=dt
+ let ax=p.x,az=p.z
+ if(foe){const rr=mpRemotes.get(foe.id);ax=rr.x;az=rr.z}
+ const dx=ax-q.x,dz=az-q.z,d=Math.hypot(dx,dz)||.001
+ if(!foe&&driving){endNpcFight(o);o.panic=5;return}
+ if(!foe&&!fistsMode&&active===0&&!using&&d<8.5&&time-(o.hitByPlayerT||-99)>1.2){endNpcFight(o);o.panic=6.5;reportCrime(1,'Bedrohung mit Waffe',p.x,p.z);return}
+ if(((foe||fistsMode)&&d<3.2)||time-(o.hitByPlayerT||-99)<1.2)f.threatT=0;else f.threatT+=dt
  if(d>12||f.threatT>(f.patience||8.5)){endNpcFight(o);return}
  o.body.rotation.y=Math.atan2(-dx,-dz)
  f.stun=Math.max(0,f.stun-dt);f.blocking=Math.max(0,f.blocking-dt);f.blockT-=dt;f.cd-=dt
  f.gunCd=(f.gunCd??1.5)-dt
- if(o.weapon==='gun'&&f.gunCd<=0&&!driving&&d>2.1&&d<12&&f.stun<=0&&f.wind<=0){
+ if(o.weapon==='gun'&&f.gunCd<=0&&!(!foe&&driving)&&d>2.1&&d<12&&f.stun<=0&&f.wind<=0){
   f.gunCd=1.5+rnd()*.85
   const fwdx=-Math.sin(o.body.rotation.y),fwdz=-Math.cos(o.body.rotation.y)
-  const los=losClear(q.x,1.45,q.z,p.x,1.25,p.z,.05,null)
+  const los=losClear(q.x,1.45,q.z,ax,1.25,az,.05,null)
   if(los&&(dx*fwdx+dz*fwdz)/d>.4){
    beep(190,.08);burst(V(q.x+fwdx*.5,1.38,q.z+fwdz*.5),V(fwdx*.4,0,fwdz*.4),.12,.04,0xffd27a,'spark')
-   if(rnd()<.55){damagePlayer(5+rnd()*5,'generic');burst(V(p.x,1.2,p.z),V((rnd()-.5)*1.2,.4,(rnd()-.5)*1.2),.25,.04,0xa30a12,'blood')}
-   reportCrime(2,'Schusswaffe',q.x,q.z)
+   if(rnd()<.55){
+    if(foe){mpFoeHurt(foe,5+rnd()*5);burst(V(ax,1.2,az),V((rnd()-.5)*1.2,.4,(rnd()-.5)*1.2),.25,.04,0xa30a12,'blood')}
+    else{damagePlayer(5+rnd()*5,'generic');burst(V(p.x,1.2,p.z),V((rnd()-.5)*1.2,.4,(rnd()-.5)*1.2),.25,.04,0xa30a12,'blood')}
+   }
+   if(foe)mpFoeSend(foe,{t:'actback',a:'crime',points:2,reason:'Schusswaffe',x:+q.x.toFixed(1),z:+q.z.toFixed(1)})
+   else reportCrime(2,'Schusswaffe',q.x,q.z)
   }
  }
- if(playerPunch&&!playerPunch.hit&&d<2.6&&f.blockT<=0&&f.wind<=0){
+ if(!foe&&playerPunch&&!playerPunch.hit&&d<2.6&&f.blockT<=0&&f.wind<=0){
   if(rnd()<.28){f.blocking=.46;f.blockT=1.0+rnd()*.5}else f.blockT=.32
  }
  const guard=f.blocking>0
@@ -10153,10 +10515,13 @@ function updateNpcFight(o,dt){
   f.wind-=dt
   if(f.wind<=0&&!f.hit){
    f.hit=true
-   const nd=Math.hypot(p.x-q.x,p.z-q.z),fwdx=-Math.sin(o.body.rotation.y),fwdz=-Math.cos(o.body.rotation.y)
-   const tx=p.x-q.x,tz=p.z-q.z,tl=Math.hypot(tx,tz)||1
+   const nd=Math.hypot(ax-q.x,az-q.z),fwdx=-Math.sin(o.body.rotation.y),fwdz=-Math.cos(o.body.rotation.y)
+   const tx=ax-q.x,tz=az-q.z,tl=Math.hypot(tx,tz)||1
    if(nd<1.9&&(tx*fwdx+tz*fwdz)/tl>.35){
-    if(playerBlocking&&fistsMode&&!driving){
+    if(foe){
+     mpFoeHurt(foe,o.weapon==='knife'?11+rnd()*6:o.weapon==='gun'?7+rnd()*4:6+rnd()*6);beep(112,.08)
+     burst(V(ax,1.2,az),V((rnd()-.5)*1.4,.5,(rnd()-.5)*1.4),.25,.04,0xa30a12,'blood')
+    }else if(playerBlocking&&fistsMode&&!driving){
      f.stun=.26;f.cd=Math.max(f.cd,.42);beep(235,.06);shake=Math.max(shake,.14)
      burst(V(p.x-fwdx*.15,1.32,p.z-fwdz*.15),V(-fwdx*.5,.3,-fwdz*.5),.2,.035,0xffd890,'spark')
     }else{
@@ -10517,6 +10882,7 @@ function npcBayExitOk(bay,car){
  return true
 }
 function npcCreateDriverTask(bay){
+ if(mpMode&&mpRole==='guest')return false
  if(!bay||!bay.occupied||bay.reserved||bay._task||bay._noExit)return false
  const car=bay.occupied
  if(car.aiTraffic||car.parked===false||car===driving)return false
@@ -10819,7 +11185,7 @@ function msPickRepairCar(){
 function msThugCandidates(){
  const c=[]
  for(const o of people){
-  if(o.isCop||o.dead||o.down||o.crash||o.crawl||o.burning||o.inVehicle||o.insideShop||o.fight||o.calling||o.carTask||o.msUse||!o.limbHome)continue
+  if(o.isCop||o.netDoll||o.dead||o.down||o.crash||o.crawl||o.burning||o.inVehicle||o.insideShop||o.fight||o.calling||o.carTask||o.msUse||!o.limbHome)continue
   const q=o.body.position,d=Math.hypot(q.x-p.x,q.z-p.z)
   if(d<7||d>55)continue
   c.push(o)
@@ -11944,6 +12310,7 @@ function tick(dt){
  }
  for(let i=people.length-1;i>=0;i--){
   const o=people[i];if(!o)continue
+  if(o.netDoll){mpDollTick(o,dt);continue}
   if(o.down&&!o.dropped)dropCash(o)
   const d2=p.distanceToSquared(o.body.position)
   if(!o.inVehicle)o.body.visible=o.isCop||d2<32*32
@@ -11954,7 +12321,7 @@ function tick(dt){
  if(npcSpawnT<=0){
   npcSpawnT=2.2+rnd()*3
   for(const o of people){
-   if(o.isCop||o.down||o.crash||o.burning||o.calling||o.fight||o.insideShop)continue
+   if(o.isCop||o.netDoll||o.down||o.crash||o.burning||o.calling||o.fight||o.insideShop)continue
    const d=Math.hypot(o.body.position.x-p.x,o.body.position.z-p.z)
    if(d>36||!o.body.visible){o.nearSpawn=true;o.route=null;o.prefBlock=null;spawn(o);break}
   }
