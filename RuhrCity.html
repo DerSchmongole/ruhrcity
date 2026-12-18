@@ -3162,6 +3162,7 @@ function toggleCar(explicit){
   if(mpMode&&mpRole==='guest'&&!explicit){const g=ghostCarAimed();if(g){if((g.bits||0)&128){msg(lockpickText(g));return false}mpSendAct({a:'enterCar',id:g.netId});return false}}
   const c=explicit||nearestCarAimed()
   if(!c){msg('Schau ein Auto in deiner Nähe an, um einzusteigen.');return false}
+  if(c.police){msg('Polizeiauto – verriegelt.');return false}
   if(c.locked){msg(lockpickText(c));return false}
   if(c.aiTraffic){const nu=c.npcU;if(nu){if(nu.driver)nu.driver.g.visible=false;const ni=npcCars.indexOf(nu);if(ni>=0)npcCars.splice(ni,1)}c.aiTraffic=false;c.npcU=null}
   driving=c;c.parked=false;Object.assign(c,{speed:0,steer:0,vx:0,vz:0,yawRate:0,vRight:0,slip:0})
@@ -3448,7 +3449,7 @@ function parkedResetTick(){
    c.x=c.home.x;c.z=c.home.z;c.angle=c.home.angle;c.vx=c.vz=0;c.speed=0;c.yawRate=0;c.steer=0;c.loose=false;c.contact=false
    Object.assign(c.bounds,{x:c.x,z:c.z,angle:c.angle})
    c.y=ground(c.x,c.z)-.013;c.body.position.set(c.x,c.y,c.z);c.body.rotation.y=c.angle
-   c.disturbedAt=0;c.parked=true;if(c.ownerName)c.locked=true;markNavDirty()
+   c.disturbedAt=0;c.parked=true;if(c.ownerName&&c.ownerName!==playerOwnerName())c.locked=true;markNavDirty()
   }
  }
 }
@@ -5520,16 +5521,18 @@ function losClear(x0,y0,z0,x1,y1,z1,r=.05,skip=null){
  if(d<.6)return true
  const from=V(x0,y0,z0),dir=V(dx/d,(y1-y0)/d,dz/d)
  for(const b of obsNear(x0,z0,d+r+2)){
-  if(b===skip||(b.prop&&b.prop.broken))continue
+  if(b===skip||(skip&&skip.length&&skip.includes(b))||(b.prop&&b.prop.broken))continue
   if(b.y0>Math.max(y0,y1)+.7)continue
   if(rayHit(b,from,dir,d,r)<d-.35)return false
  }
  return true
 }
 function policeLOS(c,tx,tz){
- const skip=c&&c.bounds?c.bounds:(driving?driving.bounds:null)
+ const skip=[]
+ if(c&&c.bounds)skip.push(c.bounds)
+ if(driving&&driving.bounds&&driving.bounds!==(c&&c.bounds))skip.push(driving.bounds)
  const ty=driving?1.0:1.25
- return losClear(c.x,1.55,c.z,tx,(driving?driving.y:ground(tx,tz))+ty,tz,.05,skip)
+ return losClear(c.x,1.55,c.z,tx,(driving?driving.y:ground(tx,tz))+ty,tz,.05,skip.length?skip:null)
 }
 // --- Zeugen und Notruf: erst nach dem Anruf steigen die Sterne ---
 const callHud=$('callHud')
@@ -5761,7 +5764,8 @@ function officerShoot(o,from,dist){
 function copTick(o,dt){
  if(o.copState==='car'){seatOfficer(o,dt);return}
  if(o.down||o.dead){markCopDead(o);return}
- if(!o.unit||o.unit.mode==='return'||wanted===0){
+ const missActive=!!(policeCase.missing&&o.unit&&o.unit.focusCase&&(o.unit.focusCase.missing||o.unit.focusCase===policeCase))
+ if(!o.unit||o.unit.mode==='return'||(wanted===0&&!missActive)){
   o.copT-=dt
   if(o.copT<=0){
    o.copT=1.2
@@ -5811,7 +5815,7 @@ function copTick(o,dt){
    return
   }
  }
- const ocs=(o.unit&&o.unit.focusCase&&(o.unit.focusCase===policeCase||o.unit.focusCase.wanted>0))?o.unit.focusCase:policeCase
+ const ocs=(o.unit&&o.unit.focusCase&&(o.unit.focusCase===policeCase||o.unit.focusCase.wanted>0||o.unit.focusCase.missing))?o.unit.focusCase:policeCase
  const csLocal=ocs===policeCase
  o.losT=(o.losT||0)-dt
  if(o.losT<=0){o.losT=.2;o.seenCache=csLocal&&policeSeen&&losClear(q.x,q.y+1.45,q.z,p.x,(driving?driving.y:ground(p.x,p.z))+1.1,p.z,.05,driving?driving.bounds:null)}
@@ -6558,15 +6562,15 @@ function wantedTick(dt){
   }
   // Auch bei langer Flucht oder Dauer-Sichtkontakt klingt die Fahndung nach einigen Minuten ab.
   if(wanted>0&&time-wantedCrimeT>wantedAutoLimit())clearWantedState('Fahndung abgeklungen – nicht mehr gesucht.')
-  if(wanted>0)probSearchTick(dt)
  }
  if(policeCase.missing){
   if(policeSeen){
    policeCase.lastKnown={x:p.x,z:p.z,t:time};policeCase.lastSeen=time;policeCase.planDirty=true
    if(policeCase.state!=='engaged')policeCase.state='engaged'
-  }
+  }else if(policeCase.state==='dispatch')policeCase.state='search'
   if(!missingCarActive())endMissingCarCase()
  }
+ if(!policeCase.missing&&missingCarActive())startMissingCarCase(driving)
  if(wanted<=0&&!policeCase.missing&&(policeCase.state==='engaged'||policeCase.state==='dispatch'||policeCase.state==='search'))policeCase.state='return'
  if(wanted>0||policeCase.missing)probSearchTick(dt)
  updateStars()
@@ -7899,29 +7903,31 @@ function pickBlockadeSpot(ox,oz,fx,fz,spd){
    const rx=mx-ox,rz=mz-oz,along=rx*fx+rz*fz
    if(along<14||along>Math.max(target+95,130))continue
    const perp=Math.abs(rx*fz-rz*fx)
-   if(perp>18+spd*1.1)continue
+   if(perp>10+spd*.6)continue
    if(Math.hypot(mx-p.x,mz-p.z)<26)continue
    if(blockades.some(b=>Math.hypot(b.x-mx,b.z-mz)<30))continue
    if(cars.some(c=>Math.hypot(c.x-mx,c.z-mz)<6.5))continue
    if(people.some(o=>!o.down&&Math.hypot(o.body.position.x-mx,o.body.position.z-mz)<5))continue
    const ang=Math.atan2(-e.dx,-e.dz)+Math.PI/2
+   const span=clamp(Math.min(n.hw,m.hw)*2-.7,3.4,8.8)
    const sc=Math.abs(along-target)+perp*2.2+(n.hw>=3.6?0:6)+(m.hw>=3.6?0:6)
-   if(sc<bs){bs=sc;best={x:mx,z:mz,ang,node:n.i,target}}
+   if(sc<bs){bs=sc;best={x:mx,z:mz,ang,node:n.i,target,span}}
   }
  }
  return best
 }
-function placeBlockade(x,z,ang,node){
+function placeBlockade(x,z,ang,node,span){
  const grp=group(scene,x,0,z);grp.rotation.y=ang
  const boxes=[];const co=Math.cos(ang),si=Math.sin(ang)
  const wood=0xd9a021,woodD=0x8a5a12,stripe=0xf2f2f2,red=0xd9382b
- for(let i=-1.5;i<=1.5;i+=1){
-  const lx=i*1.05
-  box(grp,wood,lx,.62,0,1.02,.26,.09)
-  box(grp,stripe,lx,.62,0,1.02,.07,.11)
+ const full=clamp(+span||4.2,3.4,8.8),cnt=Math.max(4,Math.ceil(full/1.05)),bw=full/cnt
+ for(let i=0;i<cnt;i++){
+  const lx=(i-(cnt-1)/2)*bw
+  box(grp,wood,lx,.62,0,bw-.05,.26,.09)
+  box(grp,stripe,lx,.62,0,bw-.05,.07,.11)
   box(grp,woodD,lx,.28,0,.10,.62,.10)
   box(grp,red,lx,1.0,.05,.16,.16,.16)
-  boxes.push(addBox(x+co*lx,z-si*lx,1.0,.22,ang,1.2))
+  boxes.push(addBox(x+co*lx,z-si*lx,bw-.04,.22,ang,1.2))
  }
  const cx=x+si*2.4,cz=z+co*2.4,carAng=ang+Math.PI/2
  let pcar=null
@@ -7935,6 +7941,7 @@ function placeBlockade(x,z,ang,node){
   mesh(pcar.body,cube,m1,.4,pcar.bounds.h+.07,.18,.56,.15,.28)
  }
  const b={x,z,ang,node,grp,boxes,car:pcar,builtT:time}
+ try{markNavDirty()}catch{}
  blockades.push(b)
  return b
 }
@@ -7943,14 +7950,17 @@ function removeBlockade(b){
  for(const bx of b.boxes||[]){const i=obstacles.indexOf(bx);if(i>=0){obstacles.splice(i,1);obsDirty=true}}
  if(b.car){
   const c=b.car
-  const bi=obstacles.indexOf(c.bounds);if(bi>=0){obstacles.splice(bi,1);obsDirty=true}
-  const ci=cars.indexOf(c);if(ci>=0)cars.splice(ci,1)
-  try{scene.remove(c.body)}catch{}
-  try{freeSpokes(c)}catch{}
+  if(c!==driving){
+   const bi=obstacles.indexOf(c.bounds);if(bi>=0){obstacles.splice(bi,1);obsDirty=true}
+   const ci=cars.indexOf(c);if(ci>=0)cars.splice(ci,1)
+   try{scene.remove(c.body)}catch{}
+   try{freeSpokes(c)}catch{}
+  }
   b.car=null
  }
  try{scene.remove(b.grp)}catch{}
  obsDirty=true
+ try{markNavDirty()}catch{}
 }
 function clearBlockades(){
  for(const b of [...blockades])removeBlockade(b)
@@ -7969,7 +7979,7 @@ function policeBlockadesTick(dt){
  let fx=pv.s>.5?pv.x/pv.s:0,fz=pv.s>.5?pv.z/pv.s:0
  if(!fx&&!fz){const fl=policeCase.flight;if(fl&&fl.x!==undefined&&time-fl.t<20){fx=fl.x;fz=fl.z}else{fx=-Math.sin(yaw);fz=-Math.cos(yaw)}}
  const spot=pickBlockadeSpot(p.x,p.z,fx,fz,spd)
- if(spot)placeBlockade(spot.x,spot.z,spot.ang,spot.node)
+ if(spot)placeBlockade(spot.x,spot.z,spot.ang,spot.node,spot.span)
 }
 function policeTick(dt){
  if(mpMode&&mpRole==='guest')return
@@ -8056,6 +8066,7 @@ function policeTick(dt){
  const freshCases=cases.filter(cs=>{const lk=cs.lastKnown;if(!lk)return false;const seen=policeCaseSeen(cs);return (seen&&time-(cs.sightT||-99)<2.5)||(!seen&&time-lk.t<2.4)})
  // Bei frischer Sichtung reagieren Außenposten, aber mindestens zwei bleiben rund um das Gebiet verteilt.
  let reserveAllow=freshCases.length?Math.max(0,policeUnits.filter(u=>u.reserve&&u.car&&!u.car.disabled).length-2):0
+ if(freshCases.some(cs=>cs.missing)&&!policeUnits.some(u=>!u.reserve&&u.car&&!u.car.disabled&&u.officers.some(o=>!o.down&&!o.dead)))reserveAllow=Math.max(reserveAllow,1)
  const totalSectors=Math.max(1,policeUnits.length*3+cops.filter(c=>c.copState==='foot'&&!c.unit).length)
  let orphanCop=0
  for(const o of cops)if(!o.unit&&o.copState==='foot'&&o.searchSlot===undefined)o.searchSlot=orphanCop++
@@ -8163,6 +8174,7 @@ function policeTick(dt){
   const csLocal=cs===policeCase
   const csWanted=policeCaseWanted(cs)
   const csSeen=policeCaseSeen(cs)
+  if(csLocal&&policeCase.missing&&!bustedState&&driving&&dist<5.5&&Math.hypot(driving.vx||0,driving.vz||0)<1.8){busted('arrest');return}
   if(u.mode==='car'&&!c.disabled){
    let tx,tz
    const lk=cs.lastKnown
@@ -8233,7 +8245,6 @@ function policeTick(dt){
     u.mode='foot'
    }
    if(csLocal&&!driving&&!bustedState&&csWanted>=1&&dist<3.4&&Math.hypot(c.vx,c.vz)<2.6){busted('arrest');return}
-   if(csLocal&&policeCase.missing&&!bustedState&&driving&&(policeCase.seen||policeSeen)&&dist<5&&Math.hypot(driving.vx||0,driving.vz||0)<1.8&&(alive.length||dist<3.4)){busted('arrest');return}
    if(csLocal&&csWanted>=3&&!bustedState&&alive.length){
     const shooter=alive[0]
     shooter.copFire-=dt
@@ -8245,6 +8256,9 @@ function policeTick(dt){
   }else if(u.mode==='car'&&c.disabled){
    u.mode='foot'
   }
+ }
+ if(policeCase.missing&&!bustedState&&driving&&driving.missing&&Math.hypot(driving.vx||0,driving.vz||0)<2){
+  for(const o of cops){if(o.copState!=='foot'||o.down||o.dead)continue;const q=o.body.position;if(Math.hypot(p.x-q.x,p.z-q.z)<4){busted('arrest');break}}
  }
  policeBlockadesTick(dt)
  sirenAudio()
@@ -8836,9 +8850,12 @@ function mpPoliceCaseSync(r,me){
   cs.missingCar={type:taken.type,paint:taken.carPaint,owner:taken.ownerName||'',netId:taken.netId||0}
   const spd=Math.min(40,Math.abs(+r.drive.s||0)),px2=+r.drive.x||+me.x||r.x||0,pz2=+r.drive.z||+me.z||r.z||0
   const a=+r.drive.a||0,dirV={x:-Math.sin(a),z:-Math.cos(a),speed:spd}
-  cs.seen=false;cs.lastKnown={x:px2,z:pz2,t:time};cs.lastSeen=time;cs.planDirty=true
+  cs.seen=false;cs.lastKnown={x:px2,z:pz2,t:time};cs.lastSeen=time
   cs.flight={x:dirV.x,z:dirV.z,t:time,vehicle:true,source:'missing',speed:spd}
-  probReset(px2,pz2,dirV,true,{seen:false,newEpoch:!wasMissing||!cs.field,speed:spd},cs)
+  if(!cs.field||!wasMissing||time-(cs._missResetT||-99)>.4){
+   cs.planDirty=true;cs._missResetT=time
+   probReset(px2,pz2,dirV,true,{seen:false,newEpoch:!wasMissing||!cs.field,speed:spd},cs)
+  }
  }
  const px=+me.x||r.x||0,pz=+me.z||r.z||0
  const seen=!!(w&&+w.seen)
@@ -9984,7 +10001,7 @@ function garageDoorAimed(){
 function nearestCarAimed(){
  let best=null,bd=1e9
  for(const c of cars){
-  if(c.wreck||c.disabled||c.tow||c.mpTaken)continue
+  if(c.wreck||c.disabled||c.tow||c.mpTaken||c.police)continue
   const d=aimCarCheck(c,p.x,p.z,c.angle)
   if(d>2.05)continue
   if(!lookingAt(c.x,c.z,4.8,.45))continue
@@ -10028,9 +10045,10 @@ function garageRegisterTarget(){
  if(!inGarageInterior(p.x,p.z))return null
  let best=null,bd=3.8,bGhost=false
  for(const c of cars){
-  if(c.tow||c.wreck||c.mpTaken||!inGarageInterior(c.x,c.z))continue
+  if(c.tow||c.wreck||c.mpTaken||c.police||!inGarageInterior(c.x,c.z))continue
   const d=Math.hypot(p.x-c.x,p.z-c.z)
   if(d>bd||!lookingAt(c.x,c.z,8,.35))continue
+  if(!c.ownerName&&!c.missing)continue
   if(c.ownerName===playerOwnerName()&&!c.missing)continue
   bd=d;best=c;bGhost=false
  }
@@ -10039,6 +10057,7 @@ function garageRegisterTarget(){
   const d=Math.hypot(p.x-gh.x,p.z-gh.z)
   if(d>bd||!lookingAt(gh.x,gh.z,8,.35))continue
   const own=gh.owner||'',miss=!!(gh.missing||((gh.bits||0)&256))
+  if(!own&&!miss)continue
   if(own===playerOwnerName()&&!miss)continue
   bd=d;best=gh;bGhost=true
  }
