@@ -8008,6 +8008,7 @@ function mpCreateRoom(retry){
   if(mpPeer!==peer)return
   const ty=err&&err.type
   if(ty==='unavailable-id'&&!mpHostReady&&!mpConnected&&mpCreateTries<3){mpCreateTries++;mpCleanupPeer();mpCreateRoom(true);return}
+  if(mpHostReady&&ty==='webrtc'){mpSetStatus('Verbindung zu einem Spieler fehlgeschlagen.',true);return}
   if(mpHostReady&&(ty==='network'||ty==='socket-error'||ty==='socket-closed'||ty==='server-error'||ty==='unavailable-id')){mpHostReconnect(peer);return}
   mpPeerErr(err)
  })
