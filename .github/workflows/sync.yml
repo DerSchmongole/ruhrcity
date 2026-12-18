@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: "Direkte Download-URL des ZIP-Archivs (oder tmpfiles-Seite)"
+        description: "Direkte Download-URL des ZIP-Archivs (tmpfiles.org-Seiten werden erkannt)"
         required: true
       message:
         description: "Commit-Nachricht"
@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Archiv herunterladen
         env:
           INPUT_URL: ${{ inputs.url }}
@@ -49,15 +51,9 @@ jobs:
           fi
           echo "ROOT=$ROOT" >> "$GITHUB_ENV"
           ls -la "$ROOT"
-      - name: Pruefen und committen
-        env:
-          MSG: ${{ inputs.message }}
-          TAG: ${{ github.event.release.tag_name }}
+      - name: Dateien pruefen
         run: |
           set -euo pipefail
-          for f in RuhrCity.html src/main.js styles/main.css assets/carpack.js assets/cars.js assets/tank.js assets/textures.js vendor/three.module.js; do
-            test -s "$ROOT/$f" || { echo "Fehlt oder leer: $f"; exit 1; }
-          done
           size=$(stat -c%s "$ROOT/RuhrCity.html")
           echo "Groesse RuhrCity.html: $size"
           test "$size" -gt 1000000
@@ -66,6 +62,23 @@ jobs:
           tail -c 500 "$ROOT/RuhrCity.html" | grep -q "</html>"
           test "$(stat -c%s "$ROOT/assets/carpack.js")" -gt 1000000
           test "$(stat -c%s "$ROOT/vendor/three.module.js")" -gt 100000
+          ROOT="$ROOT" node <<'NODE'
+          const fs=require('fs'),path=require('path');
+          const root=process.env.ROOT;
+          const must=['RuhrCity.html','src/main.js','styles/main.css','styles/pause.css','assets/carpack.js','assets/cars.js','assets/tank.js','assets/textures.js','vendor/three.module.js'];
+          for(const f of must){const p=path.join(root,f);if(!fs.existsSync(p)||fs.statSync(p).size===0)throw Error('Fehlt oder leer: '+f)}
+          const html=fs.readFileSync(path.join(root,'RuhrCity.html'),'utf8');
+          for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1];if(/^(https?:|data:|#)/.test(u))continue;const f=path.join(root,u.split('?')[0]);if(!fs.existsSync(f))throw Error('HTML-Referenz fehlt: '+u)}
+          const seen=new Set(),stack=['src/main.js'];
+          while(stack.length){const rel=stack.pop();if(seen.has(rel))continue;seen.add(rel);const p=path.join(root,rel);if(!fs.existsSync(p))throw Error('Modul fehlt: '+rel);const src=fs.readFileSync(p,'utf8');for(const m of src.matchAll(/\b(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g)){const spec=m[1];if(!spec.startsWith('.'))continue;const target=path.normalize(path.join(path.dirname(rel),spec));if(!fs.existsSync(path.join(root,target)))throw Error('Import fehlt: '+rel+' -> '+spec);stack.push(target)}}
+          console.log('Modulgraph ok: '+seen.size+' Module');
+          NODE
+      - name: Committen
+        env:
+          MSG: ${{ inputs.message }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
           cp -f "$ROOT/RuhrCity.html" RuhrCity.html
           rm -rf src styles assets vendor
           cp -a "$ROOT/src" "$ROOT/styles" "$ROOT/assets" "$ROOT/vendor" .
@@ -79,5 +92,5 @@ jobs:
             echo "Keine Aenderung."
           else
             git commit -m "${MSG:-RuhrCity: Modulare Version aktualisieren (${TAG:-manuell})}"
-            git push
+            git push origin HEAD:main
           fi
