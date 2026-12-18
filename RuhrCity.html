@@ -303,6 +303,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
+
 'use strict';
 const $=id=>document.getElementById(id);
 // Die Vorschau hält vor dem Start eine Kopie für den Offline-Download bereit.
@@ -7895,7 +7896,7 @@ function policeTick(dt){
 
 // --- Multiplayer: PeerJS Peer-to-Peer (Raum erstellen oder mit Raum-ID beitreten) ---
 let mpSelected=false,mpMode=false,mpId=null,mpName='',mpConnected=false,mpLastSent=-1,mpOutbox=[]
-let mpPeer=null,mpRole=null,mpRoomCode='',mpGuestConns=[],mpHostConn=null,mpPeerName='',mpStarting=false,mpStartTimer=0,mpStartInterval=0,mpConnTimer=0,mpCreateTries=0
+let mpPeer=null,mpRole=null,mpRoomCode='',mpGuestConns=[],mpHostConn=null,mpPeerName='',mpStarting=false,mpStartTimer=0,mpStartInterval=0,mpConnTimer=0,mpCreateTries=0,mpHostReady=false,mpReconnectTimer=0,mpReconnectTries=0,mpJoinRetryTimer=0,mpJoinTries=0
 const MP_MAX_PLAYERS=8
 const mpRemotes=new Map()
 function mpHostGuests(){return mpGuestConns.filter(g=>g.conn&&g.conn.open)}
@@ -7925,12 +7926,12 @@ function mpUi(){
  $('mpLeaveBtn').disabled=false
  const names=mpGuestNames(),total=1+names.length
  const connInfo=mpConnected?(mpMode?('Pausiert · '+total+' Spieler verbunden. Klicke auf WEITERSPIELEN.'):mpStarting?'Startet …':(names.length?'Verbunden mit '+names.join(', ')+'. Klicke auf Start.':'Klicke auf Start.')):null
- if(mpRole==='host'){$('mpRoomId').value=mpRoomCode;$('mpHostWait').textContent=connInfo||(mpStarting?'Startet …':'Warte auf Spieler … (bis zu '+(MP_MAX_PLAYERS-1)+' Mitspieler)')}
+ if(mpRole==='host'){$('mpRoomId').value=mpHostReady?mpRoomCode:'';$('mpCopyId').disabled=!mpHostReady;$('mpHostWait').textContent=!mpHostReady?'Raum wird erstellt …':(connInfo||(mpStarting?'Startet …':'Warte auf Spieler … (bis zu '+(MP_MAX_PLAYERS-1)+' Mitspieler)'))}
  if(mpRole==='guest')$('mpJoinInfo').textContent=connInfo||(mpStarting?'Startet …':('Verbinde mit Raum '+mpRoomCode+' …'))
 }
 
 function mpCleanupPeer(){
- clearTimeout(mpConnTimer);clearTimeout(mpStartTimer);clearInterval(mpStartInterval);mpConnTimer=0;mpStartTimer=0;mpStartInterval=0
+ clearTimeout(mpConnTimer);clearTimeout(mpStartTimer);clearInterval(mpStartInterval);clearTimeout(mpReconnectTimer);clearTimeout(mpJoinRetryTimer);clearInterval(mpJoinRetryTimer);mpConnTimer=0;mpStartTimer=0;mpStartInterval=0;mpReconnectTimer=0;mpJoinRetryTimer=0;mpHostReady=false;mpReconnectTries=0;mpJoinTries=0
  for(const g of mpGuestConns){try{g.conn.close()}catch{}}
  mpGuestConns=[]
  if(mpHostConn){const c=mpHostConn;mpHostConn=null;try{c.close()}catch{}}
@@ -7989,23 +7990,48 @@ function mpCreateRoom(retry){
  let peer
  try{peer=new Peer(mpRoomCode,{debug:0})}catch(e){mpCleanupPeer();mpSetStatus('PeerJS konnte nicht gestartet werden.',true);mpUi();return}
  mpPeer=peer;mpId=mpRoomCode
+ clearTimeout(mpConnTimer)
+ mpConnTimer=setTimeout(()=>{
+  if(mpPeer!==peer||mpHostReady)return
+  mpCleanupPeer();mpSetStatus('PeerJS-Server nicht erreichbar. Internetverbindung prüfen und erneut versuchen.',true);mpUi()
+ },15000)
  peer.on('open',pid=>{
   if(mpPeer!==peer)return
-  mpId=pid;$('mpRoomId').value=mpRoomCode
-  mpSetStatus('Raum erstellt. Gib die ID an deine Mitspieler weiter (bis zu 7).')
-  mpUi();beep(720,.08)
+  clearTimeout(mpConnTimer);mpConnTimer=0;clearTimeout(mpReconnectTimer);mpReconnectTimer=0
+  const again=mpHostReady
+  mpId=pid;mpHostReady=true;mpReconnectTries=0
+  mpSetStatus(again?'Verbindung wiederhergestellt. Raum-ID gilt weiter.':'Raum erstellt. Gib die ID an deine Mitspieler weiter (bis zu 7).')
+  mpUi();if(!again)beep(720,.08)
  })
  peer.on('connection',conn=>{if(mpPeer===peer)mpHostAccept(conn)})
  peer.on('error',err=>{
   if(mpPeer!==peer)return
-  if(err&&err.type==='unavailable-id'&&!mpConnected&&mpCreateTries<3){mpCreateTries++;mpCleanupPeer();mpCreateRoom(true);return}
+  const ty=err&&err.type
+  if(ty==='unavailable-id'&&!mpHostReady&&!mpConnected&&mpCreateTries<3){mpCreateTries++;mpCleanupPeer();mpCreateRoom(true);return}
+  if(mpHostReady&&(ty==='network'||ty==='socket-error'||ty==='socket-closed'||ty==='server-error'||ty==='unavailable-id')){mpHostReconnect(peer);return}
   mpPeerErr(err)
  })
- peer.on('disconnected',()=>{if(mpPeer===peer&&!peer.destroyed){try{peer.reconnect()}catch{}}})
+ peer.on('disconnected',()=>{if(mpPeer===peer&&!peer.destroyed){if(mpHostReady)mpHostReconnect(peer);else try{peer.reconnect()}catch{}}})
 }
+function mpHostReconnect(peer){
+ if(mpPeer!==peer||mpRole!=='host'||mpReconnectTimer)return
+ mpSetStatus('Verbindung wird wiederhergestellt …',true)
+ const step=()=>{
+  mpReconnectTimer=0
+  if(mpPeer!==peer||mpRole!=='host'||peer.open)return
+  if(peer.destroyed){mpCleanupPeer();mpSetStatus('Verbindung zum PeerJS-Server verloren. Bitte Raum neu erstellen.',true);mpUi();return}
+  mpReconnectTries++
+  try{if(peer.disconnected)peer.reconnect()}catch{}
+  if(mpReconnectTries<25)mpReconnectTimer=setTimeout(step,2000)
+  else{mpCleanupPeer();mpSetStatus('Verbindung zum PeerJS-Server verloren. Bitte Raum neu erstellen.',true);mpUi()}
+ }
+ mpReconnectTimer=setTimeout(step,250)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mpRole==='host'&&mpPeer&&!mpPeer.open&&!mpPeer.destroyed)mpHostReconnect(mpPeer)})
 function mpHostAccept(conn){
  conn.on('open',()=>{
   if(mpPeer===null||mpRole!=='host'){try{conn.close()}catch{};return}
+  if(mpGuestConns.some(g=>g.conn.peer===conn.peer&&g.conn!==conn)){try{conn.close()}catch{};return}
   if(mpGuestConns.length>=MP_MAX_PLAYERS-1){try{conn.close()}catch{};mpSetStatus('Raum ist voll ('+MP_MAX_PLAYERS+' Spieler).',true);return}
   const nm=String((conn.metadata&&conn.metadata.name)||'Spieler').slice(0,16)||'Spieler'
   const entry={conn,name:nm,id:conn.peer||('g'+Math.floor(rnd()*1e9))}
@@ -8041,17 +8067,22 @@ function mpHostData(conn,d){
 }
 
 function mpBindGuestConn(conn,peer){
- mpHostConn=conn
- conn.on('open',()=>{if(mpPeer!==peer||mpHostConn!==conn)return;try{conn.send({t:'hello',name:mpName})}catch{}})
+ if(!mpHostConn||!mpHostConn.open)mpHostConn=conn
+ conn.on('open',()=>{
+  if(mpPeer!==peer)return
+  if(mpHostConn&&mpHostConn!==conn&&mpHostConn.open){try{conn.close()}catch{};return}
+  mpHostConn=conn
+  try{conn.send({t:'hello',name:mpName})}catch{}
+ })
  conn.on('data',d=>{if(mpPeer===peer&&mpHostConn===conn)mpGuestData(d)})
  conn.on('close',()=>{if(mpHostConn!==conn)return;mpHostConn=null;mpHostGone()})
- conn.on('error',()=>{if(mpPeer===peer&&!mpConnected&&!mpMode)mpSetStatus('Verbindung fehlgeschlagen. Raum-ID prüfen.',true)})
+ conn.on('error',()=>{if(mpPeer===peer&&mpHostConn===conn&&!mpConnected&&!mpMode)mpSetStatus('Verbindung fehlgeschlagen. Raum-ID prüfen.',true)})
 }
 function mpGuestData(d){
  if(!d||typeof d!=='object')return
  if(d.t==='welcome'){
   if(mpConnected||mpMode)return
-  clearTimeout(mpConnTimer)
+  clearTimeout(mpConnTimer);clearInterval(mpJoinRetryTimer);mpJoinRetryTimer=0
   mpPeerName=String(d.name||'Spieler').slice(0,16)||'Spieler'
   if(d.id)mpRoomCode=String(d.id)
   mpConnected=true
@@ -8066,22 +8097,33 @@ function mpJoinRoom(){
  if(!window.Peer){mpSetStatus('PeerJS ist nicht geladen. Internetverbindung prüfen.',true);return}
  const code=mpNormId($('mpJoinId').value)
  if(!code){mpSetStatus('Bitte Raum-ID eingeben.',true);return}
- mpSelected=true;mpName=mpReadName();mpCleanupPeer();mpRole='guest';mpRoomCode=code;mpUi();mpSetStatus('Verbinde mit Raum '+code+' …')
+ mpSelected=true;mpName=mpReadName();mpCleanupPeer();mpRole='guest';mpRoomCode=code;mpJoinTries=0;mpUi();mpSetStatus('Verbinde mit Raum '+code+' …')
  let peer
  try{peer=new Peer(undefined,{debug:0})}catch(e){mpCleanupPeer();mpSetStatus('PeerJS konnte nicht gestartet werden.',true);mpUi();return}
  mpPeer=peer
  clearTimeout(mpConnTimer)
- mpConnTimer=setTimeout(()=>{if(mpPeer===peer&&!mpConnected){mpCleanupPeer();mpSetStatus('Zeitüberschreitung. Raum-ID prüfen und erneut versuchen.',true);mpUi()}},12000)
+ mpConnTimer=setTimeout(()=>{if(mpPeer===peer&&!mpConnected){mpCleanupPeer();mpSetStatus('Raum nicht gefunden. ID prüfen.',true);mpUi()}},15000)
+ const tryConnect=()=>{
+  if(mpPeer!==peer||mpRole!=='guest'||mpConnected||!peer.open)return
+  let conn
+  try{conn=peer.connect(code,{reliable:true,metadata:{name:mpName}})}catch(e){return}
+  mpBindGuestConn(conn,peer)
+ }
  peer.on('open',pid=>{
   if(mpPeer!==peer)return
   mpId=pid
-  let conn
-  try{conn=peer.connect(code,{reliable:true,metadata:{name:mpName}})}catch(e){clearTimeout(mpConnTimer);mpCleanupPeer();mpSetStatus('Verbindung konnte nicht aufgebaut werden.',true);mpUi();return}
-  mpBindGuestConn(conn,peer)
+  tryConnect()
+  clearInterval(mpJoinRetryTimer)
+  mpJoinRetryTimer=setInterval(()=>{
+   if(mpPeer!==peer||mpRole!=='guest'||mpConnected){clearInterval(mpJoinRetryTimer);mpJoinRetryTimer=0;return}
+   mpJoinTries++
+   if(mpJoinTries===1)mpSetStatus('Raum wird gesucht …')
+   tryConnect()
+  },1500)
  })
  peer.on('error',err=>{
   if(mpPeer!==peer)return
-  if(err&&err.type==='peer-unavailable'){clearTimeout(mpConnTimer);mpCleanupPeer();mpSetStatus('Raum nicht gefunden. ID prüfen.',true);mpUi();return}
+  if(err&&err.type==='peer-unavailable'){if(mpJoinTries===0)mpSetStatus('Raum wird gesucht …');return}
   mpPeerErr(err)
  })
 }
@@ -11173,6 +11215,7 @@ function ready(){
  window.__ruhrDebug={get cars(){return cars},get people(){return people},get cops(){return cops},get corpses(){return corpses},get policeUnits(){return policeUnits},get towQueue(){return towQueue},get towTrucks(){return towTrucks},get traffic(){return TRAFFIC},get patrolRoute(){return PATROL_ROUTE},get cityExits(){return CITY_EXITS},get map(){return MAP},get obstacles(){return obstacles},get running(){return running},get audio(){return audio},get activeAudio(){return activeAudio.size},get siren(){return !!siren},get motor(){return !!motor},get renderer(){return renderer},get frameAvg(){return frameAvg},get realGeoCache(){return realGeoCache},get frameCount(){return frameCount},signalState,roadAt,trafficNodePath,nearestTrafficNode,buildRealGeo,spawnPolice,pause,start,clearPolice,setPoliceMode,markCopDead,corpseTick,scrapCar,requestTow,towTick,damageCar,updateCamera,setView(x,z,y,pit){p.set(x,ground(x,z),z);yaw=y;pitch=pit;updateCamera()},get playerPos(){return p},get yaw(){return yaw},get driving(){return driving}}
 }
 if($('photo').complete)ready();else $('photo').onload=ready
+
 
 
 </script><!-- Fahrzeuggeometrie: Kenney Car Kit 3.1 (CC0), https://kenney.nl/assets/car-kit. Im Spiel angepasst. -->
