@@ -10,6 +10,8 @@ on:
         description: "Commit-Nachricht"
         required: false
         default: "RuhrCity.html aktualisieren"
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -21,25 +23,30 @@ jobs:
       - uses: actions/checkout@v4
       - name: Datei herunterladen
         env:
-          URL: ${{ inputs.url }}
+          INPUT_URL: ${{ inputs.url }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
+          URL="${INPUT_URL:-https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/RuhrCity.html}"
+          echo "Quelle: $URL"
           curl -fL --retry 3 --retry-delay 3 -o RuhrCity.html "$URL"
           ls -la RuhrCity.html
-          head -c 80 RuhrCity.html; echo
       - name: Pruefen und committen
         env:
           MSG: ${{ inputs.message }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           size=$(stat -c%s RuhrCity.html)
           echo "Groesse: $size"
           test "$size" -gt 1000000
           grep -q "Ruhr City" RuhrCity.html
+          grep -q "window.__RUHR_PACK" RuhrCity.html
+          tail -c 200 RuhrCity.html | grep -q "</html>"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add RuhrCity.html
           if git diff --cached --quiet; then
             echo "Keine Aenderung."
           else
-            git commit -m "$MSG"
+            git commit -m "${MSG:-RuhrCity.html aktualisieren (${TAG:-manuell})}"
             git push
           fi
