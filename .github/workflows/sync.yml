@@ -93,9 +93,9 @@ jobs:
           mkdir -p projekt
           cp -a "$ROOT/." projekt/
           rm -rf projekt/.git projekt/.github
-          if grep -rlI 'C:/Users/Julian' projekt >/dev/null 2>&1; then
-            grep -rlI 'C:/Users/Julian' projekt | while IFS= read -r f; do
-              sed -i -e 's#C:/Users/Julian/Documents/Mathe Interaktive Webseite#<Projektordner>#g' -e 's#C:/Users/Julian#<Benutzerprofil>#g' "$f"
+          if grep -rlI 'C:/Users/' projekt >/dev/null 2>&1; then
+            grep -rlI 'C:/Users/' projekt | while IFS= read -r f; do
+              sed -i -E -e 's#C:/Users/[^/]+/Documents/Mathe Interaktive Webseite#<Projektordner>#g' -e 's#C:/Users/[^/]+#<Benutzerprofil>#g' "$f"
             done
           fi
           rm -rf src styles assets vendor
