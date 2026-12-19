@@ -31,6 +31,13 @@ jobs:
           rm -rf /tmp/ruhrcity-dl /tmp/ruhrcity-site
           mkdir -p /tmp/ruhrcity-dl /tmp/ruhrcity-site
           curl -fL --retry 3 --retry-delay 3 -A "Mozilla/5.0" -o /tmp/ruhrcity.zip "$URL"
+          if ! unzip -tq /tmp/ruhrcity.zip >/dev/null 2>&1; then
+            DL=$(grep -oE 'href="[^"]*/dl/[^"]+"' /tmp/ruhrcity.zip | head -1 | sed -E 's/^href="//; s/"$//' || true)
+            if [ -n "$DL" ]; then
+              echo "Download-Link: $DL"
+              curl -fL --retry 3 --retry-delay 3 -A "Mozilla/5.0" -o /tmp/ruhrcity.zip "$DL"
+            fi
+          fi
           unzip -tq /tmp/ruhrcity.zip
           unzip -q -o /tmp/ruhrcity.zip -d /tmp/ruhrcity-site
           ROOT=/tmp/ruhrcity-site
