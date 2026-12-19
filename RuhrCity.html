@@ -54,6 +54,7 @@
 <button type="button" id="pmResume" class="pmBtn primary">WEITERSPIELEN</button>
 <button type="button" id="pmControls" class="pmBtn">STEUERUNG</button>
 <button type="button" id="pmSettings" class="pmBtn">EINSTELLUNGEN</button>
+<button type="button" id="pmMap" class="pmBtn">KARTE WECHSELN</button>
 <button type="button" id="pmLeave" class="pmBtn danger">SPIEL VERLASSEN</button>
 <div id="pmOptions" hidden></div>
 <div id="pmControlsBox" hidden></div>
@@ -71,6 +72,33 @@
 <button id="sound" aria-label="Ton ausschalten" title="Ton ausschalten"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9H6L12 4V20L6 15H2Z"></path><path class="wave" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"></path><path class="cross" d="M16 9L22 15M22 9L16 15"></path></svg></button>
 <div id="menu">
 <div><div id="artist">MANUELLSEN</div><h1>RUHR<span>CITY</span></h1></div>
+<div id="mapSelect" role="group" aria-label="Karte wählen">
+<div class="mapTop"><span class="mapTitle">Karte</span><span id="mapSummary">Legacy-Grid (Ruhr City) · 302 × 302 m</span></div>
+<div id="mapChoices" role="radiogroup" aria-label="Map-Variante">
+<button type="button" class="mapOpt active" data-map="legacy" role="radio" aria-checked="true"><b>Legacy-Grid</b><small>Ruhr City · 302 × 302 m · 38-m-Raster</small></button>
+<button type="button" class="mapOpt" data-map="organic" role="radio" aria-checked="false"><b>Organische Großstadt</b><small id="mapOrganicSub">Metropole · 1900 × 1900 m · Seed 71023</small></button>
+</div>
+<div id="mapPreviewBox"><canvas id="mapPreview" width="480" height="240" aria-label="Kartenvorschau"></canvas><div id="mapPreviewNote"></div></div>
+<div id="mapParams" hidden>
+<div class="mapRow"><label for="mapVariant">Variante</label><select id="mapVariant"></select></div>
+<div class="mapParamGrid">
+<label>Seed<input id="mapSeed" type="number" min="0" max="4294967295" step="1"></label>
+<label>Kartengröße (m)<input id="mapSize" type="number" min="700" max="4000" step="50"></label>
+</div>
+<details id="mapAdvanced"><summary>Generierungsparameter</summary><div class="mapParamGrid">
+<label>Strassendichte<input id="map_roadDensity" type="number" min="0.2" max="1" step="0.01"></label>
+<label>Viertel<input id="map_districtCount" type="number" min="5" max="16" step="1"></label>
+<label>Gebäude<input id="map_buildingCount" type="number" min="20" max="3200" step="10"></label>
+<label>Ø Gebäudehöhe (m)<input id="map_averageBuildingHeight" type="number" min="4" max="100" step="1"></label>
+<label>Hauptachsen<input id="map_mainRoads" type="number" min="3" max="12" step="1"></label>
+<label>Nebenachsen<input id="map_sideRoads" type="number" min="4" max="48" step="1"></label>
+<label>Freiflächenanteil<input id="map_openSpaceShare" type="number" min="0.04" max="0.45" step="0.01"></label>
+<label>Infrastrukturanteil<input id="map_infrastructureShare" type="number" min="0.02" max="0.35" step="0.01"></label>
+</div></details>
+<div id="mapError" class="mapError" hidden></div>
+</div>
+<div id="mapStats"></div>
+</div>
 <button id="start" disabled="">LADEN …</button>
 <div id="look" role="group" aria-label="Grafikstil"><span>Grafikstil</span><button type="button" class="lookOpt active" data-look="0">Aktuell</button><button type="button" class="lookOpt" data-look="1">Realistisch</button></div>
 <div id="mode" role="group" aria-label="Spielmodus"><span>Modus</span><button type="button" class="lookOpt modeOpt active" data-mode="0">Frei</button><button type="button" class="lookOpt modeOpt" data-mode="1">Polizei-Jagd</button></div>

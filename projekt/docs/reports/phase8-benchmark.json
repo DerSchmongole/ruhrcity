@@ -1,0 +1,316 @@
+{
+  "phase": 8,
+  "generatedAt": "2026-12-19T09:22:24.000Z",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "linux x64",
+    "cpu": "AMD Ryzen 7 3800X 8-Core Processor",
+    "cpuCount": 2,
+    "totalMemoryMb": 3911
+  },
+  "seeds": {
+    "metropolis": 71023,
+    "gardenCity": 42017,
+    "simulation": 20261219,
+    "longRun": 424242
+  },
+  "city": {
+    "variant": "metropolis",
+    "seed": 71023,
+    "signature": "city-eaa6db6a",
+    "generationMs": 467.7,
+    "nodes": 317,
+    "roads": 536,
+    "lanes": 4404,
+    "intersections": 264,
+    "parkingSpots": 46
+  },
+  "loads": {
+    "secondsPerLoad": 10,
+    "dt": 0.05,
+    "results": [
+      {
+        "requestedVehicles": 50,
+        "vehicles": 50,
+        "seconds": 10,
+        "steps": 200,
+        "initMs": 323.32,
+        "elapsedMs": 316.09,
+        "stepMsAvg": 1.579,
+        "stepMsP50": 0.998,
+        "stepMsP95": 4.062,
+        "stepMsMax": 17.664,
+        "stepsPerSecond": 632.7,
+        "avgSpeed": 3.81,
+        "tripsCompleted": 0,
+        "parkingStops": 0,
+        "layerTransitions": 0,
+        "laneChangesStarted": 4,
+        "laneChangesCompleted": 4,
+        "reroutes": 1,
+        "blockedEvents": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "routeCacheSize": 50,
+        "routeCacheLimit": 800,
+        "routingAvgMs": 2.5253572745098043,
+        "parking": {
+          "total": 46,
+          "free": 33,
+          "reserved": 13,
+          "occupied": 0,
+          "garages": 2,
+          "activeGarages": 2
+        },
+        "diagnostics": {
+          "healthy": true,
+          "errors": 0,
+          "warnings": 0
+        },
+        "deadlocks": {
+          "realDeadlocks": 0,
+          "waitCycles": 0,
+          "routeLoops": 0,
+          "persistentBlocks": 0,
+          "normalWaiting": 32
+        },
+        "offNetworkSamples": 0,
+        "memoryBefore": {
+          "heapUsedMb": 52.81,
+          "rssMb": 167.64,
+          "externalMb": 2.09
+        },
+        "memoryAfter": {
+          "heapUsedMb": 87.46,
+          "rssMb": 257.9,
+          "externalMb": 2.09
+        },
+        "heapGrowthMb": 34.65,
+        "ok": true
+      },
+      {
+        "requestedVehicles": 100,
+        "vehicles": 100,
+        "seconds": 10,
+        "steps": 200,
+        "initMs": 415.2,
+        "elapsedMs": 368.56,
+        "stepMsAvg": 1.84,
+        "stepMsP50": 1.382,
+        "stepMsP95": 5.272,
+        "stepMsMax": 13.984,
+        "stepsPerSecond": 542.7,
+        "avgSpeed": 4.31,
+        "tripsCompleted": 0,
+        "parkingStops": 0,
+        "layerTransitions": 0,
+        "laneChangesStarted": 7,
+        "laneChangesCompleted": 7,
+        "reroutes": 1,
+        "blockedEvents": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "routeCacheSize": 100,
+        "routeCacheLimit": 800,
+        "routingAvgMs": 2.212484539215688,
+        "parking": {
+          "total": 46,
+          "free": 20,
+          "reserved": 26,
+          "occupied": 0,
+          "garages": 2,
+          "activeGarages": 2
+        },
+        "diagnostics": {
+          "healthy": true,
+          "errors": 0,
+          "warnings": 0
+        },
+        "deadlocks": {
+          "realDeadlocks": 0,
+          "waitCycles": 0,
+          "routeLoops": 0,
+          "persistentBlocks": 0,
+          "normalWaiting": 59
+        },
+        "offNetworkSamples": 0,
+        "memoryBefore": {
+          "heapUsedMb": 87.51,
+          "rssMb": 257.9,
+          "externalMb": 2.09
+        },
+        "memoryAfter": {
+          "heapUsedMb": 84.61,
+          "rssMb": 261.87,
+          "externalMb": 2.09
+        },
+        "heapGrowthMb": -2.9,
+        "ok": true
+      },
+      {
+        "requestedVehicles": 250,
+        "vehicles": 250,
+        "seconds": 10,
+        "steps": 200,
+        "initMs": 739.49,
+        "elapsedMs": 523.63,
+        "stepMsAvg": 2.616,
+        "stepMsP50": 2.2,
+        "stepMsP95": 5.577,
+        "stepMsMax": 9.187,
+        "stepsPerSecond": 382,
+        "avgSpeed": 4.39,
+        "tripsCompleted": 0,
+        "parkingStops": 0,
+        "layerTransitions": 0,
+        "laneChangesStarted": 18,
+        "laneChangesCompleted": 18,
+        "reroutes": 3,
+        "blockedEvents": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "routeCacheSize": 252,
+        "routeCacheLimit": 800,
+        "routingAvgMs": 0.3710903964728929,
+        "parking": {
+          "total": 46,
+          "free": 7,
+          "reserved": 39,
+          "occupied": 0,
+          "garages": 2,
+          "activeGarages": 2
+        },
+        "diagnostics": {
+          "healthy": true,
+          "errors": 0,
+          "warnings": 0
+        },
+        "deadlocks": {
+          "realDeadlocks": 0,
+          "waitCycles": 0,
+          "routeLoops": 0,
+          "persistentBlocks": 0,
+          "normalWaiting": 133
+        },
+        "offNetworkSamples": 0,
+        "memoryBefore": {
+          "heapUsedMb": 84.62,
+          "rssMb": 261.87,
+          "externalMb": 2.09
+        },
+        "memoryAfter": {
+          "heapUsedMb": 90.99,
+          "rssMb": 274.12,
+          "externalMb": 2.09
+        },
+        "heapGrowthMb": 6.37,
+        "ok": true
+      },
+      {
+        "requestedVehicles": 500,
+        "vehicles": 500,
+        "seconds": 10,
+        "steps": 200,
+        "initMs": 1170.21,
+        "elapsedMs": 2312.39,
+        "stepMsAvg": 11.553,
+        "stepMsP50": 10.687,
+        "stepMsP95": 18.686,
+        "stepMsMax": 46.12,
+        "stepsPerSecond": 86.5,
+        "avgSpeed": 4.24,
+        "tripsCompleted": 0,
+        "parkingStops": 0,
+        "layerTransitions": 1,
+        "laneChangesStarted": 32,
+        "laneChangesCompleted": 28,
+        "reroutes": 14,
+        "blockedEvents": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "routeCacheSize": 518,
+        "routeCacheLimit": 800,
+        "routingAvgMs": 0.30046391192720184,
+        "parking": {
+          "total": 46,
+          "free": 0,
+          "reserved": 46,
+          "occupied": 0,
+          "garages": 2,
+          "activeGarages": 2
+        },
+        "diagnostics": {
+          "healthy": true,
+          "errors": 0,
+          "warnings": 0
+        },
+        "deadlocks": {
+          "realDeadlocks": 0,
+          "waitCycles": 0,
+          "routeLoops": 0,
+          "persistentBlocks": 0,
+          "normalWaiting": 263
+        },
+        "offNetworkSamples": 0,
+        "memoryBefore": {
+          "heapUsedMb": 91,
+          "rssMb": 274.12,
+          "externalMb": 2.09
+        },
+        "memoryAfter": {
+          "heapUsedMb": 107.78,
+          "rssMb": 296.59,
+          "externalMb": 2.09
+        },
+        "heapGrowthMb": 16.78,
+        "ok": true
+      }
+    ]
+  },
+  "longTest": {
+    "city": "gardenCity",
+    "seed": 424242,
+    "seconds": 120,
+    "vehicles": 60,
+    "steps": 2400,
+    "stepMsAvg": 0.888,
+    "stepMsMax": 9.281,
+    "tripsCompleted": 16,
+    "layerTransitions": 4,
+    "parkingStops": 4,
+    "blockedEvents": 6,
+    "reroutes": 10,
+    "maxBlockedContinuous": 19.9,
+    "deadlocks": {
+      "realDeadlocks": 0,
+      "routeLoops": 0,
+      "persistentBlocks": 0,
+      "normalWaiting": 38
+    },
+    "diagnostics": {
+      "healthy": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "collisionWarnings": 0,
+    "safetyClamps": 0,
+    "memoryBefore": {
+      "heapUsedMb": 156.53,
+      "rssMb": 333.16,
+      "externalMb": 2.09
+    },
+    "memoryAfter": {
+      "heapUsedMb": 178.2,
+      "rssMb": 354.28,
+      "externalMb": 2.09
+    },
+    "heapGrowthMb": 21.67,
+    "graphLanes": 2138,
+    "ok": true
+  },
+  "browserReference": {
+    "report": "docs/reports/phase8-browser-smoke.json",
+    "note": "Browser-FPS stammen aus Headless-Chromium mit SwiftShader-Software-Renderer und sind keine Hardware-FPS."
+  },
+  "ok": true
+}

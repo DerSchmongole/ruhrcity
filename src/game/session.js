@@ -51,6 +51,7 @@ ctx.initNpcTraffic()
 ctx.fistsMode=true;equip(0)
 function start(){
  if(running)return
+ if(ctx.mapMenu&&ctx.mapMenu.getSelection&&ctx.mapMenu.getSelection().kind==='organic'){ctx.mapMenu.launch();return}
  if(ctx.mpSelected&&!ctx.mpMode&&!ctx.mpConnected){
   if(ctx.mpRole==='host'&&ctx.mpHostReady){ctx.mpMode=true;ctx.mpOutbox=[];ctx.mpLastSent=-1;ctx.mpSetStatus('Multiplayer verbunden als '+ctx.mpName)}
   else if(ctx.mpRole==='host'){ctx.mpSetStatus('Raum wird noch erstellt. Bitte warten …',true);return}
@@ -116,6 +117,13 @@ function leaveGame(){
  try{if(document.pointerLockElement)document.exitPointerLock()}catch{}
  location.reload()
 }
+function switchMap(){
+ running=false;pauseOpen=false;inputState.clearKeys();inputState.resetEdges()
+ try{ctx.setNetMode(false)}catch{}
+ try{ctx.stopAllAudio()}catch{}
+ try{if(document.pointerLockElement)document.exitPointerLock()}catch{}
+ if(ctx.mapMenu&&ctx.mapMenu.returnToMenu){ctx.mapMenu.returnToMenu()}else{location.reload()}
+}
 $('pmResume').onclick=resumeGame
 function pmFillControls(){
  const b=$('pmControlsBox');if(!b)return
@@ -137,6 +145,7 @@ function pmFillOptions(){
 $('pmControls').onclick=()=>{const b=$('pmControlsBox');const show=b.hidden;if(show)pmFillControls();b.hidden=!show;$('pmOptions').hidden=true;$('pmSettings').classList.remove('active');$('pmControls').classList.toggle('active',show)}
 $('pmSettings').onclick=()=>{const b=$('pmOptions');const show=b.hidden;if(show)pmFillOptions();b.hidden=!show;$('pmControlsBox').hidden=true;$('pmControls').classList.remove('active');$('pmSettings').classList.toggle('active',show)}
 $('pmLeave').onclick=()=>leaveGame()
+$('pmMap').onclick=()=>switchMap()
 $('start').onclick=start
 $('bustedBtn').onclick=ctx.respawnBusted
 $('sound').onclick=()=>{
@@ -175,6 +184,7 @@ document.onvisibilitychange=()=>{if(document.hidden&&pauseOnBlur)pause()}
     "hsTimer": { configurable: true, enumerable: true, get: () => hsTimer, set: v => { hsTimer = v } },
     "last": { configurable: true, enumerable: true, get: () => last, set: v => { last = v } },
     "leaveGame": { configurable: true, enumerable: true, get: () => leaveGame, set: v => { leaveGame = v } },
+    "switchMap": { configurable: true, enumerable: true, get: () => switchMap, set: v => { switchMap = v } },
     "locked": { configurable: true, enumerable: true, get: () => locked, set: v => { locked = v } },
     "mapUnlock": { configurable: true, enumerable: true, get: () => mapUnlock, set: v => { mapUnlock = v } },
     "menuUnlock": { configurable: true, enumerable: true, get: () => menuUnlock, set: v => { menuUnlock = v } },

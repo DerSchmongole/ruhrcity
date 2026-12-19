@@ -1,0 +1,25 @@
+#pauseMenu{position:fixed;inset:0;z-index:85;background:rgba(6,8,12,.58);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#pauseMenu[hidden]{display:none}
+#pauseMenu .pmBox{width:min(440px,94vw);background:linear-gradient(160deg,#1a1d22f2,#0d0f13f5);border:1px solid #ffffff1f;border-radius:14px;box-shadow:0 18px 60px #000c;padding:22px 22px 16px;display:flex;flex-direction:column;gap:10px;color:#eef1f5}
+#pauseMenu h2{margin:0 0 8px;text-align:center;font-size:26px;letter-spacing:.22em;color:#ffcb32}
+.pmBtn{font:inherit;font-weight:700;font-size:15px;letter-spacing:.06em;padding:12px 14px;border-radius:9px;border:1px solid #ffffff2b;background:#20242c;color:#f2f4f8;cursor:pointer;text-align:center}
+.pmBtn:hover{background:#2a2f3a;border-color:#ffcb3288}
+.pmBtn.primary{background:#ffcb32;color:#17140a;border-color:#ffcb32}
+.pmBtn.primary:hover{background:#ffd95c}
+.pmBtn.active{border-color:#ffcb32;color:#ffcb32}
+.pmBtn.danger{background:#2c1b1e;border-color:#ff8a7a55;color:#ffd7d0}
+.pmBtn.danger:hover{background:#3a2226;border-color:#ff8a7a}
+.pmRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;flex-wrap:wrap}
+.pmSeg{display:flex;gap:4px;flex-wrap:wrap}
+.pmSeg button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:7px;border:1px solid #ffffff2b;background:#20242c;color:#dfe4ec;cursor:pointer}
+.pmSeg button:hover{border-color:#ffcb3288}
+.pmSeg button.active{background:#ffcb32;border-color:#ffcb32;color:#17140a}
+#pmOptions,#pmControlsBox{background:#0b0e13cc;border:1px solid #ffffff17;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.5;max-height:46vh;overflow:auto}
+#pmOptions[hidden],#pmControlsBox[hidden]{display:none}
+#pmControlsBox table{border-collapse:collapse;width:100%}
+#pmControlsBox td{padding:4px 6px;vertical-align:top;border-bottom:1px solid #ffffff10}
+#pmControlsBox td:first-child{white-space:nowrap;color:#ffcb32;font-weight:700;width:34%}
+#pmControlsBox kbd{background:#232833;border:1px solid #ffffff33;border-radius:5px;padding:1px 7px;font:700 12px inherit;color:#fff;display:inline-block}
+.pmSet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;cursor:pointer}
+.pmSet input{width:18px;height:18px;accent-color:#ffcb32}
+#pmHint{margin:4px 0 0;text-align:center;font-size:12px;color:#93a0b0}

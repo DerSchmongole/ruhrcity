@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job id="RuhrCityMP">
+<runtime>
+  <description>Ruhr City Multiplayer starten (kein CMD-Fenster)</description>
+  <named name="port" helpstring="Port (Standard 8080)" type="string" required="false"/>
+  <named name="no-browser" helpstring="Browser nicht oeffnen" type="boolean" required="false"/>
+  <named name="install" helpstring="Knopf fuer die Webseite einrichten (ruhrcity://)" type="boolean" required="false"/>
+  <named name="uninstall" helpstring="Knopf-Verknuepfung entfernen" type="boolean" required="false"/>
+</runtime>
+<script language="JScript">
+<![CDATA[
+// Ruhr City Multiplayer - Ein-Klick-Starter (kein CMD-Fenster).
+// Doppelklick: startet server.mjs im Hintergrund und oeffnet das Spiel im Browser.
+var fso = new ActiveXObject("Scripting.FileSystemObject");
+var sh = new ActiveXObject("WScript.Shell");
+var root = fso.GetParentFolderName(WScript.ScriptFullName);
+sh.CurrentDirectory = root;
+
+function fail(msg) {
+  WScript.Echo(msg);
+  WScript.Quit(1);
+}
+
+// Einrichtung fuer den Knopf auf der Webseite: ruhrcity://start
+if (WScript.Arguments.Named.Exists("install") || WScript.Arguments.Named.Exists("uninstall")) {
+  var regKey = "HKCU\\Software\\Classes\\ruhrcity\\";
+  if (WScript.Arguments.Named.Exists("uninstall")) {
+    try { sh.RegDelete(regKey); WScript.Echo("Knopf-Verknuepfung entfernt."); } catch (e) { WScript.Echo("Es war nichts zu entfernen."); }
+    WScript.Quit(0);
+  }
+  var wscriptExe = sh.ExpandEnvironmentStrings("%SystemRoot%") + "\\System32\\wscript.exe";
+  var regCmd = '"' + wscriptExe + '" //nologo "' + WScript.ScriptFullName + '" /no-browser';
+  try {
+    sh.RegWrite(regKey, "URL:RuhrCity Multiplayer", "REG_SZ");
+    sh.RegWrite(regKey + "URL Protocol", "", "REG_SZ");
+    sh.RegWrite(regKey + "shell\\open\\command\\", regCmd, "REG_SZ");
+  } catch (e) {
+    fail("Einrichtung fehlgeschlagen: " + e.message);
+  }
+  WScript.Echo("Knopf eingerichtet. Der Knopf auf der Webseite startet jetzt den Server.");
+  WScript.Quit(0);
+}
+
+if (!fso.FileExists(root + "\\server.mjs")) {
+  fail("server.mjs wurde nicht gefunden. Bitte den ganzen Spielordner zusammen lassen.");
+}
+
+var port = "8080";
+if (WScript.Arguments.Named.Exists("port")) port = String(WScript.Arguments.Named.Item("port"));
+var noBrowser = WScript.Arguments.Named.Exists("no-browser");
+var url = "http://127.0.0.1:" + port;
+
+// Node.js suchen: erst Standardordner, dann PATH.
+var nodeExe = "";
+var candidates = [
+  sh.ExpandEnvironmentStrings("%ProgramFiles%") + "\\nodejs\\node.exe",
+  sh.ExpandEnvironmentStrings("%ProgramFiles(x86)%") + "\\nodejs\\node.exe",
+  sh.ExpandEnvironmentStrings("%LOCALAPPDATA%") + "\\Programs\\nodejs\\node.exe"
+];
+for (var i = 0; i < candidates.length; i++) {
+  if (fso.FileExists(candidates[i])) { nodeExe = candidates[i]; break; }
+}
+
+var started = false;
+if (nodeExe !== "") {
+  try { sh.Run('"' + nodeExe + '" server.mjs --port ' + port, 0, false); started = true; } catch (e) { started = false; }
+}
+if (!started) {
+  try { sh.Run("node.exe server.mjs --port " + port, 0, false); started = true; } catch (e2) { started = false; }
+}
+if (!started) {
+  fail("Node.js fehlt auf diesem PC. Bitte einmal installieren: https://nodejs.org\n\nDanach wieder doppelklicken.");
+}
+
+function serverReady(base) {
+  try {
+    var x = new ActiveXObject("MSXML2.ServerXMLHTTP.6.0");
+    x.setTimeouts(1000, 1000, 1000, 1000);
+    x.open("GET", base + "/mp/info", false);
+    x.send();
+    return x.status === 200 && x.responseText.indexOf('"server":true') >= 0;
+  } catch (e) { return false; }
+}
+
+// Warten, bis der Server antwortet (max. ca. 12 Sekunden).
+var ready = false;
+for (var t = 0; t < 30; t++) {
+  if (serverReady(url)) { ready = true; break; }
+  WScript.Sleep(400);
+}
+if (!ready) {
+  fail("Der Server konnte nicht gestartet werden.\nVielleicht ist Port " + port + " belegt oder eine Firewall blockiert ihn.");
+}
+
+if (!noBrowser) sh.Run(url, 1, false);
+WScript.Quit(0);
+]]>
+</script>
+</job>

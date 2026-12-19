@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruhr City · Organische Stadtgenerierung (Phase 3)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0a1220; color: #e2e8f0; font-family: system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #view:active { cursor: grabbing; }
+  #panel { position: fixed; top: 12px; left: 12px; width: 392px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 14px 16px 16px; background: rgba(8, 15, 28, 0.91); border: 1px solid #24344d; border-radius: 12px; backdrop-filter: blur(6px); font-size: 13px; line-height: 1.42; }
+  #panel h1 { margin: 0 0 4px; font-size: 17px; letter-spacing: 0.2px; color: #f8fafc; }
+  #panel h2 { margin: 14px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: #7dd3fc; }
+  #panel p { margin: 4px 0; }
+  #panel .sub { color: #cbd5e1; font-size: 12px; margin-bottom: 2px; }
+  #panel .params { color: #8fa5c0; font-size: 11.5px; margin-bottom: 6px; }
+  #panel .note { color: #8fa5c0; font-size: 11.5px; }
+  #panel a { color: #7dd3fc; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .stat { background: #101c30; border: 1px solid #22324a; border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .stat b { display: block; font-size: 15px; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat span { font-size: 11px; color: #94a3b8; }
+  .validation { margin-top: 12px; padding: 8px 10px; border-radius: 8px; border: 1px solid; }
+  .validation h2 { margin: 0 0 2px; }
+  .validation p { margin: 0; font-size: 12px; }
+  .validation.ok { border-color: #166534; background: rgba(22, 101, 52, 0.22); }
+  .validation.ok h2 { color: #86efac; }
+  .validation.bad { border-color: #991b1b; background: rgba(153, 27, 27, 0.25); }
+  .validation.bad h2 { color: #fca5a5; }
+  .errors { margin: 6px 0 0; padding-left: 16px; font-size: 11px; color: #fecaca; max-height: 130px; overflow-y: auto; }
+  .warnings { margin-top: 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid #92400e; background: rgba(146, 64, 14, 0.22); font-size: 12px; color: #fde68a; }
+  .warnings h2 { color: #fcd34d; margin-top: 0; }
+  .variant-box { margin-top: 6px; }
+  .variant-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .variant-btn { border: 1px solid #2a3d5a; background: #101c30; color: #cbd5e1; border-radius: 7px; padding: 5px 9px; font-size: 12px; cursor: pointer; }
+  .variant-btn:hover { border-color: #38bdf8; }
+  .variant-btn.active { background: #0e3a52; border-color: #38bdf8; color: #e0f2fe; }
+  .seed-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .seed-label { font-size: 12px; color: #94a3b8; }
+  .seed-input { width: 130px; background: #0c1729; border: 1px solid #2a3d5a; color: #e2e8f0; border-radius: 7px; padding: 5px 7px; font-size: 12px; }
+  .display-box { margin-top: 6px; }
+  .toggle { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: #cbd5e1; margin: 4px 0; cursor: pointer; }
+  .toggle input { margin-top: 2px; }
+  .step-list { margin: 4px 0 0; padding-left: 20px; font-size: 11.5px; color: #cbd5e1; }
+  .step-list li { margin-bottom: 4px; }
+  .legend-row { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; margin: 3px 0; color: #dbe5f1; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; flex: 0 0 12px; margin-top: 2px; border: 1px solid rgba(255, 255, 255, 0.25); }
+  .render-info { margin-top: 10px; padding: 6px 8px; border-radius: 7px; background: #0d192b; border: 1px solid #1f3048; font-size: 11.5px; color: #93c5fd; }
+  .controls p { font-size: 12px; color: #cbd5e1; }
+  @media (max-width: 640px) {
+    #panel { width: calc(100vw - 24px); max-height: 46vh; top: auto; bottom: 12px; left: 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D-Ansicht der organisch generierten Stadt"></canvas>
+<aside id="panel" aria-live="polite"></aside>
+<script type="module" src="src/city/city-viewer.js"></script>
+</body>
+</html>

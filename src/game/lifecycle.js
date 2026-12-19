@@ -3,8 +3,11 @@ import { readStore } from '../core/storage.js'
 import { $ } from '../ui/dom.js'
 import { rnd } from '../core/rng.js'
 import { clamp, renderer, scene, camera, resize } from '../render/core.js'
+import { installMapMenu } from '../maps/map-menu-ui.js'
 
 export function install(ctx) {
+
+const mapMenu=installMapMenu(ctx)
 
 let savedQuality=Number(readStore('ruhrcity-quality'))
 if(Number.isInteger(savedQuality)&&savedQuality>=0&&savedQuality<=2)ctx.quality=savedQuality
@@ -59,7 +62,7 @@ function ready(){
  $('offline').hidden=location.protocol==='file:'
  ctx.faceTexture.needsUpdate=true
  $('avatar').style.backgroundImage='url('+$('photo').src+')'
- $('start').disabled=false;$('start').textContent='SPIEL STARTEN'
+ $('start').disabled=false;$('start').textContent='SPIEL STARTEN';if(mapMenu&&mapMenu.markReady)mapMenu.markReady()
  window.__ruhrDebug={get cars(){return ctx.cars},get people(){return ctx.people},get cops(){return ctx.cops},get corpses(){return ctx.corpses},get policeUnits(){return ctx.policeUnits},get towQueue(){return ctx.towQueue},get towTrucks(){return ctx.towTrucks},get traffic(){return ctx.TRAFFIC},get patrolRoute(){return ctx.PATROL_ROUTE},get cityExits(){return ctx.CITY_EXITS},get map(){return ctx.MAP},get obstacles(){return ctx.obstacles},get running(){return ctx.running},get audio(){return ctx.audio},get activeAudio(){return ctx.activeAudio.size},get siren(){return !!ctx.siren},get motor(){return !!ctx.motor},get renderer(){return renderer},get frameAvg(){return frameAvg},get realGeoCache(){return ctx.realGeoCache},get frameCount(){return frameCount},signalState: ctx.signalState,roadAt: ctx.roadAt,trafficNodePath: ctx.trafficNodePath,nearestTrafficNode: ctx.nearestTrafficNode,buildRealGeo: ctx.buildRealGeo,spawnPolice: ctx.spawnPolice,pause: ctx.pause,start: ctx.start,clearPolice: ctx.clearPolice,setPoliceMode: ctx.setPoliceMode,markCopDead: ctx.markCopDead,corpseTick: ctx.corpseTick,scrapCar: ctx.scrapCar,requestTow: ctx.requestTow,towTick: ctx.towTick,damageCar: ctx.damageCar,updateCamera: ctx.updateCamera,setView(x,z,y,pit){ctx.p.set(x,ctx.ground(x,z),z);ctx.yaw=y;ctx.pitch=pit;ctx.updateCamera()},get playerPos(){return ctx.p},get yaw(){return ctx.yaw},get driving(){return ctx.driving},get missions(){return ctx.MISSIONS},toggleMissions: ctx.toggleMissions,msAccept: ctx.msAccept,msRefresh:ctx.refreshOffers,msPhoto: ctx.msPhoto,get missionBeacons(){return ctx.missionBeacons}}
 }
 if($('photo').complete)ready();else $('photo').onload=ready

@@ -1,0 +1,421 @@
+// Phase-8-Browser-Smoke: Startmenue-Map-Auswahl, Legacy-Grid-Spielstart,
+// Map-Wechsel ins Startmenue, organische Verkehrsansicht, sauberer Karten-
+// wechsel im Viewer (Fahrzeuge/Graph/Ampeln/Debug/Kamera) und Ruckweg.
+// Aufruf: node tests/phase8-browser-smoke.mjs
+// Chrome ueber CHROME setzen; sonst wird der lokale Headless-Chromium-Pfad genutzt.
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const port = 8788
+const cdpPort = 9368
+const linuxChrome = '/tmp/pw-browsers/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell'
+const chrome = process.env.CHROME || (fs.existsSync(linuxChrome) ? linuxChrome : 'C:/Program Files/Google/Chrome/Application/chrome.exe')
+const prof = path.join(process.env.TEMP || '/tmp', 'ruhr-phase8-smoke-profile')
+fs.rmSync(prof, { recursive: true, force: true })
+const types = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json',
+}
+
+const srv = http.createServer((req, res) => {
+  const u = decodeURIComponent((req.url || '/').split('?')[0])
+  const f = path.join(root, u)
+  if (!f.startsWith(root)) { res.writeHead(403); res.end(); return }
+  fs.readFile(f, (e, d) => {
+    if (e) { res.writeHead(404); res.end('nf'); return }
+    res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' })
+    res.end(d)
+  })
+}).listen(port, '127.0.0.1')
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const ps = spawn(chrome, [
+  '--headless=new', '--remote-debugging-port=' + cdpPort, '--user-data-dir=' + prof,
+  '--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
+  '--ignore-gpu-blocklist', '--no-first-run', '--no-default-browser-check', '--window-size=1280,860', 'about:blank',
+], { stdio: 'ignore' })
+
+let code = 1
+const report = { ok: false, checks: {}, measurements: {}, errors: [], startedAt: new Date().toISOString() }
+try {
+  let wsUrl = null
+  for (let i = 0; i < 80 && !wsUrl; i++) {
+    try {
+      const l = await (await fetch('http://127.0.0.1:' + cdpPort + '/json/list')).json()
+      const t = l.find(x => x.type === 'page')
+      if (t) wsUrl = t.webSocketDebuggerUrl
+    } catch {}
+    if (!wsUrl) await sleep(250)
+  }
+  if (!wsUrl) throw Error('Chrome-CDP nicht erreichbar')
+  const ws = new WebSocket(wsUrl)
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej })
+  let id = 0
+  const pend = new Map()
+  const waiters = []
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data)
+    if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); return }
+    if (m.method) {
+      for (let i = waiters.length - 1; i >= 0; i--) {
+        if (waiters[i].method === m.method) { waiters[i].resolve(m.params); waiters.splice(i, 1) }
+      }
+    }
+  }
+  const send = (method, params = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })) })
+  const waitEvent = (method, timeoutMs = 90000) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      const idx = waiters.findIndex(w => w.resolve === done)
+      if (idx >= 0) waiters.splice(idx, 1)
+      reject(new Error('Timeout Ereignis: ' + method))
+    }, timeoutMs)
+    const done = params => { clearTimeout(timer); resolve(params) }
+    waiters.push({ method, resolve: done })
+  })
+  const evaluate = async (expression, timeout = 90000) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, timeout })
+    if (r.error) throw new Error('CDP Fehler: ' + JSON.stringify(r.error))
+    if (r.result && r.result.exceptionDetails) {
+      const ex = r.result.exceptionDetails
+      throw new Error('Seitenfehler: ' + (ex.exception?.description || ex.text || JSON.stringify(ex)).slice(0, 700))
+    }
+    return r.result && r.result.result ? r.result.result.value : undefined
+  }
+  const waitFor = async (expression, timeoutMs, label) => {
+    const end = Date.now() + timeoutMs
+    let lastErr = null
+    while (Date.now() < end) {
+      try { if (await evaluate(expression, 15000)) return true } catch (e) { lastErr = e }
+      await sleep(250)
+    }
+    throw new Error('Timeout: ' + label + (lastErr ? ' (' + lastErr.message + ')' : ''))
+  }
+  const navigate = async url => {
+    const loaded = waitEvent('Page.loadEventFired', 90000)
+    await send('Page.navigate', { url })
+    await loaded
+  }
+  const collectErrors = async label => {
+    try {
+      const errs = await evaluate('Array.isArray(window.__phase8Errors) ? window.__phase8Errors.slice() : []', 10000)
+      if (Array.isArray(errs) && errs.length) report.errors.push({ page: label, errors: errs })
+      return errs || []
+    } catch { return [] }
+  }
+
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.__phase8Errors=[];(function(){window.addEventListener('error',function(e){window.__phase8Errors.push(String(e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);});window.addEventListener('unhandledrejection',function(e){window.__phase8Errors.push('unhandled: '+String(e.reason));});})();`,
+  })
+
+  const base = 'http://127.0.0.1:' + port + '/RuhrCity/'
+  // -------------------------------------------------------------------------
+  // 1) Startmenue + Legacy-Grid
+  // -------------------------------------------------------------------------
+  await navigate(base + 'RuhrCity.html')
+  await waitFor('!!(window.__ruhrDebug && window.__RUHR_MAP__ && window.__RUHR_MAP__.installed && document.getElementById("start") && !document.getElementById("start").disabled)', 90000, 'Startmenue geladen')
+  const menuInitial = await evaluate(`(()=>{
+    const m=window.__RUHR_MAP__; const p=m.getPreview(); const c=document.getElementById('mapPreview');
+    const legacyBtn=document.querySelector('.mapOpt[data-map="legacy"]');
+    if(legacyBtn) legacyBtn.click();
+    return {
+      clickedLegacy:!!legacyBtn,
+      selection:{kind:m.getSelection().kind,name:m.getSelection().name,mapSize:m.getSelection().mapSize},
+      previewKind:p&&p.kind, previewRoads:p&&p.roads.length,
+      previewData:c?c.toDataURL('image/png').length:0,
+      buttons:document.querySelectorAll('.mapOpt').length,
+      summary:document.getElementById('mapSummary').textContent,
+      startText:document.getElementById('start').textContent,
+      startDisabled:document.getElementById('start').disabled,
+      mapParamsHidden:document.getElementById('mapParams').hidden,
+      renderProbe:(()=>{try{renderer.render(scene,camera);const i=renderer.info.render;return {calls:i.calls,tris:Math.round(i.triangles)}}catch(e){return {error:String(e)}}})()
+    };
+  })()`)
+  report.checks.legacyMenu = menuInitial
+  if (!menuInitial.clickedLegacy || menuInitial.selection.kind !== 'legacy' || menuInitial.buttons !== 2 || menuInitial.previewRoads < 10 || menuInitial.previewData < 2000 || !menuInitial.summary.includes('Legacy-Grid')) {
+    throw new Error('Startmenue Legacy-Zustand ungueltig: ' + JSON.stringify(menuInitial))
+  }
+  await evaluate('window.renderer.render = () => {}; true')
+  const legacy = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const d=window.__ruhrDebug;
+    d.setView(12, -18, 1.0, -0.1);
+    const pos0={x:d.playerPos.x,z:d.playerPos.z};
+    const start=document.getElementById('start'); start.click();
+    const end=performance.now()+25000;
+    while(performance.now()<end && !(d.running && d.frameCount>1 && d.cars.length>0)) await sleep(50);
+    const initialCars=d.cars.filter(c=>c&&typeof c.x==='number').map(c=>({x:c.x,z:c.z}));
+    await sleep(1400);
+    const moved=d.cars.filter(c=>c&&typeof c.x==='number').map(c=>({x:c.x,z:c.z}));
+    const movedCount=Math.min(initialCars.length,moved.length) ? initialCars.slice(0,Math.min(initialCars.length,moved.length)).filter((c,i)=>moved[i]&&(Math.abs(c.x-moved[i].x)>0.01||Math.abs(c.z-moved[i].z)>0.01)).length : 0;
+    // Echte Steuerung/Kamera: KeyW ueber window.onkeydown ausloesen und Bewegung messen.
+    const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code==='KeyW'?'w':'',bubbles:true}));
+    const camBefore={x:camera.position.x,y:camera.position.y,z:camera.position.z};
+    const pBefore={x:d.playerPos.x,z:d.playerPos.z};
+    key('keydown','KeyW');
+    await sleep(900);
+    key('keyup','KeyW');
+    await sleep(120);
+    const pAfter={x:d.playerPos.x,z:d.playerPos.z};
+    const playerMoved=Math.hypot(pAfter.x-pBefore.x,pAfter.z-pBefore.z);
+    const cameraMoved=Math.hypot(camera.position.x-camBefore.x,camera.position.y-camBefore.y,camera.position.z-camBefore.z);
+    const out={
+      running:d.running, cars:d.cars.length, people:d.people.length,
+      trafficNodes:d.traffic?d.traffic.nodes.length:0,
+      patrolRoute:d.patrolRoute?d.patrolRoute.length:0,
+      mapSignals:d.map&&d.map.signals?d.map.signals.length:0,
+      pos:d.playerPos, pos0, movedCount,
+      playerMoved:+playerMoved.toFixed(3), cameraMoved:+cameraMoved.toFixed(3),
+      posAfterInput:pAfter, camBefore, camAfter:{x:camera.position.x,y:camera.position.y,z:camera.position.z},
+      cameraOk:typeof d.updateCamera==='function' && Math.abs(camera.position.x)>0.001,
+      physicsApi:typeof d.damageCar==='function' && typeof d.buildRealGeo==='function',
+      frameCount:d.frameCount,
+      startHidden:document.getElementById('screen').hidden,
+      hudVisible:!document.getElementById('hud').hidden
+    };
+    if(!out.running){out.fail='Spiel nicht gestartet';return out}
+    d.pause();
+    out.pauseMenuVisible=!document.getElementById('pauseMenu').hidden;
+    out.pmMapExists=!!document.getElementById('pmMap');
+    return out;
+  })()`)
+  report.checks.legacyGame = legacy
+  if (!legacy.running || legacy.cars < 1 || legacy.trafficNodes < 4 || legacy.movedCount < 1 || legacy.playerMoved < 0.1 || legacy.cameraMoved < 0.05 || !legacy.cameraOk || !legacy.physicsApi || !legacy.pauseMenuVisible || !legacy.pmMapExists) {
+    throw new Error('Legacy-Spielpruefung fehlgeschlagen: ' + JSON.stringify(legacy))
+  }
+  await collectErrors('legacy')
+
+  // Karte wechseln aus der Pause -> Neuladen des Startmenues
+  const reloaded = waitEvent('Page.loadEventFired', 90000)
+  await evaluate('document.getElementById("pmMap").click(); true')
+  await reloaded
+  await waitFor('!!(window.__RUHR_MAP__ && window.__ruhrDebug && document.getElementById("start") && !document.getElementById("start").disabled)', 90000, 'Startmenue nach Map-Wechsel')
+  const afterSwitchToMenu = await evaluate(`({kind:window.__RUHR_MAP__.getSelection().kind, running:window.__ruhrDebug.running, search:location.search, startHidden:document.getElementById('screen').hidden})`)
+  report.checks.returnToMenu = afterSwitchToMenu
+  if (afterSwitchToMenu.kind !== 'legacy' || afterSwitchToMenu.running !== false || !afterSwitchToMenu.search.includes('mapMenu=1')) {
+    throw new Error('Rueckkehr ins Startmenue fehlgeschlagen: ' + JSON.stringify(afterSwitchToMenu))
+  }
+  await collectErrors('menu-return')
+
+  // Organische Karte im Startmenue waehlen, Parameter/Seed/Vorschau pruefen
+  const organicMenu = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    document.querySelector('.mapOpt[data-map="organic"]').click();
+    const m=window.__RUHR_MAP__;
+    let end=performance.now()+12000;
+    while(performance.now()<end && !(m.getPreview() && m.getPreview().kind==='organic')) await sleep(50);
+    const sel=m.getSelection(); const p=m.getPreview();
+    const c=document.getElementById('mapPreview');
+    const out={
+      selection:{kind:sel.kind,name:sel.name,variant:sel.variant,mapSize:sel.mapSize,seed:sel.seed,params:sel.params},
+      preview:{roads:p&&p.roads.length,garages:p&&p.garages.length,stats:p&&p.stats,signature:p&&p.signature},
+      previewData:c.toDataURL('image/png').length,
+      summary:document.getElementById('mapSummary').textContent,
+      statsText:document.getElementById('mapStats').textContent,
+      seedValue:document.getElementById('mapSeed').value,
+      sizeValue:document.getElementById('mapSize').value,
+      variantValue:document.getElementById('mapVariant').value,
+      mapParamsHidden:document.getElementById('mapParams').hidden,
+      inputCount:document.querySelectorAll('#mapParams input').length,
+      search:location.search,
+      startText:document.getElementById('start').textContent
+    };
+    // Varianten-/Seed-Wechsel ueber die UI-API
+    m.setSelection({kind:'organic',variant:'gardenCity',seed:4242});
+    end=performance.now()+12000;
+    while(performance.now()<end && !(m.getPreview() && m.getPreview().variant==='gardenCity' && m.getPreview().seed===4242)) await sleep(50);
+    const sel2=m.getSelection();
+    out.afterVariant={variant:sel2.variant,seed:sel2.seed,mapSize:sel2.mapSize,seedValue:document.getElementById('mapSeed').value,sizeValue:document.getElementById('mapSize').value,search:location.search,previewKey:m.getPreview()&&m.getPreview().key};
+    // Fuer den Start wieder die Metropole waehlen
+    m.setSelection({kind:'organic',variant:'metropolis',seed:71023});
+    end=performance.now()+12000;
+    while(performance.now()<end && !(m.getPreview() && m.getPreview().variant==='metropolis' && m.getPreview().seed===71023)) await sleep(50);
+    out.finalSelection={kind:m.getSelection().kind,variant:m.getSelection().variant,seed:m.getSelection().seed,mapSize:m.getSelection().mapSize};
+    out.startTextFinal=document.getElementById('start').textContent;
+    return out;
+  })()`)
+  report.checks.organicMenu = organicMenu
+  if (organicMenu.selection.kind !== 'organic' || organicMenu.selection.variant !== 'metropolis' || organicMenu.preview.roads < 100 || organicMenu.preview.garages < 2 || organicMenu.mapParamsHidden || organicMenu.inputCount < 10 || organicMenu.afterVariant.variant !== 'gardenCity' || organicMenu.afterVariant.seed !== 4242 || !organicMenu.afterVariant.search.includes('variant=gardenCity') || organicMenu.finalSelection.variant !== 'metropolis') {
+    throw new Error('Organische Map-Auswahl im Startmenue ungueltig: ' + JSON.stringify(organicMenu))
+  }
+
+  // Start -> organische Verkehrsansicht
+  const viewerLoaded = waitEvent('Page.loadEventFired', 90000)
+  await evaluate('document.getElementById("start").click(); true')
+  await viewerLoaded
+  await waitFor('!!(window.__RUHR_VIEWER__ && window.__RUHR_TRAFFIC__ && window.__RUHR_TRAFFIC__.ready && window.__RUHR_VIEWER__.getSimulation())', 90000, 'Organische Verkehrsansicht geladen')
+  await waitFor('window.__RUHR_TRAFFIC__.time > 0 && window.__RUHR_TRAFFIC__.render.calls > 0', 60000, 'Verkehrsansicht rendert und simuliert')
+  await sleep(1200)
+  const viewerInitial = await evaluate(`(()=>{
+    const v=window.__RUHR_VIEWER__, t=window.__RUHR_TRAFFIC__, sim=v.getSimulation(), city=v.getCity();
+    const perf=v.getPerformance(); const dbg=v.getDebugSystem(); const link=document.querySelector('.map-link');
+    const c=document.querySelector('.map-preview');
+    return {
+      ready:t.ready, map:t.map, vehicles:t.vehicles, targetVehicles:t.targetVehicles,
+      cityValid:city.validation.valid, roads:city.stats.roads, lanes:city.stats.lanes, intersections:city.stats.intersections,
+      parkingSpots:city.parkingSpots.length, garages:city.parkingGarages.length,
+      simAgents:sim.agents.length, graphLanes:sim.graph.laneById.size,
+      signals:{heads:sim.signalSystem.getSignalHeads().length, controllers:sim.signalSystem.getSignalControllers().length, lampStates:t.signals.lampStates, graph:t.signals.graph},
+      parking:t.parking,
+      layer:v.getLayerState()&&v.getLayerState().activeLayer,
+      linkHref:link?link.getAttribute('href'):null,
+      previewData:c?c.toDataURL('image/png').length:0,
+      panelTitle:document.querySelector('#panel h1')?.textContent,
+      panelText:document.getElementById('panel').textContent.includes('Karte laden'),
+      fps:perf.viewer.fps, stepMsAvg:perf.sim.stepMsAvg, stepMsMax:perf.sim.stepMsMax,
+      render:t.render, diagnostics:v.getDiagnostics(true)?{healthy:v.getDiagnostics().healthy, summary:v.getDiagnostics().summary}:null,
+      deadlocks:v.getDeadlockAnalysis(true)?v.getDeadlockAnalysis().summary:null,
+      debugEnabled:dbg.enabled,
+      search:location.search,
+      errors:window.__phase8Errors.slice()
+    };
+  })()`)
+  report.checks.viewerInitial = viewerInitial
+  report.measurements.browser100 = {
+    vehicles: viewerInitial.vehicles, fps: viewerInitial.fps, stepMsAvg: viewerInitial.stepMsAvg, stepMsMax: viewerInitial.stepMsMax,
+    renderCalls: viewerInitial.render.calls, triangles: viewerInitial.render.triangles,
+  }
+  if (!viewerInitial.ready || viewerInitial.map.kind !== 'organic' || viewerInitial.map.variant !== 'metropolis' || viewerInitial.vehicles !== 100 || !viewerInitial.cityValid || viewerInitial.roads < 100 || viewerInitial.lanes < 1000 || viewerInitial.garages < 2 || viewerInitial.parkingSpots < 20 || viewerInitial.signals.heads < 1 || !viewerInitial.linkHref?.includes('RuhrCity.html?mapMenu=1') || viewerInitial.previewData < 2000 || !viewerInitial.search.includes('vehicles=100') || viewerInitial.diagnostics?.healthy !== true) {
+    throw new Error('Organische Verkehrsansicht ungueltig: ' + JSON.stringify(viewerInitial))
+  }
+
+  // -------------------------------------------------------------------------
+  // 2) Sauberer Map-Wechsel im Viewer (organisch -> organisch)
+  // -------------------------------------------------------------------------
+  const switchResult = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const v=window.__RUHR_VIEWER__, tr=()=>window.__RUHR_TRAFFIC__;
+    const old={sim:v.getSimulation(),city:v.getCity(),graph:v.getSimulation().graph,signals:v.getSimulation().signalSystem,parking:v.getSimulation().parkingManager,signature:v.getCity().signature,firstAgent:v.getSimulation().agents[0]&&v.getSimulation().agents[0].id,oldLane:[...v.getSimulation().graph.laneById.keys()][0],preview:document.querySelector('.map-preview').toDataURL('image/png').length};
+    v.setDebugEnabled(true);
+    v.setDebugFocus('lane', old.oldLane);
+    v.setVehicleCount(50);
+    const beforeFocus=v.getDebugSystem().focus;
+    const ok=v.loadMap({kind:'organic',variant:'gardenCity',seed:4242});
+    let end=performance.now()+15000;
+    while(performance.now()<end && !(tr().map && tr().map.switches===1 && tr().vehicles===50 && tr().map.seed===4242 && tr().seed===4242)) await sleep(50);
+    const sim=v.getSimulation(), city=v.getCity();
+    const info=v.getMapInfo();
+    const focus=v.getDebugSystem().focus;
+    const snap=v.getDebugSnapshot();
+    const dbg=document.querySelector('.map-preview').toDataURL('image/png').length;
+    const out={
+      ok, info, beforeFocus, afterFocus:focus, oldLane:old.oldLane,
+      oldSignature:old.signature, newSignature:city.signature,
+      simReplaced:sim!==old.sim, cityReplaced:city!==old.city, graphReplaced:sim.graph!==old.graph,
+      signalsReplaced:sim.signalSystem!==old.signals, parkingReplaced:sim.parkingManager!==old.parking,
+      vehicles:tr().vehicles, targetVehicles:tr().targetVehicles, agents:sim.agents.length,
+      graphLanes:sim.graph.laneById.size, cityRoads:city.stats.roads, cityLanes:city.stats.lanes,
+      parkingTotal:tr().parking.total, cityParkingSpots:city.parkingSpots.length,
+      signalHeads:sim.signalSystem.getSignalHeads().length, lampStates:tr().signals.lampStates,
+      activeLayer:tr().activeLayer, layerMode:tr().layerMode,
+      mapName:v.getMapInfo().name, mapSize:city.params.mapSize, citySeed:city.params.seed,
+      previewChanged:dbg!==old.preview, previewData:dbg,
+      snapshot:snap?{roads:snap.counts.roads,lanes:snap.counts.lanes,intersections:snap.counts.intersections,traffic:snap.counts.traffic,signals:snap.counts.signals,parkingGarages:snap.counts.parkingGarages,parkingSpots:snap.counts.parkingSpots}:null,
+      seedInput:document.querySelector('input[aria-label="Seed"]')?.value,
+      mapSeedInput:document.querySelector('input[aria-label="Karten-Seed"]')?.value,
+      mapVariantSelect:document.querySelector('.map-variant')?.value,
+      mapStatus:document.querySelector('.map-box .params')?.textContent,
+      search:location.search,
+      errors:window.__phase8Errors.slice()
+    };
+    out.cleanFocus=!focus || (focus.kind==='vehicle' && sim.agentById.has(focus.id));
+    out.noOldLaneFocus=!focus || focus.id!==old.oldLane;
+    out.runtimeOk=out.simReplaced && out.cityReplaced && out.graphReplaced && out.signalsReplaced && out.parkingReplaced && out.oldSignature!==out.newSignature;
+    return out;
+  })()`)
+  report.checks.viewerSwitch = switchResult
+  if (!switchResult.ok || !switchResult.runtimeOk || !switchResult.cleanFocus || !switchResult.noOldLaneFocus || switchResult.vehicles !== 50 || switchResult.citySeed !== 4242 || switchResult.mapSize !== 1500 || switchResult.mapName !== 'Gartenstadt' || switchResult.targetVehicles !== 50 || switchResult.parkingTotal !== switchResult.cityParkingSpots || switchResult.signalHeads < 1 || switchResult.activeLayer !== 0 || switchResult.layerMode !== 'auto' || !switchResult.snapshot || switchResult.snapshot.roads !== switchResult.cityRoads || switchResult.snapshot.lanes < 1000 || switchResult.snapshot.traffic !== 50 || switchResult.snapshot.parkingGarages < 2 || !switchResult.search.includes('variant=gardenCity') || !switchResult.search.includes('seed=4242') || !switchResult.search.includes('vehicles=50') || switchResult.mapVariantSelect !== 'gardenCity' || switchResult.mapSeedInput !== '4242' || switchResult.seedInput !== '4242') {
+    throw new Error('Map-Wechsel im Viewer nicht sauber: ' + JSON.stringify(switchResult))
+  }
+  await collectErrors('viewer-switch')
+
+  // UI-Formular: Variante waehlen und "Karte laden"
+  const uiSwitch = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const v=window.__RUHR_VIEWER__, tr=()=>window.__RUHR_TRAFFIC__;
+    const select=document.querySelector('.map-variant');
+    select.value='industryHub';
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+    const filled={seed:document.querySelector('input[aria-label="Karten-Seed"]').value,size:document.querySelector('input[aria-label="Kartengroesse"]').value};
+    const previewBefore=document.querySelector('.map-preview').toDataURL('image/png').length;
+    const btn=[...document.querySelectorAll('.map-box button')].find(b=>b.textContent==='Karte laden');
+    btn.click();
+    let end=performance.now()+15000;
+    while(performance.now()<end && !(tr().map && tr().map.switches===2 && tr().vehicles===50 && tr().map.seed===90311 && tr().map.variant==='industryHub')) await sleep(50);
+    const sim=v.getSimulation(), city=v.getCity();
+    return {
+      filled, previewBefore, previewAfter:document.querySelector('.map-preview').toDataURL('image/png').length,
+      map:tr().map, citySeed:city.params.seed, mapSize:city.params.mapSize, name:v.getMapInfo().name, vehicles:tr().vehicles,
+      simAgents:sim.agents.length, cityRoads:city.stats.roads, parkingTotal:tr().parking.total,
+      graphLanes:sim.graph.laneById.size,
+      mapStatus:document.querySelector('.map-box .params')?.textContent,
+      errors:window.__phase8Errors.slice()
+    };
+  })()`)
+  report.checks.viewerUiSwitch = uiSwitch
+  if (uiSwitch.filled.seed !== '90311' || uiSwitch.map.switches !== 2 || uiSwitch.map.seed !== 90311 || uiSwitch.map.variant !== 'industryHub' || uiSwitch.citySeed !== 90311 || uiSwitch.mapSize !== 2200 || uiSwitch.simAgents !== 50 || uiSwitch.cityRoads < 100 || uiSwitch.parkingTotal < 20 || uiSwitch.previewAfter === uiSwitch.previewBefore || !uiSwitch.mapStatus.includes('Industrie')) {
+    throw new Error('Kartenwechsel ueber UI-Formular fehlgeschlagen: ' + JSON.stringify(uiSwitch))
+  }
+
+  // "Neu starten" mit neuem Seed muss die Stadt neu erzeugen (nicht nur die Simulation)
+  const restartSeed = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const v=window.__RUHR_VIEWER__, tr=()=>window.__RUHR_TRAFFIC__;
+    const oldSig=v.getCity().signature, oldCity=v.getCity();
+    const seedInput=document.querySelector('input[aria-label="Seed"]');
+    seedInput.value='555';
+    const btn=[...document.querySelectorAll('#panel button')].find(b=>b.textContent==='Neu starten');
+    btn.click();
+    let end=performance.now()+15000;
+    while(performance.now()<end && !(tr().map && tr().map.switches===3 && tr().vehicles===50 && tr().map.seed===555 && tr().seed===555)) await sleep(50);
+    const city=v.getCity(), sim=v.getSimulation();
+    return {map:tr().map, oldSig, newSig:city.signature, cityReplaced:city!==oldCity, citySeed:city.params.seed, simSeed:sim.seed, agents:sim.agents.length, vehicles:tr().vehicles, valid:city.validation.valid, search:location.search, errors:window.__phase8Errors.slice()};
+  })()`)
+  report.checks.viewerSeedRestart = restartSeed
+  if (restartSeed.map.switches !== 3 || restartSeed.map.seed !== 555 || restartSeed.citySeed !== 555 || restartSeed.simSeed !== 555 || !restartSeed.cityReplaced || restartSeed.oldSig === restartSeed.newSig || restartSeed.agents !== 50 || !restartSeed.valid || !restartSeed.search.includes('seed=555')) {
+    throw new Error('Seed-Neustart im Viewer fehlgeschlagen: ' + JSON.stringify(restartSeed))
+  }
+
+  // Performance-Messung im Browser bei 500 Fahrzeugen (Headless-Software-Renderer)
+  const perf500 = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const v=window.__RUHR_VIEWER__, tr=()=>window.__RUHR_TRAFFIC__;
+    v.setVehicleCount(500);
+    await sleep(3000);
+    const p=v.getPerformance(); const t=tr();
+    return {
+      vehicles:t.vehicles, target:t.targetVehicles,
+      fps:p.viewer.fps, frameMsAvg:p.viewer.frameMsAvg, frameMsMax:p.viewer.frameMsMax,
+      stepMsAvg:p.sim.stepMsAvg, stepMsMax:p.sim.stepMsMax,
+      render:t.render, lodCounts:p.lodCounts,
+      heapMb: performance.memory ? +(performance.memory.usedJSHeapSize/1048576).toFixed(2) : null,
+      search:location.search, errors:window.__phase8Errors.slice()
+    };
+  })()`)
+  report.measurements.browser500 = perf500
+  if (perf500.vehicles !== 500 || perf500.errors.length) throw new Error('Performance-Messung 500 Fahrzeuge fehlgeschlagen: ' + JSON.stringify(perf500))
+
+  await collectErrors('viewer-final')
+  const finalErrors = await evaluate('window.__phase8Errors.slice()')
+  if (finalErrors.length) throw new Error('Seitenfehler im Viewer: ' + JSON.stringify(finalErrors))
+  if (report.errors.length) throw new Error('Seitenfehler gesammelt: ' + JSON.stringify(report.errors))
+  report.ok = true
+  code = 0
+  try { ws.close() } catch {}
+} catch (e) {
+  report.fail = e.message
+  console.log('PHASE8 BROWSER SMOKE FEHLER: ' + e.message)
+}
+report.finishedAt = new Date().toISOString()
+try { fs.mkdirSync(path.join(root, 'docs', 'reports'), { recursive: true }); fs.writeFileSync(path.join(root, 'docs', 'reports', 'phase8-browser-smoke.json'), JSON.stringify(report, null, 2)) } catch {}
+console.log(JSON.stringify(report, null, 1))
+try { ps.kill() } catch {}
+try { srv.close() } catch {}
+await sleep(300)
+try { fs.rmSync(prof, { recursive: true, force: true }) } catch {}
+process.exit(code)

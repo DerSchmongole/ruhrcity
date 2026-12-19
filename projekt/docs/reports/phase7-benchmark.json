@@ -1,0 +1,4687 @@
+{
+  "generatedAt": "2026-12-19T08:06:03.627Z",
+  "seconds": 10,
+  "dt": 0.05,
+  "results": [
+    {
+      "timestamp": "2026-12-19T08:05:32.513Z",
+      "wallTimeMs": 169.21,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 58.97,
+      "stepMs": {
+        "avg": 0.836,
+        "max": 11.247,
+        "p50": 0.618,
+        "p95": 2.227,
+        "p99": 8.427,
+        "stepsPerSecond": 1179.4,
+        "fpsEquivalent": 1196.3
+      },
+      "agents": {
+        "active": 50,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 126,
+        "graphEdges": 1981,
+        "lanes": 1376,
+        "roads": 180,
+        "intersections": 80,
+        "reachableLanes": 1374,
+        "spatialBuckets": null,
+        "spawnableLanes": 437,
+        "successorEdges": 1846,
+        "laneChangeEdges": 128,
+        "layerTransitionEdges": 7,
+        "networkNodes": 126,
+        "networkLanes": 1376
+      },
+      "routing": {
+        "requests": 52,
+        "routesFound": 51,
+        "routesFailed": 1,
+        "cacheHits": 0,
+        "cacheMisses": 52,
+        "cacheHitRate": 0,
+        "averageExpansions": 571.1,
+        "lastExpansions": 359,
+        "lastMs": 0.824,
+        "averageMs": 0.5841,
+        "totalMs": 30.37,
+        "maxMs": 3.768,
+        "perSimSecondMs": 3.037,
+        "perWallSecondMs": 179.11,
+        "run": {
+          "requests": 1,
+          "cacheHits": 0,
+          "cacheMisses": 1,
+          "expansions": 359,
+          "totalMs": 0.82,
+          "averageMs": 0.8242,
+          "initialPopulateMs": 29.55
+        }
+      },
+      "collisions": {
+        "checksTotal": 395,
+        "checksPerSecond": 2329.4,
+        "checksPerSimSecond": 39.5,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 395,
+        "runChecksPerSecond": 2334.3
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.254
+      },
+      "diagnosticsMs": 2.164,
+      "cpu": {
+        "processUserMs": 275.169,
+        "processSystemMs": 9.251,
+        "processCpuMsPerWallSec": 1677.26,
+        "processCpuUtilizationPct": 167.7,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 118.46,
+        "heapUsedMB": 23.06,
+        "heapTotalMB": 55.68,
+        "externalMB": 1.61,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Kleine Stadt",
+      "scenarioId": "small",
+      "load": 50,
+      "city": {
+        "generationMs": 143.66,
+        "nodeCount": 126,
+        "roadCount": 180,
+        "laneCount": 1376,
+        "intersectionCount": 80,
+        "buildingCount": 174,
+        "parkingGarages": 2,
+        "parkingSpots": 31,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.8,
+        "mainAxes": 8.9,
+        "sideStreets": 2.9,
+        "intersections": 38.5,
+        "validation": 30.3,
+        "blocks": 2.9,
+        "districts": 1,
+        "buildings": 35.5,
+        "sites": 2,
+        "decorations": 3.9
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 29,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 29
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 31,
+          "free": 21,
+          "reserved": 10,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 24,
+            "free": 16,
+            "reserved": 8,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 7,
+            "free": 5,
+            "reserved": 2,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 10,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:33.012Z",
+      "wallTimeMs": 263.78,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 37.91,
+      "stepMs": {
+        "avg": 1.315,
+        "max": 6.463,
+        "p50": 1.078,
+        "p95": 2.498,
+        "p99": 4.545,
+        "stepsPerSecond": 758.1,
+        "fpsEquivalent": 760.3
+      },
+      "agents": {
+        "active": 100,
+        "parked": 0,
+        "tripsCompleted": 1,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 126,
+        "graphEdges": 1981,
+        "lanes": 1376,
+        "roads": 180,
+        "intersections": 80,
+        "reachableLanes": 1374,
+        "spatialBuckets": null,
+        "spawnableLanes": 437,
+        "successorEdges": 1846,
+        "laneChangeEdges": 128,
+        "layerTransitionEdges": 7,
+        "networkNodes": 126,
+        "networkLanes": 1376
+      },
+      "routing": {
+        "requests": 111,
+        "routesFound": 105,
+        "routesFailed": 6,
+        "cacheHits": 0,
+        "cacheMisses": 111,
+        "cacheHitRate": 0,
+        "averageExpansions": 545,
+        "lastExpansions": 449,
+        "lastMs": 0.499,
+        "averageMs": 0.5214,
+        "totalMs": 57.88,
+        "maxMs": 5.374,
+        "perSimSecondMs": 5.788,
+        "perWallSecondMs": 219.4,
+        "run": {
+          "requests": 5,
+          "cacheHits": 0,
+          "cacheMisses": 5,
+          "expansions": 3648,
+          "totalMs": 4.98,
+          "averageMs": 0.9955,
+          "initialPopulateMs": 52.9
+        }
+      },
+      "collisions": {
+        "checksTotal": 2084,
+        "checksPerSecond": 7899.8,
+        "checksPerSimSecond": 208.4,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 2084,
+        "runChecksPerSecond": 7900.6
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.491
+      },
+      "diagnosticsMs": 1.026,
+      "cpu": {
+        "processUserMs": 475.887,
+        "processSystemMs": 9.868,
+        "processCpuMsPerWallSec": 1841.34,
+        "processCpuUtilizationPct": 184.1,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 189.47,
+        "heapUsedMB": 61.97,
+        "heapTotalMB": 103.18,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Kleine Stadt",
+      "scenarioId": "small",
+      "load": 100,
+      "city": {
+        "generationMs": 118.71,
+        "nodeCount": 126,
+        "roadCount": 180,
+        "laneCount": 1376,
+        "intersectionCount": 80,
+        "buildingCount": 174,
+        "parkingGarages": 2,
+        "parkingSpots": 31,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.3,
+        "mainAxes": 3.8,
+        "sideStreets": 1.9,
+        "intersections": 22.4,
+        "validation": 35.1,
+        "blocks": 3.5,
+        "districts": 0.3,
+        "buildings": 35.8,
+        "sites": 1.3,
+        "decorations": 2.1
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 1,
+        "recycled": 1,
+        "respawned": 1,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 62,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "queue": 4,
+          "signal": 58
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 31,
+          "free": 15,
+          "reserved": 16,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 24,
+            "free": 14,
+            "reserved": 10,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 7,
+            "free": 1,
+            "reserved": 6,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 16,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:33.864Z",
+      "wallTimeMs": 608.43,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 16.44,
+      "stepMs": {
+        "avg": 3.028,
+        "max": 11.668,
+        "p50": 2.589,
+        "p95": 5.376,
+        "p99": 9.513,
+        "stepsPerSecond": 328.7,
+        "fpsEquivalent": 330.3
+      },
+      "agents": {
+        "active": 250,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 126,
+        "graphEdges": 1981,
+        "lanes": 1376,
+        "roads": 180,
+        "intersections": 80,
+        "reachableLanes": 1374,
+        "spatialBuckets": null,
+        "spawnableLanes": 437,
+        "successorEdges": 1846,
+        "laneChangeEdges": 128,
+        "layerTransitionEdges": 7,
+        "networkNodes": 126,
+        "networkLanes": 1376
+      },
+      "routing": {
+        "requests": 278,
+        "routesFound": 269,
+        "routesFailed": 9,
+        "cacheHits": 1,
+        "cacheMisses": 277,
+        "cacheHitRate": 0.004,
+        "averageExpansions": 485.5,
+        "lastExpansions": 212,
+        "lastMs": 0.242,
+        "averageMs": 0.4146,
+        "totalMs": 115.27,
+        "maxMs": 4.767,
+        "perSimSecondMs": 11.527,
+        "perWallSecondMs": 189.44,
+        "run": {
+          "requests": 19,
+          "cacheHits": 0,
+          "cacheMisses": 19,
+          "expansions": 6197,
+          "totalMs": 7,
+          "averageMs": 0.3685,
+          "initialPopulateMs": 108.26
+        }
+      },
+      "collisions": {
+        "checksTotal": 8343,
+        "checksPerSecond": 13711.8,
+        "checksPerSimSecond": 834.3,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 8343,
+        "runChecksPerSecond": 13712.2
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 1.218
+      },
+      "diagnosticsMs": 1.336,
+      "cpu": {
+        "processUserMs": 868.295,
+        "processSystemMs": 28.341,
+        "processCpuMsPerWallSec": 1473.62,
+        "processCpuUtilizationPct": 147.4,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 272.06,
+        "heapUsedMB": 67.69,
+        "heapTotalMB": 173.36,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Kleine Stadt",
+      "scenarioId": "small",
+      "load": 250,
+      "city": {
+        "generationMs": 80.47,
+        "nodeCount": 126,
+        "roadCount": 180,
+        "laneCount": 1376,
+        "intersectionCount": 80,
+        "buildingCount": 174,
+        "parkingGarages": 2,
+        "parkingSpots": 31,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 1.8,
+        "sideStreets": 1.2,
+        "intersections": 16,
+        "validation": 23.7,
+        "blocks": 1,
+        "districts": 0.2,
+        "buildings": 23.2,
+        "sites": 0.9,
+        "decorations": 3.2
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 137,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "cycleNotStalled": 1,
+          "queue": 10,
+          "signal": 125,
+          "laneChangeMissed": 1
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 31,
+          "free": 0,
+          "reserved": 31,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 24,
+            "free": 0,
+            "reserved": 24,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 7,
+            "free": 0,
+            "reserved": 7,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 31,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:35.522Z",
+      "wallTimeMs": 1306.29,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 7.66,
+      "stepMs": {
+        "avg": 6.525,
+        "max": 20.463,
+        "p50": 5.806,
+        "p95": 11.682,
+        "p99": 20.183,
+        "stepsPerSecond": 153.1,
+        "fpsEquivalent": 153.3
+      },
+      "agents": {
+        "active": 500,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 126,
+        "graphEdges": 1981,
+        "lanes": 1376,
+        "roads": 180,
+        "intersections": 80,
+        "reachableLanes": 1374,
+        "spatialBuckets": null,
+        "spawnableLanes": 437,
+        "successorEdges": 1846,
+        "laneChangeEdges": 128,
+        "layerTransitionEdges": 7,
+        "networkNodes": 126,
+        "networkLanes": 1376
+      },
+      "routing": {
+        "requests": 550,
+        "routesFound": 532,
+        "routesFailed": 18,
+        "cacheHits": 1,
+        "cacheMisses": 549,
+        "cacheHitRate": 0.002,
+        "averageExpansions": 496.2,
+        "lastExpansions": 813,
+        "lastMs": 0.79,
+        "averageMs": 0.3523,
+        "totalMs": 193.78,
+        "maxMs": 5.187,
+        "perSimSecondMs": 19.378,
+        "perWallSecondMs": 148.34,
+        "run": {
+          "requests": 32,
+          "cacheHits": 0,
+          "cacheMisses": 32,
+          "expansions": 19061,
+          "totalMs": 16.68,
+          "averageMs": 0.5212,
+          "initialPopulateMs": 177.1
+        }
+      },
+      "collisions": {
+        "checksTotal": 30593,
+        "checksPerSecond": 23419.6,
+        "checksPerSimSecond": 3059.3,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 30593,
+        "runChecksPerSecond": 23419.8
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 3.424
+      },
+      "diagnosticsMs": 3.179,
+      "cpu": {
+        "processUserMs": 1652.017,
+        "processSystemMs": 8.373,
+        "processCpuMsPerWallSec": 1271.07,
+        "processCpuUtilizationPct": 127.1,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 272.84,
+        "heapUsedMB": 77.67,
+        "heapTotalMB": 173.86,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Kleine Stadt",
+      "scenarioId": "small",
+      "load": 500,
+      "city": {
+        "generationMs": 104.26,
+        "nodeCount": 126,
+        "roadCount": 180,
+        "laneCount": 1376,
+        "intersectionCount": 80,
+        "buildingCount": 174,
+        "parkingGarages": 2,
+        "parkingSpots": 31,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 1.5,
+        "sideStreets": 1.1,
+        "intersections": 17.9,
+        "validation": 34.6,
+        "blocks": 1,
+        "districts": 0.3,
+        "buildings": 35.3,
+        "sites": 1.1,
+        "decorations": 2.1
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 10,
+        "safetyClamps": 10,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 262,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "cycleNotStalled": 2,
+          "signal": 212,
+          "queue": 44,
+          "rampQueue": 3,
+          "laneChangeMissed": 1
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 31,
+          "free": 0,
+          "reserved": 31,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 24,
+            "free": 0,
+            "reserved": 24,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 7,
+            "free": 0,
+            "reserved": 7,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 31,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      },
+      "debugSnapshot": {
+        "captureMs": 62.77,
+        "counts": {
+          "roads": 180,
+          "lanes": 1376,
+          "intersections": 80,
+          "traffic": 500,
+          "signals": 80,
+          "parkingSpots": 31,
+          "parkingVehicles": 31,
+          "parkingGarages": 2,
+          "parkingRamps": 3
+        },
+        "cachedStatic": true
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:36.286Z",
+      "wallTimeMs": 170.75,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 58.56,
+      "stepMs": {
+        "avg": 0.851,
+        "max": 8.151,
+        "p50": 0.43,
+        "p95": 3.23,
+        "p99": 5.777,
+        "stepsPerSecond": 1171.2,
+        "fpsEquivalent": 1175.1
+      },
+      "agents": {
+        "active": 50,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 276,
+        "graphEdges": 5590,
+        "lanes": 3778,
+        "roads": 460,
+        "intersections": 224,
+        "reachableLanes": 3774,
+        "spatialBuckets": null,
+        "spawnableLanes": 1100,
+        "successorEdges": 5234,
+        "laneChangeEdges": 348,
+        "layerTransitionEdges": 8,
+        "networkNodes": 276,
+        "networkLanes": 3778
+      },
+      "routing": {
+        "requests": 54,
+        "routesFound": 52,
+        "routesFailed": 2,
+        "cacheHits": 0,
+        "cacheMisses": 54,
+        "cacheHitRate": 0,
+        "averageExpansions": 1659.8,
+        "lastExpansions": 1689,
+        "lastMs": 1.597,
+        "averageMs": 2.2644,
+        "totalMs": 122.28,
+        "maxMs": 11.163,
+        "perSimSecondMs": 12.228,
+        "perWallSecondMs": 716.03,
+        "run": {
+          "requests": 2,
+          "cacheHits": 0,
+          "cacheMisses": 2,
+          "expansions": 3621,
+          "totalMs": 3.41,
+          "averageMs": 1.7033,
+          "initialPopulateMs": 118.87
+        }
+      },
+      "collisions": {
+        "checksTotal": 419,
+        "checksPerSecond": 2453.6,
+        "checksPerSimSecond": 41.9,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 419,
+        "runChecksPerSecond": 2453.9
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.127
+      },
+      "diagnosticsMs": 1.519,
+      "cpu": {
+        "processUserMs": 217.43,
+        "processSystemMs": 4.276,
+        "processCpuMsPerWallSec": 1298.28,
+        "processCpuUtilizationPct": 129.8,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 303.63,
+        "heapUsedMB": 132.02,
+        "heapTotalMB": 205.13,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mittlere Stadt",
+      "scenarioId": "medium",
+      "load": 50,
+      "city": {
+        "generationMs": 316.63,
+        "nodeCount": 276,
+        "roadCount": 460,
+        "laneCount": 3778,
+        "intersectionCount": 224,
+        "buildingCount": 850,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 2.5,
+        "sideStreets": 5,
+        "intersections": 36.5,
+        "validation": 93.7,
+        "blocks": 3.8,
+        "districts": 1.6,
+        "buildings": 136.7,
+        "sites": 2.6,
+        "decorations": 9.4
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 30,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 28,
+          "queue": 2
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 35,
+          "reserved": 11,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 28,
+            "reserved": 8,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 7,
+            "reserved": 3,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 11,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:37.074Z",
+      "wallTimeMs": 199.76,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 50.06,
+      "stepMs": {
+        "avg": 0.996,
+        "max": 5.147,
+        "p50": 0.828,
+        "p95": 2.082,
+        "p99": 4.265,
+        "stepsPerSecond": 1001.2,
+        "fpsEquivalent": 1003.9
+      },
+      "agents": {
+        "active": 100,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 276,
+        "graphEdges": 5590,
+        "lanes": 3778,
+        "roads": 460,
+        "intersections": 224,
+        "reachableLanes": 3774,
+        "spatialBuckets": null,
+        "spawnableLanes": 1100,
+        "successorEdges": 5234,
+        "laneChangeEdges": 348,
+        "layerTransitionEdges": 8,
+        "networkNodes": 276,
+        "networkLanes": 3778
+      },
+      "routing": {
+        "requests": 108,
+        "routesFound": 104,
+        "routesFailed": 4,
+        "cacheHits": 0,
+        "cacheMisses": 108,
+        "cacheHitRate": 0,
+        "averageExpansions": 1632.9,
+        "lastExpansions": 986,
+        "lastMs": 1.201,
+        "averageMs": 1.4838,
+        "totalMs": 160.25,
+        "maxMs": 10.595,
+        "perSimSecondMs": 16.025,
+        "perWallSecondMs": 802.19,
+        "run": {
+          "requests": 4,
+          "cacheHits": 0,
+          "cacheMisses": 4,
+          "expansions": 4871,
+          "totalMs": 5.21,
+          "averageMs": 1.3027,
+          "initialPopulateMs": 155.04
+        }
+      },
+      "collisions": {
+        "checksTotal": 878,
+        "checksPerSecond": 4395.2,
+        "checksPerSimSecond": 87.8,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 878,
+        "runChecksPerSecond": 4395.4
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.246
+      },
+      "diagnosticsMs": 2.132,
+      "cpu": {
+        "processUserMs": 327.395,
+        "processSystemMs": 1.796,
+        "processCpuMsPerWallSec": 1647.91,
+        "processCpuUtilizationPct": 164.8,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 315.29,
+        "heapUsedMB": 97.61,
+        "heapTotalMB": 192.43,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mittlere Stadt",
+      "scenarioId": "medium",
+      "load": 100,
+      "city": {
+        "generationMs": 345.83,
+        "nodeCount": 276,
+        "roadCount": 460,
+        "laneCount": 3778,
+        "intersectionCount": 224,
+        "buildingCount": 850,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 3.4,
+        "sideStreets": 6.6,
+        "intersections": 61.2,
+        "validation": 121.9,
+        "blocks": 9.1,
+        "districts": 0.9,
+        "buildings": 95,
+        "sites": 1.6,
+        "decorations": 5.6
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 61,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 59,
+          "queue": 2
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 28,
+          "reserved": 18,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 24,
+            "reserved": 12,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 4,
+            "reserved": 6,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 18,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:38.117Z",
+      "wallTimeMs": 429.2,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 23.3,
+      "stepMs": {
+        "avg": 2.144,
+        "max": 9.483,
+        "p50": 2.005,
+        "p95": 3.009,
+        "p99": 5.174,
+        "stepsPerSecond": 466,
+        "fpsEquivalent": 466.5
+      },
+      "agents": {
+        "active": 250,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 276,
+        "graphEdges": 5590,
+        "lanes": 3778,
+        "roads": 460,
+        "intersections": 224,
+        "reachableLanes": 3774,
+        "spatialBuckets": null,
+        "spawnableLanes": 1100,
+        "successorEdges": 5234,
+        "laneChangeEdges": 348,
+        "layerTransitionEdges": 8,
+        "networkNodes": 276,
+        "networkLanes": 3778
+      },
+      "routing": {
+        "requests": 1357,
+        "routesFound": 260,
+        "routesFailed": 1097,
+        "cacheHits": 0,
+        "cacheMisses": 1357,
+        "cacheHitRate": 0,
+        "averageExpansions": 278.6,
+        "lastExpansions": 192,
+        "lastMs": 0.271,
+        "averageMs": 0.2061,
+        "totalMs": 279.67,
+        "maxMs": 7.136,
+        "perSimSecondMs": 27.967,
+        "perWallSecondMs": 651.58,
+        "run": {
+          "requests": 10,
+          "cacheHits": 0,
+          "cacheMisses": 10,
+          "expansions": 12462,
+          "totalMs": 9.52,
+          "averageMs": 0.9521,
+          "initialPopulateMs": 270.15
+        }
+      },
+      "collisions": {
+        "checksTotal": 2643,
+        "checksPerSecond": 6157.8,
+        "checksPerSimSecond": 264.3,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 2643,
+        "runChecksPerSecond": 6157.9
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.708
+      },
+      "diagnosticsMs": 2.004,
+      "cpu": {
+        "processUserMs": 562.136,
+        "processSystemMs": 0.573,
+        "processCpuMsPerWallSec": 1311.02,
+        "processCpuUtilizationPct": 131.1,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 317.23,
+        "heapUsedMB": 135.42,
+        "heapTotalMB": 206.33,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mittlere Stadt",
+      "scenarioId": "medium",
+      "load": 250,
+      "city": {
+        "generationMs": 240.37,
+        "nodeCount": 276,
+        "roadCount": 460,
+        "laneCount": 3778,
+        "intersectionCount": 224,
+        "buildingCount": 850,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 2.4,
+        "sideStreets": 4.3,
+        "intersections": 28.3,
+        "validation": 86.2,
+        "blocks": 2.2,
+        "districts": 1.1,
+        "buildings": 90.4,
+        "sites": 1.9,
+        "decorations": 6.8
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 140,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 135,
+          "queue": 5
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 12,
+          "reserved": 34,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 12,
+            "reserved": 24,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 34,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:40.331Z",
+      "wallTimeMs": 1430.15,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 6.99,
+      "stepMs": {
+        "avg": 7.144,
+        "max": 35.34,
+        "p50": 6.717,
+        "p95": 10.165,
+        "p99": 21.741,
+        "stepsPerSecond": 139.8,
+        "fpsEquivalent": 140
+      },
+      "agents": {
+        "active": 500,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 276,
+        "graphEdges": 5590,
+        "lanes": 3778,
+        "roads": 460,
+        "intersections": 224,
+        "reachableLanes": 3774,
+        "spatialBuckets": null,
+        "spawnableLanes": 1100,
+        "successorEdges": 5234,
+        "laneChangeEdges": 348,
+        "layerTransitionEdges": 8,
+        "networkNodes": 276,
+        "networkLanes": 3778
+      },
+      "routing": {
+        "requests": 538,
+        "routesFound": 525,
+        "routesFailed": 13,
+        "cacheHits": 1,
+        "cacheMisses": 537,
+        "cacheHitRate": 0.002,
+        "averageExpansions": 1388.4,
+        "lastExpansions": 997,
+        "lastMs": 1.05,
+        "averageMs": 0.956,
+        "totalMs": 514.35,
+        "maxMs": 7.61,
+        "perSimSecondMs": 51.435,
+        "perWallSecondMs": 359.65,
+        "run": {
+          "requests": 25,
+          "cacheHits": 0,
+          "cacheMisses": 25,
+          "expansions": 42049,
+          "totalMs": 38.38,
+          "averageMs": 1.535,
+          "initialPopulateMs": 475.98
+        }
+      },
+      "collisions": {
+        "checksTotal": 11555,
+        "checksPerSecond": 8079.5,
+        "checksPerSimSecond": 1155.5,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 11555,
+        "runChecksPerSecond": 8079.5
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 1.925
+      },
+      "diagnosticsMs": 2.806,
+      "cpu": {
+        "processUserMs": 1553.189,
+        "processSystemMs": 5.17,
+        "processCpuMsPerWallSec": 1089.64,
+        "processCpuUtilizationPct": 109,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 349.45,
+        "heapUsedMB": 150.08,
+        "heapTotalMB": 236.11,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mittlere Stadt",
+      "scenarioId": "medium",
+      "load": 500,
+      "city": {
+        "generationMs": 179.6,
+        "nodeCount": 276,
+        "roadCount": 460,
+        "laneCount": 3778,
+        "intersectionCount": 224,
+        "buildingCount": 850,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 2.6,
+        "sideStreets": 1.8,
+        "intersections": 22.3,
+        "validation": 58.9,
+        "blocks": 1.7,
+        "districts": 0.4,
+        "buildings": 71.2,
+        "sites": 1.6,
+        "decorations": 5.3
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 265,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 246,
+          "queue": 18,
+          "laneChangeMissed": 1
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 0,
+          "reserved": 46,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 0,
+            "reserved": 36,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 46,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      },
+      "debugSnapshot": {
+        "captureMs": 100.78,
+        "counts": {
+          "roads": 460,
+          "lanes": 3778,
+          "intersections": 224,
+          "traffic": 500,
+          "signals": 224,
+          "parkingSpots": 46,
+          "parkingVehicles": 46,
+          "parkingGarages": 2,
+          "parkingRamps": 3
+        },
+        "cachedStatic": true
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:41.319Z",
+      "wallTimeMs": 78.55,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 127.29,
+      "stepMs": {
+        "avg": 0.391,
+        "max": 5.856,
+        "p50": 0.299,
+        "p95": 0.461,
+        "p99": 3.847,
+        "stepsPerSecond": 2545.7,
+        "fpsEquivalent": 2558.6
+      },
+      "agents": {
+        "active": 50,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 450,
+        "graphEdges": 9754,
+        "lanes": 6560,
+        "roads": 790,
+        "intersections": 396,
+        "reachableLanes": 6556,
+        "spatialBuckets": null,
+        "spawnableLanes": 1856,
+        "successorEdges": 9214,
+        "laneChangeEdges": 532,
+        "layerTransitionEdges": 8,
+        "networkNodes": 450,
+        "networkLanes": 6560
+      },
+      "routing": {
+        "requests": 51,
+        "routesFound": 50,
+        "routesFailed": 1,
+        "cacheHits": 0,
+        "cacheMisses": 51,
+        "cacheHitRate": 0,
+        "averageExpansions": 2598.4,
+        "lastExpansions": 768,
+        "lastMs": 0.819,
+        "averageMs": 2.5956,
+        "totalMs": 132.38,
+        "maxMs": 7.604,
+        "perSimSecondMs": 13.238,
+        "perWallSecondMs": 1685,
+        "run": {
+          "requests": 0,
+          "cacheHits": 0,
+          "cacheMisses": 0,
+          "expansions": 0,
+          "totalMs": 0,
+          "averageMs": 0,
+          "initialPopulateMs": 132.38
+        }
+      },
+      "collisions": {
+        "checksTotal": 200,
+        "checksPerSecond": 2545.7,
+        "checksPerSimSecond": 20,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 200,
+        "runChecksPerSecond": 2546
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.096
+      },
+      "diagnosticsMs": 2.547,
+      "cpu": {
+        "processUserMs": 85.374,
+        "processSystemMs": 3.061,
+        "processCpuMsPerWallSec": 1125.67,
+        "processCpuUtilizationPct": 112.6,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 361.85,
+        "heapUsedMB": 134.28,
+        "heapTotalMB": 220.7,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Grosse Stadt",
+      "scenarioId": "large",
+      "load": 50,
+      "city": {
+        "generationMs": 527.87,
+        "nodeCount": 450,
+        "roadCount": 790,
+        "laneCount": 6560,
+        "intersectionCount": 396,
+        "buildingCount": 1400,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 2.8,
+        "sideStreets": 5.2,
+        "intersections": 44.4,
+        "validation": 170.4,
+        "blocks": 3,
+        "districts": 1.6,
+        "buildings": 223.6,
+        "sites": 8.1,
+        "decorations": 21.3
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 27,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 27
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 30,
+          "reserved": 16,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 30,
+            "reserved": 6,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 16,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:42.673Z",
+      "wallTimeMs": 229.35,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 43.6,
+      "stepMs": {
+        "avg": 1.144,
+        "max": 19.281,
+        "p50": 0.962,
+        "p95": 1.436,
+        "p99": 6.065,
+        "stepsPerSecond": 872,
+        "fpsEquivalent": 874.1
+      },
+      "agents": {
+        "active": 100,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 450,
+        "graphEdges": 9754,
+        "lanes": 6560,
+        "roads": 790,
+        "intersections": 396,
+        "reachableLanes": 6556,
+        "spatialBuckets": null,
+        "spawnableLanes": 1856,
+        "successorEdges": 9214,
+        "laneChangeEdges": 532,
+        "layerTransitionEdges": 8,
+        "networkNodes": 450,
+        "networkLanes": 6560
+      },
+      "routing": {
+        "requests": 109,
+        "routesFound": 104,
+        "routesFailed": 5,
+        "cacheHits": 0,
+        "cacheMisses": 109,
+        "cacheHitRate": 0,
+        "averageExpansions": 2704.9,
+        "lastExpansions": 2512,
+        "lastMs": 2.939,
+        "averageMs": 3.2289,
+        "totalMs": 351.95,
+        "maxMs": 16.653,
+        "perSimSecondMs": 35.195,
+        "perWallSecondMs": 1534.51,
+        "run": {
+          "requests": 4,
+          "cacheHits": 0,
+          "cacheMisses": 4,
+          "expansions": 15835,
+          "totalMs": 17.15,
+          "averageMs": 4.2866,
+          "initialPopulateMs": 334.81
+        }
+      },
+      "collisions": {
+        "checksTotal": 366,
+        "checksPerSecond": 1595.7,
+        "checksPerSimSecond": 36.6,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 366,
+        "runChecksPerSecond": 1595.8
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.26
+      },
+      "diagnosticsMs": 4.181,
+      "cpu": {
+        "processUserMs": 270.614,
+        "processSystemMs": 2.751,
+        "processCpuMsPerWallSec": 1191.86,
+        "processCpuUtilizationPct": 119.2,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 376.97,
+        "heapUsedMB": 188.69,
+        "heapTotalMB": 262.95,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Grosse Stadt",
+      "scenarioId": "large",
+      "load": 100,
+      "city": {
+        "generationMs": 631.37,
+        "nodeCount": 450,
+        "roadCount": 790,
+        "laneCount": 6560,
+        "intersectionCount": 396,
+        "buildingCount": 1400,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 4.6,
+        "sideStreets": 3.9,
+        "intersections": 41.9,
+        "validation": 259,
+        "blocks": 14.6,
+        "districts": 1.4,
+        "buildings": 238,
+        "sites": 7,
+        "decorations": 21.1
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 49,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 48,
+          "queue": 1
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 29,
+          "reserved": 17,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 29,
+            "reserved": 7,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 17,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:44.750Z",
+      "wallTimeMs": 580.81,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 17.22,
+      "stepMs": {
+        "avg": 2.901,
+        "max": 12.929,
+        "p50": 2.176,
+        "p95": 5.407,
+        "p99": 10.645,
+        "stepsPerSecond": 344.3,
+        "fpsEquivalent": 344.8
+      },
+      "agents": {
+        "active": 250,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 450,
+        "graphEdges": 9754,
+        "lanes": 6560,
+        "roads": 790,
+        "intersections": 396,
+        "reachableLanes": 6556,
+        "spatialBuckets": null,
+        "spawnableLanes": 1856,
+        "successorEdges": 9214,
+        "laneChangeEdges": 532,
+        "layerTransitionEdges": 8,
+        "networkNodes": 450,
+        "networkLanes": 6560
+      },
+      "routing": {
+        "requests": 260,
+        "routesFound": 257,
+        "routesFailed": 3,
+        "cacheHits": 0,
+        "cacheMisses": 260,
+        "cacheHitRate": 0,
+        "averageExpansions": 2500.1,
+        "lastExpansions": 2664,
+        "lastMs": 2.823,
+        "averageMs": 2.192,
+        "totalMs": 569.93,
+        "maxMs": 12.906,
+        "perSimSecondMs": 56.993,
+        "perWallSecondMs": 981.26,
+        "run": {
+          "requests": 7,
+          "cacheHits": 0,
+          "cacheMisses": 7,
+          "expansions": 17457,
+          "totalMs": 17.14,
+          "averageMs": 2.4479,
+          "initialPopulateMs": 552.79
+        }
+      },
+      "collisions": {
+        "checksTotal": 2016,
+        "checksPerSecond": 3471,
+        "checksPerSimSecond": 201.6,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 2016,
+        "runChecksPerSecond": 3471
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.693
+      },
+      "diagnosticsMs": 3.196,
+      "cpu": {
+        "processUserMs": 589.14,
+        "processSystemMs": 4.239,
+        "processCpuMsPerWallSec": 1021.63,
+        "processCpuUtilizationPct": 102.2,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 403.21,
+        "heapUsedMB": 96.29,
+        "heapTotalMB": 226.68,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Grosse Stadt",
+      "scenarioId": "large",
+      "load": 250,
+      "city": {
+        "generationMs": 719.96,
+        "nodeCount": 450,
+        "roadCount": 790,
+        "laneCount": 6560,
+        "intersectionCount": 396,
+        "buildingCount": 1400,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 6.8,
+        "sideStreets": 5.8,
+        "intersections": 60.9,
+        "validation": 186.3,
+        "blocks": 25.8,
+        "districts": 3.8,
+        "buildings": 299.7,
+        "sites": 4.6,
+        "decorations": 26.8
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 130,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 128,
+          "queue": 2
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 5,
+          "reserved": 41,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 5,
+            "reserved": 31,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 41,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:48.599Z",
+      "wallTimeMs": 1609.19,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 6.21,
+      "stepMs": {
+        "avg": 8.039,
+        "max": 39.215,
+        "p50": 7.473,
+        "p95": 12.79,
+        "p99": 23.138,
+        "stepsPerSecond": 124.3,
+        "fpsEquivalent": 124.4
+      },
+      "agents": {
+        "active": 500,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 450,
+        "graphEdges": 9754,
+        "lanes": 6560,
+        "roads": 790,
+        "intersections": 396,
+        "reachableLanes": 6556,
+        "spatialBuckets": null,
+        "spawnableLanes": 1856,
+        "successorEdges": 9214,
+        "laneChangeEdges": 532,
+        "layerTransitionEdges": 8,
+        "networkNodes": 450,
+        "networkLanes": 6560
+      },
+      "routing": {
+        "requests": 523,
+        "routesFound": 514,
+        "routesFailed": 9,
+        "cacheHits": 0,
+        "cacheMisses": 523,
+        "cacheHitRate": 0,
+        "averageExpansions": 2442.8,
+        "lastExpansions": 6423,
+        "lastMs": 11.489,
+        "averageMs": 2.6961,
+        "totalMs": 1410.05,
+        "maxMs": 14.625,
+        "perSimSecondMs": 141.005,
+        "perWallSecondMs": 876.25,
+        "run": {
+          "requests": 14,
+          "cacheHits": 0,
+          "cacheMisses": 14,
+          "expansions": 39931,
+          "totalMs": 49.23,
+          "averageMs": 3.5167,
+          "initialPopulateMs": 1360.82
+        }
+      },
+      "collisions": {
+        "checksTotal": 8632,
+        "checksPerSecond": 5364.2,
+        "checksPerSimSecond": 863.2,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 8632,
+        "runChecksPerSecond": 5364.2
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 2.949
+      },
+      "diagnosticsMs": 5.981,
+      "cpu": {
+        "processUserMs": 1614.996,
+        "processSystemMs": 6.326,
+        "processCpuMsPerWallSec": 1007.54,
+        "processCpuUtilizationPct": 100.8,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 413.56,
+        "heapUsedMB": 178.4,
+        "heapTotalMB": 257.98,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Grosse Stadt",
+      "scenarioId": "large",
+      "load": 500,
+      "city": {
+        "generationMs": 631.24,
+        "nodeCount": 450,
+        "roadCount": 790,
+        "laneCount": 6560,
+        "intersectionCount": 396,
+        "buildingCount": 1400,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 2.7,
+        "sideStreets": 3.4,
+        "intersections": 47.6,
+        "validation": 172.1,
+        "blocks": 6.7,
+        "districts": 4.4,
+        "buildings": 328.1,
+        "sites": 4.6,
+        "decorations": 17.9
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 262,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 248,
+          "queue": 14
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 0,
+          "reserved": 46,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 0,
+            "reserved": 36,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 46,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      },
+      "debugSnapshot": {
+        "captureMs": 245.02,
+        "counts": {
+          "roads": 790,
+          "lanes": 6560,
+          "intersections": 396,
+          "traffic": 500,
+          "signals": 396,
+          "parkingSpots": 46,
+          "parkingVehicles": 46,
+          "parkingGarages": 2,
+          "parkingRamps": 3
+        },
+        "cachedStatic": true
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:49.420Z",
+      "wallTimeMs": 85.32,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 117.19,
+      "stepMs": {
+        "avg": 0.425,
+        "max": 8.102,
+        "p50": 0.294,
+        "p95": 0.515,
+        "p99": 4.797,
+        "stepsPerSecond": 2343.8,
+        "fpsEquivalent": 2351.3
+      },
+      "agents": {
+        "active": 50,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 326,
+        "graphEdges": 6754,
+        "lanes": 4558,
+        "roads": 552,
+        "intersections": 272,
+        "reachableLanes": 4554,
+        "spatialBuckets": null,
+        "spawnableLanes": 1319,
+        "successorEdges": 6338,
+        "laneChangeEdges": 408,
+        "layerTransitionEdges": 8,
+        "networkNodes": 326,
+        "networkLanes": 4558
+      },
+      "routing": {
+        "requests": 53,
+        "routesFound": 51,
+        "routesFailed": 2,
+        "cacheHits": 0,
+        "cacheMisses": 53,
+        "cacheHitRate": 0,
+        "averageExpansions": 1871.5,
+        "lastExpansions": 4454,
+        "lastMs": 4.015,
+        "averageMs": 1.7544,
+        "totalMs": 92.98,
+        "maxMs": 7.385,
+        "perSimSecondMs": 9.298,
+        "perWallSecondMs": 1089.67,
+        "run": {
+          "requests": 1,
+          "cacheHits": 0,
+          "cacheMisses": 1,
+          "expansions": 4454,
+          "totalMs": 4.02,
+          "averageMs": 4.0153,
+          "initialPopulateMs": 88.97
+        }
+      },
+      "collisions": {
+        "checksTotal": 36,
+        "checksPerSecond": 421.9,
+        "checksPerSimSecond": 3.6,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 36,
+        "runChecksPerSecond": 421.9
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.098
+      },
+      "diagnosticsMs": 1.893,
+      "cpu": {
+        "processUserMs": 96.871,
+        "processSystemMs": 2.057,
+        "processCpuMsPerWallSec": 1159.36,
+        "processCpuUtilizationPct": 115.9,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 410,
+        "heapUsedMB": 177.22,
+        "heapTotalMB": 264.16,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Hohe Gebaeudedichte",
+      "scenarioId": "highDensity",
+      "load": 50,
+      "city": {
+        "generationMs": 310.89,
+        "nodeCount": 326,
+        "roadCount": 552,
+        "laneCount": 4558,
+        "intersectionCount": 272,
+        "buildingCount": 1306,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 2.3,
+        "sideStreets": 10.4,
+        "intersections": 41.7,
+        "validation": 86,
+        "blocks": 2.8,
+        "districts": 1.2,
+        "buildings": 122.7,
+        "sites": 2.5,
+        "decorations": 10.9
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 29,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 29
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 38,
+          "reserved": 8,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 32,
+            "reserved": 4,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 6,
+            "reserved": 4,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 8,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:50.082Z",
+      "wallTimeMs": 187.17,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 53.43,
+      "stepMs": {
+        "avg": 0.934,
+        "max": 8.114,
+        "p50": 0.664,
+        "p95": 2.83,
+        "p99": 4.956,
+        "stepsPerSecond": 1068.5,
+        "fpsEquivalent": 1070.7
+      },
+      "agents": {
+        "active": 100,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 326,
+        "graphEdges": 6754,
+        "lanes": 4558,
+        "roads": 552,
+        "intersections": 272,
+        "reachableLanes": 4554,
+        "spatialBuckets": null,
+        "spawnableLanes": 1319,
+        "successorEdges": 6338,
+        "laneChangeEdges": 408,
+        "layerTransitionEdges": 8,
+        "networkNodes": 326,
+        "networkLanes": 4558
+      },
+      "routing": {
+        "requests": 105,
+        "routesFound": 104,
+        "routesFailed": 1,
+        "cacheHits": 0,
+        "cacheMisses": 105,
+        "cacheHitRate": 0,
+        "averageExpansions": 1865.9,
+        "lastExpansions": 3694,
+        "lastMs": 4.004,
+        "averageMs": 1.5381,
+        "totalMs": 161.5,
+        "maxMs": 10.76,
+        "perSimSecondMs": 16.15,
+        "perWallSecondMs": 862.81,
+        "run": {
+          "requests": 4,
+          "cacheHits": 0,
+          "cacheMisses": 4,
+          "expansions": 10327,
+          "totalMs": 14.33,
+          "averageMs": 3.5825,
+          "initialPopulateMs": 147.17
+        }
+      },
+      "collisions": {
+        "checksTotal": 573,
+        "checksPerSecond": 3061.3,
+        "checksPerSimSecond": 57.3,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 573,
+        "runChecksPerSecond": 3061.4
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.391
+      },
+      "diagnosticsMs": 2.674,
+      "cpu": {
+        "processUserMs": 202.25,
+        "processSystemMs": 2.278,
+        "processCpuMsPerWallSec": 1092.71,
+        "processCpuUtilizationPct": 109.3,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 429.84,
+        "heapUsedMB": 209.87,
+        "heapTotalMB": 295.84,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Hohe Gebaeudedichte",
+      "scenarioId": "highDensity",
+      "load": 100,
+      "city": {
+        "generationMs": 244.59,
+        "nodeCount": 326,
+        "roadCount": 552,
+        "laneCount": 4558,
+        "intersectionCount": 272,
+        "buildingCount": 1306,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 2,
+        "sideStreets": 2,
+        "intersections": 32.7,
+        "validation": 64.7,
+        "blocks": 2.2,
+        "districts": 0.7,
+        "buildings": 113.3,
+        "sites": 2.5,
+        "decorations": 7.4
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 52,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 51,
+          "queue": 1
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 26,
+          "reserved": 20,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 23,
+            "reserved": 13,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 3,
+            "reserved": 7,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 20,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:51.523Z",
+      "wallTimeMs": 587.37,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 17.02,
+      "stepMs": {
+        "avg": 2.933,
+        "max": 9.342,
+        "p50": 2.506,
+        "p95": 5.45,
+        "p99": 8.545,
+        "stepsPerSecond": 340.5,
+        "fpsEquivalent": 341
+      },
+      "agents": {
+        "active": 250,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 326,
+        "graphEdges": 6754,
+        "lanes": 4558,
+        "roads": 552,
+        "intersections": 272,
+        "reachableLanes": 4554,
+        "spatialBuckets": null,
+        "spawnableLanes": 1319,
+        "successorEdges": 6338,
+        "laneChangeEdges": 408,
+        "layerTransitionEdges": 8,
+        "networkNodes": 326,
+        "networkLanes": 4558
+      },
+      "routing": {
+        "requests": 262,
+        "routesFound": 258,
+        "routesFailed": 4,
+        "cacheHits": 0,
+        "cacheMisses": 262,
+        "cacheHitRate": 0,
+        "averageExpansions": 1758.6,
+        "lastExpansions": 3601,
+        "lastMs": 4.318,
+        "averageMs": 1.655,
+        "totalMs": 433.6,
+        "maxMs": 9.197,
+        "perSimSecondMs": 43.36,
+        "perWallSecondMs": 738.2,
+        "run": {
+          "requests": 8,
+          "cacheHits": 0,
+          "cacheMisses": 8,
+          "expansions": 15535,
+          "totalMs": 16.69,
+          "averageMs": 2.0865,
+          "initialPopulateMs": 416.91
+        }
+      },
+      "collisions": {
+        "checksTotal": 2320,
+        "checksPerSecond": 3949.8,
+        "checksPerSimSecond": 232,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 2320,
+        "runChecksPerSecond": 3949.8
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.679
+      },
+      "diagnosticsMs": 1.962,
+      "cpu": {
+        "processUserMs": 654.15,
+        "processSystemMs": 1.54,
+        "processCpuMsPerWallSec": 1116.31,
+        "processCpuUtilizationPct": 111.6,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 466.44,
+        "heapUsedMB": 206.2,
+        "heapTotalMB": 332.29,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Hohe Gebaeudedichte",
+      "scenarioId": "highDensity",
+      "load": 250,
+      "city": {
+        "generationMs": 308.4,
+        "nodeCount": 326,
+        "roadCount": 552,
+        "laneCount": 4558,
+        "intersectionCount": 272,
+        "buildingCount": 1306,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 3.3,
+        "sideStreets": 3.1,
+        "intersections": 48,
+        "validation": 71.1,
+        "blocks": 2.3,
+        "districts": 0.7,
+        "buildings": 147.5,
+        "sites": 2.7,
+        "decorations": 9.7
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 133,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 129,
+          "queue": 3,
+          "laneChangeMissed": 1
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 11,
+          "reserved": 35,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 11,
+            "reserved": 25,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 35,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:54.142Z",
+      "wallTimeMs": 1259.77,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 7.94,
+      "stepMs": {
+        "avg": 6.295,
+        "max": 24.178,
+        "p50": 6.136,
+        "p95": 9.489,
+        "p99": 13.36,
+        "stepsPerSecond": 158.8,
+        "fpsEquivalent": 158.8
+      },
+      "agents": {
+        "active": 500,
+        "parked": 0,
+        "tripsCompleted": 1,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 326,
+        "graphEdges": 6754,
+        "lanes": 4558,
+        "roads": 552,
+        "intersections": 272,
+        "reachableLanes": 4554,
+        "spatialBuckets": null,
+        "spawnableLanes": 1319,
+        "successorEdges": 6338,
+        "laneChangeEdges": 408,
+        "layerTransitionEdges": 8,
+        "networkNodes": 326,
+        "networkLanes": 4558
+      },
+      "routing": {
+        "requests": 534,
+        "routesFound": 517,
+        "routesFailed": 17,
+        "cacheHits": 0,
+        "cacheMisses": 534,
+        "cacheHitRate": 0,
+        "averageExpansions": 1705.3,
+        "lastExpansions": 141,
+        "lastMs": 0.235,
+        "averageMs": 1.6256,
+        "totalMs": 868.05,
+        "maxMs": 17.994,
+        "perSimSecondMs": 86.805,
+        "perWallSecondMs": 689.05,
+        "run": {
+          "requests": 17,
+          "cacheHits": 0,
+          "cacheMisses": 17,
+          "expansions": 31697,
+          "totalMs": 25.17,
+          "averageMs": 1.4806,
+          "initialPopulateMs": 842.88
+        }
+      },
+      "collisions": {
+        "checksTotal": 10716,
+        "checksPerSecond": 8506.3,
+        "checksPerSimSecond": 1071.6,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 10716,
+        "runChecksPerSecond": 8506.3
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 3.157
+      },
+      "diagnosticsMs": 3.95,
+      "cpu": {
+        "processUserMs": 1442.664,
+        "processSystemMs": 2.261,
+        "processCpuMsPerWallSec": 1146.97,
+        "processCpuUtilizationPct": 114.7,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 491.05,
+        "heapUsedMB": 78.43,
+        "heapTotalMB": 264.79,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Hohe Gebaeudedichte",
+      "scenarioId": "highDensity",
+      "load": 500,
+      "city": {
+        "generationMs": 327.77,
+        "nodeCount": 326,
+        "roadCount": 552,
+        "laneCount": 4558,
+        "intersectionCount": 272,
+        "buildingCount": 1306,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 2.1,
+        "sideStreets": 1.9,
+        "intersections": 29.3,
+        "validation": 59.1,
+        "blocks": 2,
+        "districts": 0.6,
+        "buildings": 188.8,
+        "sites": 4.1,
+        "decorations": 13.4
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 1,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 266,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "cycleNotStalled": 1,
+          "signal": 251,
+          "queue": 14
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 0,
+          "reserved": 46,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 0,
+            "reserved": 36,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 46,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      },
+      "debugSnapshot": {
+        "captureMs": 76.5,
+        "counts": {
+          "roads": 552,
+          "lanes": 4558,
+          "intersections": 272,
+          "traffic": 500,
+          "signals": 272,
+          "parkingSpots": 46,
+          "parkingVehicles": 46,
+          "parkingGarages": 2,
+          "parkingRamps": 3
+        },
+        "cachedStatic": true
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:54.952Z",
+      "wallTimeMs": 82.51,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 121.2,
+      "stepMs": {
+        "avg": 0.411,
+        "max": 5.782,
+        "p50": 0.316,
+        "p95": 0.446,
+        "p99": 2.857,
+        "stepsPerSecond": 2423.9,
+        "fpsEquivalent": 2431.2
+      },
+      "agents": {
+        "active": 50,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 426,
+        "graphEdges": 9294,
+        "lanes": 6224,
+        "roads": 742,
+        "intersections": 369,
+        "reachableLanes": 6220,
+        "spatialBuckets": null,
+        "spawnableLanes": 1809,
+        "successorEdges": 8710,
+        "laneChangeEdges": 576,
+        "layerTransitionEdges": 8,
+        "networkNodes": 426,
+        "networkLanes": 6224
+      },
+      "routing": {
+        "requests": 51,
+        "routesFound": 50,
+        "routesFailed": 1,
+        "cacheHits": 0,
+        "cacheMisses": 51,
+        "cacheHitRate": 0,
+        "averageExpansions": 2187.8,
+        "lastExpansions": 2617,
+        "lastMs": 2.025,
+        "averageMs": 2.3445,
+        "totalMs": 119.57,
+        "maxMs": 9.987,
+        "perSimSecondMs": 11.957,
+        "perWallSecondMs": 1449.14,
+        "run": {
+          "requests": 0,
+          "cacheHits": 0,
+          "cacheMisses": 0,
+          "expansions": 0,
+          "totalMs": 0,
+          "averageMs": 0,
+          "initialPopulateMs": 119.57
+        }
+      },
+      "collisions": {
+        "checksTotal": 400,
+        "checksPerSecond": 4847.9,
+        "checksPerSimSecond": 40,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 400,
+        "runChecksPerSecond": 4848.2
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.106
+      },
+      "diagnosticsMs": 2.285,
+      "cpu": {
+        "processUserMs": 122.372,
+        "processSystemMs": 0,
+        "processCpuMsPerWallSec": 1483.1,
+        "processCpuUtilizationPct": 148.3,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 505.6,
+        "heapUsedMB": 146.07,
+        "heapTotalMB": 274.51,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Viele Kreuzungen",
+      "scenarioId": "manyIntersections",
+      "load": 50,
+      "city": {
+        "generationMs": 413.77,
+        "nodeCount": 426,
+        "roadCount": 742,
+        "laneCount": 6224,
+        "intersectionCount": 369,
+        "buildingCount": 600,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 2.8,
+        "sideStreets": 2.7,
+        "intersections": 47.9,
+        "validation": 128.5,
+        "blocks": 3.4,
+        "districts": 1.8,
+        "buildings": 149.9,
+        "sites": 6.3,
+        "decorations": 11.7
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 28,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 26,
+          "queue": 2
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 38,
+          "reserved": 8,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 34,
+            "reserved": 2,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 4,
+            "reserved": 6,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 8,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:55.741Z",
+      "wallTimeMs": 172.49,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 57.97,
+      "stepMs": {
+        "avg": 0.861,
+        "max": 6.42,
+        "p50": 0.754,
+        "p95": 1.019,
+        "p99": 3.736,
+        "stepsPerSecond": 1159.4,
+        "fpsEquivalent": 1161.2
+      },
+      "agents": {
+        "active": 100,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 426,
+        "graphEdges": 9294,
+        "lanes": 6224,
+        "roads": 742,
+        "intersections": 369,
+        "reachableLanes": 6220,
+        "spatialBuckets": null,
+        "spawnableLanes": 1809,
+        "successorEdges": 8710,
+        "laneChangeEdges": 576,
+        "layerTransitionEdges": 8,
+        "networkNodes": 426,
+        "networkLanes": 6224
+      },
+      "routing": {
+        "requests": 104,
+        "routesFound": 103,
+        "routesFailed": 1,
+        "cacheHits": 0,
+        "cacheMisses": 104,
+        "cacheHitRate": 0,
+        "averageExpansions": 2152.9,
+        "lastExpansions": 126,
+        "lastMs": 0.234,
+        "averageMs": 1.8685,
+        "totalMs": 194.32,
+        "maxMs": 9.08,
+        "perSimSecondMs": 19.432,
+        "perWallSecondMs": 1126.53,
+        "run": {
+          "requests": 3,
+          "cacheHits": 0,
+          "cacheMisses": 3,
+          "expansions": 5361,
+          "totalMs": 5.04,
+          "averageMs": 1.6815,
+          "initialPopulateMs": 189.28
+        }
+      },
+      "collisions": {
+        "checksTotal": 132,
+        "checksPerSecond": 765.2,
+        "checksPerSimSecond": 13.2,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 132,
+        "runChecksPerSecond": 765.3
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.227
+      },
+      "diagnosticsMs": 2.556,
+      "cpu": {
+        "processUserMs": 199.979,
+        "processSystemMs": 4.072,
+        "processCpuMsPerWallSec": 1182.93,
+        "processCpuUtilizationPct": 118.3,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 509.86,
+        "heapUsedMB": 174.17,
+        "heapTotalMB": 295.97,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Viele Kreuzungen",
+      "scenarioId": "manyIntersections",
+      "load": 100,
+      "city": {
+        "generationMs": 325.58,
+        "nodeCount": 426,
+        "roadCount": 742,
+        "laneCount": 6224,
+        "intersectionCount": 369,
+        "buildingCount": 600,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 3,
+        "sideStreets": 2.8,
+        "intersections": 45.5,
+        "validation": 95.3,
+        "blocks": 3.2,
+        "districts": 1,
+        "buildings": 130.1,
+        "sites": 4.2,
+        "decorations": 10.2
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 55,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 55
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 30,
+          "reserved": 16,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 30,
+            "reserved": 6,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 16,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:05:57.343Z",
+      "wallTimeMs": 482.74,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 20.71,
+      "stepMs": {
+        "avg": 2.412,
+        "max": 11.179,
+        "p50": 2.19,
+        "p95": 3.583,
+        "p99": 8.61,
+        "stepsPerSecond": 414.3,
+        "fpsEquivalent": 414.7
+      },
+      "agents": {
+        "active": 250,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 426,
+        "graphEdges": 9294,
+        "lanes": 6224,
+        "roads": 742,
+        "intersections": 369,
+        "reachableLanes": 6220,
+        "spatialBuckets": null,
+        "spawnableLanes": 1809,
+        "successorEdges": 8710,
+        "laneChangeEdges": 576,
+        "layerTransitionEdges": 8,
+        "networkNodes": 426,
+        "networkLanes": 6224
+      },
+      "routing": {
+        "requests": 258,
+        "routesFound": 254,
+        "routesFailed": 4,
+        "cacheHits": 0,
+        "cacheMisses": 258,
+        "cacheHitRate": 0,
+        "averageExpansions": 2442.8,
+        "lastExpansions": 6100,
+        "lastMs": 6.226,
+        "averageMs": 2.0986,
+        "totalMs": 541.43,
+        "maxMs": 11.914,
+        "perSimSecondMs": 54.143,
+        "perWallSecondMs": 1121.55,
+        "run": {
+          "requests": 4,
+          "cacheHits": 0,
+          "cacheMisses": 4,
+          "expansions": 14665,
+          "totalMs": 13.66,
+          "averageMs": 3.4138,
+          "initialPopulateMs": 527.77
+        }
+      },
+      "collisions": {
+        "checksTotal": 2142,
+        "checksPerSecond": 4437.1,
+        "checksPerSimSecond": 214.2,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 2142,
+        "runChecksPerSecond": 4437.1
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.802
+      },
+      "diagnosticsMs": 2.982,
+      "cpu": {
+        "processUserMs": 489.112,
+        "processSystemMs": 3.748,
+        "processCpuMsPerWallSec": 1020.94,
+        "processCpuUtilizationPct": 102.1,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 494.21,
+        "heapUsedMB": 109.57,
+        "heapTotalMB": 247.64,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Viele Kreuzungen",
+      "scenarioId": "manyIntersections",
+      "load": 250,
+      "city": {
+        "generationMs": 437.04,
+        "nodeCount": 426,
+        "roadCount": 742,
+        "laneCount": 6224,
+        "intersectionCount": 369,
+        "buildingCount": 600,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 2.8,
+        "sideStreets": 2.7,
+        "intersections": 52.7,
+        "validation": 96.9,
+        "blocks": 12.1,
+        "districts": 6.8,
+        "buildings": 176.5,
+        "sites": 3.9,
+        "decorations": 13.4
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 134,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 131,
+          "queue": 3
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 5,
+          "reserved": 41,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 5,
+            "reserved": 31,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 41,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:06:00.129Z",
+      "wallTimeMs": 1224.85,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 8.16,
+      "stepMs": {
+        "avg": 6.12,
+        "max": 53.872,
+        "p50": 5.648,
+        "p95": 9.448,
+        "p99": 15.941,
+        "stepsPerSecond": 163.3,
+        "fpsEquivalent": 163.4
+      },
+      "agents": {
+        "active": 500,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 426,
+        "graphEdges": 9294,
+        "lanes": 6224,
+        "roads": 742,
+        "intersections": 369,
+        "reachableLanes": 6220,
+        "spatialBuckets": null,
+        "spawnableLanes": 1809,
+        "successorEdges": 8710,
+        "laneChangeEdges": 576,
+        "layerTransitionEdges": 8,
+        "networkNodes": 426,
+        "networkLanes": 6224
+      },
+      "routing": {
+        "requests": 2357,
+        "routesFound": 530,
+        "routesFailed": 1827,
+        "cacheHits": 1,
+        "cacheMisses": 2356,
+        "cacheHitRate": 0,
+        "averageExpansions": 508.1,
+        "lastExpansions": 3552,
+        "lastMs": 3.543,
+        "averageMs": 0.4524,
+        "totalMs": 1066.29,
+        "maxMs": 8.195,
+        "perSimSecondMs": 106.629,
+        "perWallSecondMs": 870.55,
+        "run": {
+          "requests": 30,
+          "cacheHits": 0,
+          "cacheMisses": 30,
+          "expansions": 66577,
+          "totalMs": 62.96,
+          "averageMs": 2.0987,
+          "initialPopulateMs": 1003.33
+        }
+      },
+      "collisions": {
+        "checksTotal": 6404,
+        "checksPerSecond": 5228.4,
+        "checksPerSimSecond": 640.4,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 6404,
+        "runChecksPerSecond": 5228.4
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 3.135
+      },
+      "diagnosticsMs": 5.155,
+      "cpu": {
+        "processUserMs": 1404.894,
+        "processSystemMs": 4.006,
+        "processCpuMsPerWallSec": 1150.26,
+        "processCpuUtilizationPct": 115,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 499.46,
+        "heapUsedMB": 180.52,
+        "heapTotalMB": 252.97,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Viele Kreuzungen",
+      "scenarioId": "manyIntersections",
+      "load": 500,
+      "city": {
+        "generationMs": 352.61,
+        "nodeCount": 426,
+        "roadCount": 742,
+        "laneCount": 6224,
+        "intersectionCount": 369,
+        "buildingCount": 600,
+        "parkingGarages": 2,
+        "parkingSpots": 46,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 2.7,
+        "sideStreets": 2.5,
+        "intersections": 41.3,
+        "validation": 84.9,
+        "blocks": 3.4,
+        "districts": 1.3,
+        "buildings": 158.8,
+        "sites": 6,
+        "decorations": 13.1
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 280,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 268,
+          "queue": 11,
+          "laneChangeMissed": 1
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 46,
+          "free": 0,
+          "reserved": 46,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 36,
+            "free": 0,
+            "reserved": 36,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 10,
+            "free": 0,
+            "reserved": 10,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 46,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      },
+      "debugSnapshot": {
+        "captureMs": 148.82,
+        "counts": {
+          "roads": 742,
+          "lanes": 6224,
+          "intersections": 369,
+          "traffic": 500,
+          "signals": 369,
+          "parkingSpots": 46,
+          "parkingVehicles": 46,
+          "parkingGarages": 2,
+          "parkingRamps": 3
+        },
+        "cachedStatic": true
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:06:00.693Z",
+      "wallTimeMs": 104.55,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 95.64,
+      "stepMs": {
+        "avg": 0.521,
+        "max": 3.857,
+        "p50": 0.424,
+        "p95": 0.824,
+        "p99": 2.976,
+        "stepsPerSecond": 1912.8,
+        "fpsEquivalent": 1917.7
+      },
+      "agents": {
+        "active": 50,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 213,
+        "graphEdges": 3986,
+        "lanes": 2726,
+        "roads": 339,
+        "intersections": 161,
+        "reachableLanes": 2722,
+        "spatialBuckets": null,
+        "spawnableLanes": 800,
+        "successorEdges": 3754,
+        "laneChangeEdges": 224,
+        "layerTransitionEdges": 8,
+        "networkNodes": 213,
+        "networkLanes": 2726
+      },
+      "routing": {
+        "requests": 52,
+        "routesFound": 50,
+        "routesFailed": 2,
+        "cacheHits": 0,
+        "cacheMisses": 52,
+        "cacheHitRate": 0,
+        "averageExpansions": 1018.1,
+        "lastExpansions": 441,
+        "lastMs": 0.302,
+        "averageMs": 0.8514,
+        "totalMs": 44.27,
+        "maxMs": 6.93,
+        "perSimSecondMs": 4.427,
+        "perWallSecondMs": 423.42,
+        "run": {
+          "requests": 0,
+          "cacheHits": 0,
+          "cacheMisses": 0,
+          "expansions": 0,
+          "totalMs": 0,
+          "averageMs": 0,
+          "initialPopulateMs": 44.27
+        }
+      },
+      "collisions": {
+        "checksTotal": 0,
+        "checksPerSecond": 0,
+        "checksPerSimSecond": 0,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 0,
+        "runChecksPerSecond": 0
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.125
+      },
+      "diagnosticsMs": 1.364,
+      "cpu": {
+        "processUserMs": 154.814,
+        "processSystemMs": 0,
+        "processCpuMsPerWallSec": 1480.66,
+        "processCpuUtilizationPct": 148.1,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 493.32,
+        "heapUsedMB": 144.39,
+        "heapTotalMB": 272.19,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mehrstoeckige Infrastruktur",
+      "scenarioId": "multiLevel",
+      "load": 50,
+      "city": {
+        "generationMs": 203.21,
+        "nodeCount": 213,
+        "roadCount": 339,
+        "laneCount": 2726,
+        "intersectionCount": 161,
+        "buildingCount": 420,
+        "parkingGarages": 2,
+        "parkingSpots": 41,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 11.1,
+        "sideStreets": 6.9,
+        "intersections": 59.5,
+        "validation": 37.7,
+        "blocks": 1.5,
+        "districts": 0.5,
+        "buildings": 46.5,
+        "sites": 1.5,
+        "decorations": 5
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 32,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 32
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 41,
+          "free": 32,
+          "reserved": 9,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 33,
+            "free": 31,
+            "reserved": 2,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 8,
+            "free": 1,
+            "reserved": 7,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 9,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:06:01.137Z",
+      "wallTimeMs": 187.43,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 53.35,
+      "stepMs": {
+        "avg": 0.936,
+        "max": 4.79,
+        "p50": 0.708,
+        "p95": 2.93,
+        "p99": 4.696,
+        "stepsPerSecond": 1067.1,
+        "fpsEquivalent": 1068.7
+      },
+      "agents": {
+        "active": 100,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 213,
+        "graphEdges": 3986,
+        "lanes": 2726,
+        "roads": 339,
+        "intersections": 161,
+        "reachableLanes": 2722,
+        "spatialBuckets": null,
+        "spawnableLanes": 800,
+        "successorEdges": 3754,
+        "laneChangeEdges": 224,
+        "layerTransitionEdges": 8,
+        "networkNodes": 213,
+        "networkLanes": 2726
+      },
+      "routing": {
+        "requests": 101,
+        "routesFound": 101,
+        "routesFailed": 0,
+        "cacheHits": 0,
+        "cacheMisses": 101,
+        "cacheHitRate": 0,
+        "averageExpansions": 999.7,
+        "lastExpansions": 42,
+        "lastMs": 0.054,
+        "averageMs": 0.7088,
+        "totalMs": 71.59,
+        "maxMs": 5.418,
+        "perSimSecondMs": 7.159,
+        "perWallSecondMs": 381.96,
+        "run": {
+          "requests": 1,
+          "cacheHits": 0,
+          "cacheMisses": 1,
+          "expansions": 42,
+          "totalMs": 0.05,
+          "averageMs": 0.0539,
+          "initialPopulateMs": 71.54
+        }
+      },
+      "collisions": {
+        "checksTotal": 531,
+        "checksPerSecond": 2833,
+        "checksPerSimSecond": 53.1,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 531,
+        "runChecksPerSecond": 2833.1
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.259
+      },
+      "diagnosticsMs": 1.348,
+      "cpu": {
+        "processUserMs": 281.258,
+        "processSystemMs": 1.297,
+        "processCpuMsPerWallSec": 1507.5,
+        "processCpuUtilizationPct": 150.8,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 494.25,
+        "heapUsedMB": 197.95,
+        "heapTotalMB": 274.54,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mehrstoeckige Infrastruktur",
+      "scenarioId": "multiLevel",
+      "load": 100,
+      "city": {
+        "generationMs": 130.24,
+        "nodeCount": 213,
+        "roadCount": 339,
+        "laneCount": 2726,
+        "intersectionCount": 161,
+        "buildingCount": 420,
+        "parkingGarages": 2,
+        "parkingSpots": 41,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 1.6,
+        "sideStreets": 1.2,
+        "intersections": 17.1,
+        "validation": 34.8,
+        "blocks": 1.6,
+        "districts": 0.3,
+        "buildings": 44.9,
+        "sites": 1.6,
+        "decorations": 4.7
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 70,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 70
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 41,
+          "free": 24,
+          "reserved": 17,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 33,
+            "free": 24,
+            "reserved": 9,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 8,
+            "free": 0,
+            "reserved": 8,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 17,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:06:01.932Z",
+      "wallTimeMs": 438.78,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 22.79,
+      "stepMs": {
+        "avg": 2.192,
+        "max": 7.434,
+        "p50": 2.028,
+        "p95": 4.168,
+        "p99": 5.179,
+        "stepsPerSecond": 455.8,
+        "fpsEquivalent": 456.2
+      },
+      "agents": {
+        "active": 250,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 213,
+        "graphEdges": 3986,
+        "lanes": 2726,
+        "roads": 339,
+        "intersections": 161,
+        "reachableLanes": 2722,
+        "spatialBuckets": null,
+        "spawnableLanes": 800,
+        "successorEdges": 3754,
+        "laneChangeEdges": 224,
+        "layerTransitionEdges": 8,
+        "networkNodes": 213,
+        "networkLanes": 2726
+      },
+      "routing": {
+        "requests": 1066,
+        "routesFound": 264,
+        "routesFailed": 802,
+        "cacheHits": 0,
+        "cacheMisses": 1066,
+        "cacheHitRate": 0,
+        "averageExpansions": 233.2,
+        "lastExpansions": 2600,
+        "lastMs": 2.271,
+        "averageMs": 0.1648,
+        "totalMs": 175.67,
+        "maxMs": 5.536,
+        "perSimSecondMs": 17.567,
+        "perWallSecondMs": 400.36,
+        "run": {
+          "requests": 14,
+          "cacheHits": 0,
+          "cacheMisses": 14,
+          "expansions": 12259,
+          "totalMs": 10.37,
+          "averageMs": 0.7406,
+          "initialPopulateMs": 165.31
+        }
+      },
+      "collisions": {
+        "checksTotal": 3242,
+        "checksPerSecond": 7388.5,
+        "checksPerSimSecond": 324.2,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 3242,
+        "runChecksPerSecond": 7388.6
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 0.756
+      },
+      "diagnosticsMs": 1.577,
+      "cpu": {
+        "processUserMs": 548.221,
+        "processSystemMs": 1.602,
+        "processCpuMsPerWallSec": 1253.04,
+        "processCpuUtilizationPct": 125.3,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 494.99,
+        "heapUsedMB": 224.14,
+        "heapTotalMB": 295.2,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mehrstoeckige Infrastruktur",
+      "scenarioId": "multiLevel",
+      "load": 250,
+      "city": {
+        "generationMs": 118.67,
+        "nodeCount": 213,
+        "roadCount": 339,
+        "laneCount": 2726,
+        "intersectionCount": 161,
+        "buildingCount": 420,
+        "parkingGarages": 2,
+        "parkingSpots": 41,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.2,
+        "mainAxes": 1.5,
+        "sideStreets": 1.1,
+        "intersections": 21.1,
+        "validation": 27,
+        "blocks": 1.3,
+        "districts": 0.3,
+        "buildings": 37.1,
+        "sites": 1.5,
+        "decorations": 4.2
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 139,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "cycleNotStalled": 1,
+          "signal": 134,
+          "queue": 4
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 41,
+          "free": 16,
+          "reserved": 25,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 33,
+            "free": 16,
+            "reserved": 17,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 8,
+            "free": 0,
+            "reserved": 8,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 25,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-19T08:06:03.566Z",
+      "wallTimeMs": 1108.76,
+      "simTime": 10,
+      "steps": 200,
+      "simSpeedFactor": 9.02,
+      "stepMs": {
+        "avg": 5.54,
+        "max": 12.826,
+        "p50": 5.638,
+        "p95": 6.891,
+        "p99": 11.798,
+        "stepsPerSecond": 180.4,
+        "fpsEquivalent": 180.5
+      },
+      "agents": {
+        "active": 500,
+        "parked": 0,
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "spawned": 0
+      },
+      "network": {
+        "graphNodes": 213,
+        "graphEdges": 3986,
+        "lanes": 2726,
+        "roads": 339,
+        "intersections": 161,
+        "reachableLanes": 2722,
+        "spatialBuckets": null,
+        "spawnableLanes": 800,
+        "successorEdges": 3754,
+        "laneChangeEdges": 224,
+        "layerTransitionEdges": 8,
+        "networkNodes": 213,
+        "networkLanes": 2726
+      },
+      "routing": {
+        "requests": 1324,
+        "routesFound": 518,
+        "routesFailed": 806,
+        "cacheHits": 1,
+        "cacheMisses": 1323,
+        "cacheHitRate": 0.001,
+        "averageExpansions": 373.6,
+        "lastExpansions": 445,
+        "lastMs": 0.39,
+        "averageMs": 0.2509,
+        "totalMs": 332.22,
+        "maxMs": 5.966,
+        "perSimSecondMs": 33.222,
+        "perWallSecondMs": 299.63,
+        "run": {
+          "requests": 18,
+          "cacheHits": 0,
+          "cacheMisses": 18,
+          "expansions": 16360,
+          "totalMs": 12.8,
+          "averageMs": 0.7112,
+          "initialPopulateMs": 319.42
+        }
+      },
+      "collisions": {
+        "checksTotal": 17049,
+        "checksPerSecond": 15376.6,
+        "checksPerSimSecond": 1704.9,
+        "warnings": 0,
+        "safetyClamps": 0,
+        "runChecks": 17049,
+        "runChecksPerSecond": 15376.7
+      },
+      "deadlocks": {
+        "detected": 0,
+        "resolved": 0,
+        "routeLoops": 0,
+        "analysisMs": 2.558
+      },
+      "diagnosticsMs": 2.395,
+      "cpu": {
+        "processUserMs": 1130.837,
+        "processSystemMs": 2.727,
+        "processCpuMsPerWallSec": 1022.37,
+        "processCpuUtilizationPct": 102.2,
+        "note": "Prozess-CPU (Node); bei Browser-Lauf ueber FPS/Frame-Zeiten zu bewerten"
+      },
+      "memory": {
+        "rssMB": 495.68,
+        "heapUsedMB": 211.69,
+        "heapTotalMB": 317.86,
+        "externalMB": 1.79,
+        "arrayBuffersMB": 0.13
+      },
+      "scenario": "Mehrstoeckige Infrastruktur",
+      "scenarioId": "multiLevel",
+      "load": 500,
+      "city": {
+        "generationMs": 115.41,
+        "nodeCount": 213,
+        "roadCount": 339,
+        "laneCount": 2726,
+        "intersectionCount": 161,
+        "buildingCount": 420,
+        "parkingGarages": 2,
+        "parkingSpots": 41,
+        "parkingRamps": 3
+      },
+      "generationSteps": {
+        "structure": 0.1,
+        "mainAxes": 2.2,
+        "sideStreets": 1.1,
+        "intersections": 16.8,
+        "validation": 27.3,
+        "blocks": 1.2,
+        "districts": 0.3,
+        "buildings": 36.5,
+        "sites": 1.3,
+        "decorations": 4.7
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "gameStats": {
+        "tripsCompleted": 0,
+        "recycled": 0,
+        "respawned": 0,
+        "deadlocksDetected": 0,
+        "deadlocksResolved": 0,
+        "collisionWarnings": 0,
+        "safetyClamps": 0,
+        "blockedFlagEvents": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "errors": 0,
+        "warnings": 0,
+        "byCode": {},
+        "byCategory": {},
+        "bySeverity": {},
+        "healthy": true,
+        "issues": []
+      },
+      "deadlockAnalysis": {
+        "realDeadlocks": 0,
+        "normalWaiting": 289,
+        "waitCycles": 0,
+        "routeLoops": 0,
+        "unreachableWaits": 0,
+        "rampBlocks": 0,
+        "intersectionBacklogs": 0,
+        "persistentBlocks": 0,
+        "byType": {},
+        "normalByReason": {
+          "signal": 261,
+          "rampQueue": 2,
+          "laneChangeMissed": 3,
+          "queue": 23
+        }
+      },
+      "parking": {
+        "totals": {
+          "total": 41,
+          "free": 0,
+          "reserved": 41,
+          "occupied": 0
+        },
+        "byGarage": {
+          "parking-garage-1": {
+            "total": 33,
+            "free": 0,
+            "reserved": 33,
+            "occupied": 0
+          },
+          "underground-garage-1": {
+            "total": 8,
+            "free": 0,
+            "reserved": 8,
+            "occupied": 0
+          }
+        },
+        "garageCount": 2,
+        "activeGarages": 2,
+        "activeGarageIds": [
+          "parking-garage-1",
+          "underground-garage-1"
+        ],
+        "multiGarageActive": true,
+        "reservations": 41,
+        "occupiedEvents": 0,
+        "completedParking": 0
+      },
+      "debugSnapshot": {
+        "captureMs": 51.57,
+        "counts": {
+          "roads": 339,
+          "lanes": 2726,
+          "intersections": 161,
+          "traffic": 500,
+          "signals": 161,
+          "parkingSpots": 41,
+          "parkingVehicles": 41,
+          "parkingGarages": 2,
+          "parkingRamps": 3
+        },
+        "cachedStatic": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruhr City · Verkehrs-KI, Karte, Debug & Performance (Phase 8)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0a1220; color: #e2e8f0; font-family: system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #view:active { cursor: grabbing; }
+  #panel { position: fixed; top: 12px; left: 12px; width: 404px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 14px 16px 16px; background: rgba(8, 15, 28, 0.92); border: 1px solid #24344d; border-radius: 12px; backdrop-filter: blur(6px); font-size: 13px; line-height: 1.42; }
+  #panel h1 { margin: 0 0 4px; font-size: 17px; letter-spacing: 0.2px; color: #f8fafc; }
+  #panel h2 { margin: 14px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: #7dd3fc; }
+  #panel p { margin: 4px 0; }
+  #panel .sub { color: #cbd5e1; font-size: 12px; margin-bottom: 2px; }
+  #panel .params { color: #8fa5c0; font-size: 11.5px; margin-bottom: 6px; }
+  #panel .note { color: #8fa5c0; font-size: 11.5px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .stat { background: #101c30; border: 1px solid #22324a; border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .stat b { display: block; font-size: 14px; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat span { font-size: 10.5px; color: #94a3b8; display: block; line-height: 1.25; }
+  .btn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .btn-label { font-size: 12px; color: #94a3b8; margin-right: 2px; }
+  .ctrl-btn { border: 1px solid #2a3d5a; background: #101c30; color: #cbd5e1; border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .ctrl-btn:hover { border-color: #38bdf8; }
+  .ctrl-btn.active { background: #0e3a52; border-color: #38bdf8; color: #e0f2fe; }
+  .ctrl-btn.primary { border-color: #0284c7; color: #e0f2fe; }
+  .seed-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .seed-input { width: 128px; background: #0c1729; border: 1px solid #2a3d5a; color: #e2e8f0; border-radius: 7px; padding: 5px 7px; font-size: 12px; }
+  .toggle { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: #cbd5e1; margin: 8px 0 0; cursor: pointer; }
+  .toggle input { margin-top: 2px; }
+  .state-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
+  .state-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #cbd5e1; }
+  .state-row b { margin-left: auto; color: #f1f5f9; font-weight: 600; }
+  .state-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 11px; border: 1px solid rgba(255, 255, 255, 0.25); }
+  .layer-box { margin-top: 10px; padding-top: 4px; border-top: 1px solid #1f3048; }
+  .layer-now { margin: 4px 0 6px; padding: 6px 8px; border-radius: 8px; background: #0c2a3d; border: 1px solid #1d5b7a; color: #e0f2fe; font-weight: 600; font-size: 12.5px; }
+  .follow-toggle { margin: 0 6px 0 0; }
+  .render-info { margin-top: 10px; padding: 6px 8px; border-radius: 7px; background: #0d192b; border: 1px solid #1f3048; font-size: 11.5px; color: #93c5fd; }
+  .debug-box { margin-top: 10px; padding-top: 4px; border-top: 1px solid #1f3048; }
+  .debug-layer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 4px; }
+  .debug-layer-toggle { margin: 0; font-size: 11.5px; }
+  .debug-ctrl-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .debug-select { width: auto; padding: 4px 5px; font-size: 11.5px; }
+  .debug-focus-input { width: 108px; }
+  .debug-info { margin: 7px 0 0; padding: 8px; max-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-word; background: #0b1628; border: 1px solid #1f3048; border-radius: 8px; font: 11px/1.42 ui-monospace, SFMono-Regular, Menlo, monospace; color: #dbeafe; }
+  .controls p { font-size: 12px; color: #cbd5e1; }
+  .error-box { margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid #991b1b; background: rgba(153, 27, 27, 0.25); color: #fecaca; font-size: 12px; }
+  .map-box { margin-top: 10px; padding-top: 4px; border-top: 1px solid #1f3048; }
+  .map-preview { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 6px 0 8px; border-radius: 8px; border: 1px solid #22324a; background: #081221; }
+  .map-variant { flex: 1; min-width: 140px; }
+  .map-advanced { margin-top: 7px; font-size: 12px; color: #b7c5d8; }
+  .map-advanced summary { cursor: pointer; color: #cbd5e1; font-weight: 600; padding: 3px 0; }
+  .map-param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; margin-top: 5px; }
+  .map-param-grid label { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: #9fb0c7; }
+  .map-param-grid input { width: 100%; padding: 4px 5px; font-size: 11.5px; }
+  .map-link { display: inline-block; margin-top: 8px; color: #7dd3fc; font-size: 12px; font-weight: 600; text-decoration: none; }
+  .map-link:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    #panel { width: calc(100vw - 24px); max-height: 46vh; top: auto; bottom: 12px; left: 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D-Ansicht der Verkehrssimulation"></canvas>
+<aside id="panel" aria-live="polite"></aside>
+<script type="module" src="src/traffic/traffic-viewer.js"></script>
+</body>
+</html>
