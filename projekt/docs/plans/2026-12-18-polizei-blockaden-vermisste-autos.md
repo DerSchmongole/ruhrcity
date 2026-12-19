@@ -4,7 +4,7 @@
 
 **Goal:** In der Garage kann der Spieler den Besitzer eines Autos auf sich umschreiben. Bis dahin gilt ein geklautes Auto als vermisst und die Polizei jagt es sofort – mit Blockaden, vorausschauender Verfolgung und einer Suche, die die aktuelle Geschwindigkeit des Spielers einrechnet.
 
-**Architecture:** Der Spielcode liegt im letzten `<script>`-Block von `RuhrCity/RuhrCity.html`. Die Arbeit läuft in einem temporären Arbeitsordner (`C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/`) mit `head.html`, `game.js`, `tail.html` und Build-Skript. Jede Aufgabe ändert `game.js` über exakte Textersetzungen (`apply.mjs`) und endet mit Syntaxprüfung und dem Headless-Rauchtest `tests/police-owner-smoke.mjs`.
+**Architecture:** Der Spielcode liegt im letzten `<script>`-Block von `RuhrCity/RuhrCity.html`. Die Arbeit läuft in einem temporären Arbeitsordner (`<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/`) mit `head.html`, `game.js`, `tail.html` und Build-Skript. Jede Aufgabe ändert `game.js` über exakte Textersetzungen (`apply.mjs`) und endet mit Syntaxprüfung und dem Headless-Rauchtest `tests/police-owner-smoke.mjs`.
 
 **Tech Stack:** HTML, CSS, JavaScript (klassisches Script, Three.js im Spiel), Node.js 24 für Build und Tests, Google Chrome headless für die Rauchtests.
 
@@ -22,7 +22,7 @@ Dieser Plan baut auf `docs/plans/2026-12-18-auto-besitzer-aufknacken.md` auf. **
 - Bestehende Systeme bleiben heil: Ziel-Interaktion mit F, Pausenmenü, Multiplayer-Sync, Missionen, Garage, Abschleppen, Polizei-Fahndung mit Sternen.
 - Das Projekt ist kein Git-Repository. Es gibt keine Commit-Schritte. Jede Aufgabe endet mit einer Prüfung.
 - Keine umfangreichen Testläufe: Syntaxprüfung, Physiktest und die beiden Rauchtests genügen.
-- Arbeitsordner: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/`. Rauchtests laufen aus dem Projektordner `C:/Users/Julian/Documents/Mathe Interaktive Webseite`.
+- Arbeitsordner: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/`. Rauchtests laufen aus dem Projektordner `<Projektordner>`.
 
 ## Spielentscheidungen
 
@@ -45,7 +45,7 @@ Dieser Plan baut auf `docs/plans/2026-12-18-auto-besitzer-aufknacken.md` auf. **
 |---|---|
 | `RuhrCity/RuhrCity.html` | Spielcode (letzter `<script>`-Block), gepatcht über den Arbeitsordner. |
 | `tests/police-owner-smoke.mjs` | Neuer Headless-Rauchtest: Garagen-Umschreiben, Vermisst-Meldung, Geschwindigkeitsfeld, Abfangpunkt, Blockaden, MP-Bit 256. |
-| `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/` | Temporärer Arbeitsordner: `head.html`, `game.js`, `tail.html`, `apply.mjs`, `build.mjs`, `split.mjs`, `patch-task2…6.mjs`. |
+| `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/` | Temporärer Arbeitsordner: `head.html`, `game.js`, `tail.html`, `apply.mjs`, `build.mjs`, `split.mjs`, `patch-task2…6.mjs`. |
 | `docs/plans/2026-12-18-polizei-blockaden-vermisste-autos.md` | Dieser Plan. |
 
 ---
@@ -53,8 +53,8 @@ Dieser Plan baut auf `docs/plans/2026-12-18-auto-besitzer-aufknacken.md` auf. **
 ### Task 1: Arbeitsordner mit Plan-1-Stand, Build und Rauchtest
 
 **Files:**
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/extract.mjs`
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/{split.mjs,build.mjs,apply.mjs,p1-patch-task2…5.mjs,head.html,game.js,tail.html}`
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/extract.mjs`
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/{split.mjs,build.mjs,apply.mjs,p1-patch-task2…5.mjs,head.html,game.js,tail.html}`
 - Create: `tests/police-owner-smoke.mjs`
 - Test: `tests/police-owner-smoke.mjs`
 
@@ -65,7 +65,7 @@ Dieser Plan baut auf `docs/plans/2026-12-18-auto-besitzer-aufknacken.md` auf. **
 - [ ] **Step 1: Arbeitsordner anlegen**
 
 ```bash
-mkdir -p "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei"
+mkdir -p "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei"
 ```
 
 - [ ] **Step 2: `extract.mjs` schreiben**
@@ -74,7 +74,7 @@ mkdir -p "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei"
 
 ```js
 import fs from 'node:fs'
-const MD='C:/Users/Julian/Documents/Mathe Interaktive Webseite/docs/plans/2026-12-18-auto-besitzer-aufknacken.md'
+const MD='<Projektordner>/docs/plans/2026-12-18-auto-besitzer-aufknacken.md'
 const md=fs.readFileSync(MD,'utf8')
 const ticks=String.fromCharCode(96).repeat(3)
 const blocks=[...md.matchAll(new RegExp(ticks+'js\\n([\\s\\S]*?)'+ticks,'g'))].map(m=>m[1])
@@ -88,7 +88,7 @@ console.log('Plan-1-Skripte extrahiert: '+names.join(', '))
 
 Run:
 ```bash
-cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && node extract.mjs && node split.mjs "C:/Users/Julian/Documents/Mathe Interaktive Webseite/RuhrCity/RuhrCity.html" && node p1-patch-task2.mjs && node p1-patch-task3.mjs && node p1-patch-task4.mjs && node p1-patch-task5.mjs && node --check game.js && node build.mjs && md5sum new.html
+cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && node extract.mjs && node split.mjs "<Projektordner>/RuhrCity/RuhrCity.html" && node p1-patch-task2.mjs && node p1-patch-task3.mjs && node p1-patch-task4.mjs && node p1-patch-task5.mjs && node --check game.js && node build.mjs && md5sum new.html
 ```
 Expected: `Plan-1-Skripte extrahiert: split.mjs, build.mjs, apply.mjs, smoke-plan1.mjs, p1-patch-task2.mjs, …`, `aufgeteilt: 25788992 + 619280 + 914`, `ok: 8 Aenderungen`, `ok: 6 Aenderungen`, `ok: 2 Aenderungen`, `ok: 8 Aenderungen`, `new.html gebaut: 26411665`, `39f63d6aa64ec9275c385a909c10cbff *new.html`.
 
@@ -282,13 +282,13 @@ function PAGE_CHECK() { return `(async()=>{
 
 - [ ] **Step 5: Rauchtest auf dem Ausgangsstand ausführen (muss fehlschlagen)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/police-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/police-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
 
 Expected: JSON mit `"regKind": "lockedcar"` (im Garagen-Auto gibt es noch kein `register`-Ziel), `"regOwner": "Altbesitzer"`, `"missingFlag": false`, `"caseMissing": false`, `"syncMissing": false`, `"fail": "playerVelocity is not defined"`, `"ok": false`, `exit=1`. Der Test erkennt, dass Umschreiben, Vermisst-Fall, Geschwindigkeitsfeld, Vorhersage und Blockaden fehlen.
 
 - [ ] **Step 6: Syntax prüfen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && node --check game.js && echo SYNTAX_OK`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && node --check game.js && echo SYNTAX_OK`
 
 Expected: `SYNTAX_OK`.
 
@@ -297,8 +297,8 @@ Expected: `SYNTAX_OK`.
 ### Task 2: Besitzer in der Garage umschreiben und Vermisst-Flag
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/game.js` (`car`, `interactionTarget`, `actOnTarget`, `toggleCar`, `lockpickTick`, `PM_CONTROLS`)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/patch-task2.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/game.js` (`car`, `interactionTarget`, `actOnTarget`, `toggleCar`, `lockpickTick`, `PM_CONTROLS`)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/patch-task2.mjs`
 
 **Interfaces:**
 - Consumes: `c.ownerName`, `c.locked`, `carOwnerLabel(c)` aus Plan 1; `inGarageInterior`, `lookingAt`, `msg`, `beep`, `mpSendAct`.
@@ -401,19 +401,19 @@ function interactionTarget(){`],
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task2.mjs && node patch-task2.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task2.mjs && node patch-task2.mjs`
 
 Expected: `DRY ok: 7 Aenderungen` und `ok: 7 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
 
 Expected: `new.html gebaut: …`, keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (Zwischenstand)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/police-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/police-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
 
 Expected: `"regKind": "register"`, `"regText": "Fahrzeug umschreiben · Besitzer: Altbesitzer → Du"`, `"regOwner": "Du"`, `"regUnlocked": true`, `"regMissingText": "Fahrzeug umschreiben · Besitzer: Zweitbesitzer → Du · vermisst"`, `"regCleared": true`, `"regOutside": true`, `"missingFlag": true`, `"caseMissing": false`, `"kA": null`, `"fail": "playerVelocity is not defined"`, `"ok": false`, `exit=1`. Umschreiben und Vermisst-Flag funktionieren; Polizei-Fall, Geschwindigkeit, Vorhersage und Blockaden fehlen noch.
 
@@ -422,8 +422,8 @@ Expected: `"regKind": "register"`, `"regText": "Fahrzeug umschreiben · Besitzer
 ### Task 3: Vermisstes Fahrzeug als Polizeifall und geschwindigkeitsabhängiges Suchfeld
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/game.js` (`policeCase`, `policeActiveCases`, `requestBackup`, `wantedTick`, `clearWantedState`, `clearPolice`, `policeCanIdentify`, `psAdvance`, `probReset`, `alertPolice`, `onOutfitChangeSeen`, `playerVelocity`/`samplePlayerDir`/`playerMotionDir`, `probSearchTick`, `buildSearchPlan`, `getSearchPlan`, `toggleCar`, `policeTick`, `drawBigMap`, HUD-Minikarte, `mpPoliceCaseSync`)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/patch-task3.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/game.js` (`policeCase`, `policeActiveCases`, `requestBackup`, `wantedTick`, `clearWantedState`, `clearPolice`, `policeCanIdentify`, `psAdvance`, `probReset`, `alertPolice`, `onOutfitChangeSeen`, `playerVelocity`/`samplePlayerDir`/`playerMotionDir`, `probSearchTick`, `buildSearchPlan`, `getSearchPlan`, `toggleCar`, `policeTick`, `drawBigMap`, HUD-Minikarte, `mpPoliceCaseSync`)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/patch-task3.mjs`
 
 **Interfaces:**
 - Consumes: `c.missing` aus Task 2, `c.netId`, `learnCar`, `makeProfile`, `probReset`/`psAdvance`, `reportCrime`/`requestBackup`, `driving`, `wanted`.
@@ -680,19 +680,19 @@ function samplePlayerDir(){`],
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task3.mjs && node patch-task3.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task3.mjs && node patch-task3.mjs`
 
 Expected: `DRY ok: 32 Aenderungen` und `ok: 32 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
 
 Expected: `new.html gebaut: …`, keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (Zwischenstand)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/police-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/police-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
 
 Expected: `"stoleEntered": true`, `"missingFlag": true`, `"caseMissing": true`, `"caseField": true`, `"caseEnded": true`, `"syncMissing": false`, `"spdB": 26`, `"kA": 0.65`, `"kB": 2`, `"aheadFast"` > `"aheadSlow"` + 2, `"fail": "policeInterceptTarget is not defined"`, `"ok": false`, `exit=1`. Vermisst-Fall und Geschwindigkeitsfeld funktionieren; Vorhersage, Blockaden und MP-Bit 256 fehlen noch.
 
@@ -701,8 +701,8 @@ Expected: `"stoleEntered": true`, `"missingFlag": true`, `"caseMissing": true`, 
 ### Task 4: Vorausschauende Verfolgung und vorgezogener Suchkordon
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/game.js` (`policeInterceptTarget` neu, `policeTick`-Sichtverfolgung, `buildSearchPlan`-Kordon)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/patch-task4.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/game.js` (`policeInterceptTarget` neu, `policeTick`-Sichtverfolgung, `buildSearchPlan`-Kordon)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/patch-task4.mjs`
 
 **Interfaces:**
 - Consumes: `playerVelocity()`, `driving`, `policeCase`/`cs`-Feld `f.speed`, `f.vehicle`, `f.hasDir`, `f.heading`, `TRAFFIC.nodes`, `WORLD_LIM`.
@@ -765,19 +765,19 @@ function policeSearchRadius(cs){`],
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task4.mjs && node patch-task4.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task4.mjs && node patch-task4.mjs`
 
 Expected: `DRY ok: 3 Aenderungen` und `ok: 3 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
 
 Expected: `new.html gebaut: …`, keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (Zwischenstand)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/police-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/police-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
 
 Expected: `"pvS": 20`, `"lead": 0.5`, `"predAhead": 10`, `"flankDx"` > 4, `"predAheadStop": 0`, `"syncMissing": false`, `"fail": "clearBlockades is not defined"`, `"ok": false`, `exit=1`. Vorhersage funktioniert; Blockaden und MP-Bit 256 fehlen noch.
 
@@ -786,8 +786,8 @@ Expected: `"pvS": 20`, `"lead": 0.5`, `"predAhead": 10`, `"flankDx"` > 4, `"pred
 ### Task 5: Polizei-Blockaden
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/game.js` (`blockades`, `pickBlockadeSpot`, `placeBlockade`, `removeBlockade`, `clearBlockades`, `policeBlockadesTick` neu; Aufruf in `policeTick`; `clearPolice`)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/patch-task5.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/game.js` (`blockades`, `pickBlockadeSpot`, `placeBlockade`, `removeBlockade`, `clearBlockades`, `policeBlockadesTick` neu; Aufruf in `policeTick`; `clearPolice`)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/patch-task5.mjs`
 
 **Interfaces:**
 - Consumes: `TRAFFIC.nodes` (`edges[].to/dx/dz/len`, `n.hw`), `roadAt`, `addBox`, `box`, `group`, `mesh`, `cube`, `car(x,z,0,'police')`, `refreshCarHitbox`, `freeSpokes`, `obstacles`, `cars`, `people`, `playerVelocity()`, `policeCase.flight`, `yaw`, `wanted`.
@@ -904,19 +904,19 @@ function policeTick(dt){`],
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task5.mjs && node patch-task5.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task5.mjs && node patch-task5.mjs`
 
 Expected: `DRY ok: 3 Aenderungen` und `ok: 3 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
 
 Expected: `new.html gebaut: …`, keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (Zwischenstand)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/police-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/police-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
 
 Expected: `"blockadePlaced": true`, `"blockadeCount": 2`, `"blockadeOnRoad": true`, `"blockadeBoxes": 4`, `"blockadeBoxInObs": true`, `"blockadeCar": true`, `"clearEmpty": true`, `"clearedByPolice": true`, `"spotOk": true`, `"spotTargetSlow": 32`, `"spotTargetFast": 110`, `"syncMissing": false`, `"ok": false`, `exit=1`. Einzelspieler ist vollständig; nur MP-Bit 256 fehlt noch.
 
@@ -925,8 +925,8 @@ Expected: `"blockadePlaced": true`, `"blockadeCount": 2`, `"blockadeOnRoad": tru
 ### Task 6: Mehrspieler – Besitzer umschreiben, Vermisst-Bit und Remote-Vermisstfall
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/game.js` (`mpBuildWorld`, `mpApplyWorld`, `mpMakeCarGhost`, `mpHostApplyAct`, `mpHostRegisterCar` neu, `mpHostCarUnlock`, `mpHostCarEnter`, `mpGuestCarTake`, `mpPoliceCaseSync`)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/patch-task6.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/game.js` (`mpBuildWorld`, `mpApplyWorld`, `mpMakeCarGhost`, `mpHostApplyAct`, `mpHostRegisterCar` neu, `mpHostCarUnlock`, `mpHostCarEnter`, `mpGuestCarTake`, `mpPoliceCaseSync`)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/patch-task6.mjs`
 
 **Interfaces:**
 - Consumes: `c.missing`, `c.ownerName`, `garageRegisterTarget`/`actOnTarget`-Geisterzweig aus Task 2 (`{a:'registerCar',id}`), `mpSendAct`, `mpTakenCars`, `r.drive` (`{t,c,id,x,z,a,s}`), `policeExtraCases`, `probReset`, `policeDropCase`.
@@ -1079,19 +1079,19 @@ function mpHostCarUnlock(g,id){
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task6.mjs && node patch-task6.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && DRY=1 node patch-task6.mjs && node patch-task6.mjs`
 
 Expected: `DRY ok: 9 Aenderungen` und `ok: 9 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" && node --check game.js && node build.mjs`
 
 Expected: `new.html gebaut: …`, keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (muss jetzt bestehen)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/police-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/police-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/new.html"; echo "exit=$?"`
 
 Expected: `"regKind": "register"`, `"regCleared": true`, `"missingFlag": true`, `"caseMissing": true`, `"caseEnded": true`, `"syncMissing": true`, `"spdB": 26`, `"aheadFast": 37.11`, `"predAhead": 10`, `"blockadeCount": 2`, `"clearEmpty": true`, `"clearedByPolice": true`, `"spotOk": true`, `"errs": []`, `"ok": true`, `exit=0`.
 
@@ -1120,27 +1120,27 @@ Prüfe diese Punkte in `game.js`:
 - [ ] **Step 1: Gebaute Datei einspielen und Physik-Block prüfen**
 
 ```bash
-cp "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei/new.html" "C:/Users/Julian/Documents/Mathe Interaktive Webseite/RuhrCity/RuhrCity.html"
-cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && md5sum RuhrCity/RuhrCity.html && awk '/\/\/ <<< CAR PHYSICS/,/\/\/ CAR PHYSICS >>>/' RuhrCity/RuhrCity.html | md5sum
+cp "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei/new.html" "<Projektordner>/RuhrCity/RuhrCity.html"
+cd "<Projektordner>" && md5sum RuhrCity/RuhrCity.html && awk '/\/\/ <<< CAR PHYSICS/,/\/\/ CAR PHYSICS >>>/' RuhrCity/RuhrCity.html | md5sum
 ```
 Expected: Datei-MD5 `3a517ca606c938035d1cee4deb359141` (bzw. neuer MD5 nach Task 6-Build), Physik-Block `409e02767df491d5d4d8cfe802dff901`.
 
 - [ ] **Step 2: Physiktest ausführen**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/ruhrcity-physics.test.mjs 2>&1 | grep -E "^ℹ (pass|fail)"`
+Run: `cd "<Projektordner>" && node tests/ruhrcity-physics.test.mjs 2>&1 | grep -E "^ℹ (pass|fail)"`
 
 Expected: `pass 14`, `fail 0`.
 
 - [ ] **Step 3: Beide Rauchtests auf der Projektdatei ausführen**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/police-owner-smoke.mjs | grep -E '"ok"|"errs"|"blockadeCount"|"regKind"'; echo "exit=$?"; node tests/car-owner-smoke.mjs | grep -E '"ok"|"errs"|"syncLock"|"driving"'; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/police-owner-smoke.mjs | grep -E '"ok"|"errs"|"blockadeCount"|"regKind"'; echo "exit=$?"; node tests/car-owner-smoke.mjs | grep -E '"ok"|"errs"|"syncLock"|"driving"'; echo "exit=$?"`
 
 Expected: Polizei/Besitzer-Smoke `"regKind": "register"`, `"blockadeCount": 2`, `"errs": []`, `"ok": true`, `exit=0`; Besitzer/Aufknacken-Smoke `"driving": true`, `"syncLock": true`, `"errs": []`, `"ok": true`, `exit=0`.
 
 - [ ] **Step 4: Hochladen (Projektweg: Litterbox + GitHub-Workflow `sync.yml`)**
 
 ```bash
-cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite"
+cd "<Projektordner>"
 md5sum RuhrCity/RuhrCity.html
 git hash-object RuhrCity/RuhrCity.html
 wc -c < RuhrCity/RuhrCity.html
@@ -1151,7 +1151,7 @@ Dann den Workflow `sync.yml` im Repo `DerSchmongole/ruhrcity` (Branch `main`) mi
 
 - [ ] **Step 5: Aufräumen**
 
-Run: `rm -rf "C:/Users/Julian/AppData/Local/Temp/ruhr-polizei" "C:/Users/Julian/AppData/Local/Temp/ruhr-police-smoke-profile"`
+Run: `rm -rf "<Benutzerprofil>/AppData/Local/Temp/ruhr-polizei" "<Benutzerprofil>/AppData/Local/Temp/ruhr-police-smoke-profile"`
 
 Expected: temporärer Arbeitsordner und Chrome-Profil sind gelöscht.
 

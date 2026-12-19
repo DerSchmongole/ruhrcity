@@ -38,7 +38,7 @@
 |---|---|
 | `RuhrCity/RuhrCity.html` | Spielcode (letzter `<script>`-Block): Besitzer, Schloss, Aufknacken, MP-Sync. Wird über den Arbeitsordner gepatcht. |
 | `tests/car-owner-smoke.mjs` | Neuer Headless-Rauchtest (Node + Chrome): Besitzer, verschlossenes Ziel, Aufknacken, Einsteigen, Snapshot. |
-| `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/` | Temporärer Arbeitsordner: `head.html`, `game.js`, `tail.html`, `apply.mjs`, `build.mjs`, `patch-taskN.mjs`. |
+| `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/` | Temporärer Arbeitsordner: `head.html`, `game.js`, `tail.html`, `apply.mjs`, `build.mjs`, `patch-taskN.mjs`. |
 | `docs/plans/2026-12-18-auto-besitzer-aufknacken.md` | Dieser Plan. |
 
 ---
@@ -46,9 +46,9 @@
 ### Task 1: Arbeitsordner, Build-Skript und Rauchtest anlegen
 
 **Files:**
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/split.mjs`
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/build.mjs`
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/apply.mjs`
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/split.mjs`
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/build.mjs`
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/apply.mjs`
 - Create: `tests/car-owner-smoke.mjs`
 
 **Interfaces:**
@@ -58,7 +58,7 @@
 - [ ] **Step 1: Arbeitsordner anlegen und `split.mjs` schreiben**
 
 ```bash
-mkdir -p "C:/Users/Julian/AppData/Local/Temp/ruhr-lock"
+mkdir -p "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock"
 ```
 
 `split.mjs`:
@@ -79,7 +79,7 @@ console.log('aufgeteilt:',i,'+',close-i,'+',s.length-close)
 
 - [ ] **Step 2: Spielcode aufteilen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && node split.mjs "C:/Users/Julian/Documents/Mathe Interaktive Webseite/RuhrCity/RuhrCity.html" && ls -la`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && node split.mjs "<Projektordner>/RuhrCity/RuhrCity.html" && ls -la`
 Expected: `head.html`, `game.js` (ca. 619.000 Zeichen), `tail.html` werden angelegt.
 
 - [ ] **Step 3: `build.mjs` schreiben**
@@ -213,12 +213,12 @@ function PAGE_CHECK() { return `(async()=>{
 
 - [ ] **Step 6: Rauchtest auf dem unveränderten Stand ausführen (muss fehlschlagen)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/car-owner-smoke.mjs; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/car-owner-smoke.mjs; echo "exit=$?"`
 Expected: JSON mit `"cars": 41`, `"lockedOwned": 0`, `"ok": false`, `"fail": "kein verschlossenes Auto mit Besitzer anvisierbar"`; `exit=1`. Der Test erkennt also korrekt, dass Besitzer und Schlösser fehlen.
 
 - [ ] **Step 7: Baseline bauen und Syntax prüfen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && node build.mjs && node --check game.js && echo SYNTAX_OK`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && node build.mjs && node --check game.js && echo SYNTAX_OK`
 Expected: `new.html gebaut: …` und `SYNTAX_OK`.
 
 ---
@@ -226,8 +226,8 @@ Expected: `new.html gebaut: …` und `SYNTAX_OK`.
 ### Task 2: Besitzer und Schloss am Auto (Datenmodell)
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/game.js` (Funktionen `car`, `parkAtBay`, `parkedResetTick`, `npcTrySpawn`, `npcCreateDriverTask`, `npcCarTaskTick`, `initNpcTraffic`)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/patch-task2.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/game.js` (Funktionen `car`, `parkAtBay`, `parkedResetTick`, `npcTrySpawn`, `npcCreateDriverTask`, `npcCarTaskTick`, `initNpcTraffic`)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/patch-task2.mjs`
 
 **Interfaces:**
 - Consumes: `apply.mjs` (`patch`) aus Task 1; vorhandene Funktionen `npcNewName()`, `PARKED_CARS`, `parkedResetTick()`.
@@ -275,17 +275,17 @@ fistsMode=true;equip(0)`]
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task2.mjs && node patch-task2.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task2.mjs && node patch-task2.mjs`
 Expected: `DRY ok: 8 Aenderungen` und `ok: 8 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
 Expected: keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (Zwischenstand)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/car-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/car-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
 Expected: `"lockedOwned": 36` (mindestens größer als 0), `"ok": false`, `exit=1`. Die Autos haben jetzt Besitzer und Schlösser, aber die Interaktion fehlt noch (kommt in Task 3 und 4).
 
 ---
@@ -293,8 +293,8 @@ Expected: `"lockedOwned": 36` (mindestens größer als 0), `"ok": false`, `exit=
 ### Task 3: Verschlossenes Auto anvisieren, Hinweis und F-Sperre
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/game.js` (`interactionTarget`, `actOnTarget`, `handleMainInteract`, `toggleCar`, `PM_CONTROLS`)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/patch-task3.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/game.js` (`interactionTarget`, `actOnTarget`, `handleMainInteract`, `toggleCar`, `PM_CONTROLS`)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/patch-task3.mjs`
 
 **Interfaces:**
 - Consumes: `c.locked`, `c.ownerName` aus Task 2.
@@ -364,17 +364,17 @@ function interactionTarget(){`],
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task3.mjs && node patch-task3.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task3.mjs && node patch-task3.mjs`
 Expected: `DRY ok: 6 Aenderungen` und `ok: 6 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
 Expected: keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (Zwischenstand)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/car-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/car-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
 Expected: `"aimKind": "lockedcar"`, `"aimText": "Auto von … · verschlossen · F halten zum Aufknacken"`, `"aimAwayKind": null`, `"shortHoldLocked": true`, `"unlocked": false`, `"ok": false`, `exit=1`. F hält 3 s, knackt aber noch nicht auf (kommt in Task 4).
 
 ---
@@ -382,8 +382,8 @@ Expected: `"aimKind": "lockedcar"`, `"aimText": "Auto von … · verschlossen ·
 ### Task 4: Aufknacken mit F (Halten, Fortschritt, Meldung, Straftat)
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/game.js` (`lockpickTick` neu, Aufruf in `tick`)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/patch-task4.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/game.js` (`lockpickTick` neu, Aufruf in `tick`)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/patch-task4.mjs`
 
 **Interfaces:**
 - Consumes: `lockpick`, `LOCKPICK_TIME`, `carOwnerLabel`, `interactionTarget()` (Art `lockedcar`), `keys.KeyF`, `reportCrime(points,reason,x,z)`, `beep`, `msg`.
@@ -429,17 +429,17 @@ function garageRepairText(c){`],
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task4.mjs && node patch-task4.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task4.mjs && node patch-task4.mjs`
 Expected: `DRY ok: 2 Aenderungen` und `ok: 2 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
 Expected: keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (Zwischenstand)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/car-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/car-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
 Expected: `"shortHoldLocked": true`, `"unlocked": true`, `"afterKind": "car"`, `"driving": true`, `"exited": true`, `"syncLock": false`, `"ok": false`, `exit=1`. Einzelspieler funktioniert; nur der Multiplayer-Snapshot fehlt noch (Task 5).
 
 ---
@@ -447,8 +447,8 @@ Expected: `"shortHoldLocked": true`, `"unlocked": true`, `"afterKind": "car"`, `
 ### Task 5: Mehrspieler – Schloss und Besitzer für alle
 
 **Files:**
-- Modify: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/game.js` (`mpBuildWorld`, `mpApplyWorld`, `mpMakeCarGhost`, `mpHostApplyAct`, `mpHostCarEnter`, `mpHostCarExit`, `mpGuestCarTake`, `mpHostCarUnlock` neu)
-- Create: `C:/Users/Julian/AppData/Local/Temp/ruhr-lock/patch-task5.mjs`
+- Modify: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/game.js` (`mpBuildWorld`, `mpApplyWorld`, `mpMakeCarGhost`, `mpHostApplyAct`, `mpHostCarEnter`, `mpHostCarExit`, `mpGuestCarTake`, `mpHostCarUnlock` neu)
+- Create: `<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/patch-task5.mjs`
 
 **Interfaces:**
 - Consumes: `c.locked`, `c.ownerName`, `lockpickTick` (Gast-Zweig sendet `{a:'unlockCar',id}`), `mpSendAct`, `mpRemotes`, `mpWorldDirty`, `mpGhostCars`.
@@ -500,17 +500,17 @@ function mpHostCarEnter(g,id){`],
 
 - [ ] **Step 2: Patch ausführen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task5.mjs && node patch-task5.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && DRY=1 node patch-task5.mjs && node patch-task5.mjs`
 Expected: `DRY ok: 8 Aenderungen` und `ok: 8 Aenderungen`.
 
 - [ ] **Step 3: Syntax prüfen und bauen**
 
-Run: `cd "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
+Run: `cd "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" && node --check game.js && node build.mjs`
 Expected: keine Syntaxfehler.
 
 - [ ] **Step 4: Rauchtest ausführen (muss jetzt bestehen)**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/car-owner-smoke.mjs "C:/Users/Julian/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/car-owner-smoke.mjs "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/new.html"; echo "exit=$?"`
 Expected: `"unlocked": true`, `"driving": true`, `"exited": true`, `"syncLock": true`, `"errs": []`, `"ok": true`, `exit=0`.
 
 - [ ] **Step 5: Theorie-Check Mehrspieler (Code lesen, keine weiteren Tests)**
@@ -538,28 +538,28 @@ Prüfe diese Punkte in `game.js`:
 - [ ] **Step 1: Gebaute Datei einspielen**
 
 ```bash
-cp "C:/Users/Julian/AppData/Local/Temp/ruhr-lock/new.html" "C:/Users/Julian/Documents/Mathe Interaktive Webseite/RuhrCity/RuhrCity.html"
+cp "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock/new.html" "<Projektordner>/RuhrCity/RuhrCity.html"
 ```
 
 - [ ] **Step 2: Fahrphysik-Block prüfen**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && awk '/\/\/ <<< CAR PHYSICS/,/\/\/ CAR PHYSICS >>>/' RuhrCity/RuhrCity.html | md5sum`
+Run: `cd "<Projektordner>" && awk '/\/\/ <<< CAR PHYSICS/,/\/\/ CAR PHYSICS >>>/' RuhrCity/RuhrCity.html | md5sum`
 Expected: `409e02767df491d5d4d8cfe802dff901`.
 
 - [ ] **Step 3: Physiktest ausführen**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/ruhrcity-physics.test.mjs 2>&1 | grep -E "^ℹ (pass|fail)"`
+Run: `cd "<Projektordner>" && node tests/ruhrcity-physics.test.mjs 2>&1 | grep -E "^ℹ (pass|fail)"`
 Expected: `pass 14`, `fail 0`.
 
 - [ ] **Step 4: Rauchtest auf der Projektdatei ausführen**
 
-Run: `cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite" && node tests/car-owner-smoke.mjs; echo "exit=$?"`
+Run: `cd "<Projektordner>" && node tests/car-owner-smoke.mjs; echo "exit=$?"`
 Expected: `"cars": 41`, `"lockedOwned"` > 0, `"syncLock": true`, `"errs": []`, `"ok": true`, `exit=0`.
 
 - [ ] **Step 5: Hochladen (Projektweg: Litterbox + GitHub-Workflow `sync.yml`)**
 
 ```bash
-cd "C:/Users/Julian/Documents/Mathe Interaktive Webseite"
+cd "<Projektordner>"
 md5sum RuhrCity/RuhrCity.html
 git hash-object RuhrCity/RuhrCity.html
 wc -c < RuhrCity/RuhrCity.html
@@ -570,7 +570,7 @@ Dann den Workflow `sync.yml` im Repo `DerSchmongole/ruhrcity` (Branch `main`) mi
 
 - [ ] **Step 6: Aufräumen**
 
-Run: `rm -rf "C:/Users/Julian/AppData/Local/Temp/ruhr-lock" "C:/Users/Julian/AppData/Local/Temp/ruhr-lock-smoke-profile"`
+Run: `rm -rf "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock" "<Benutzerprofil>/AppData/Local/Temp/ruhr-lock-smoke-profile"`
 Expected: temporärer Arbeitsordner und Chrome-Profil sind gelöscht.
 
 ---
