@@ -10,6 +10,7 @@ import {
   projectOnPolyline,
   layerElevation,
 } from './network-types.js'
+import { createWidthModel, getLaneSurface, sampleLaneSurface } from './width-model.js'
 
 function asList(source, getter) {
   if (source instanceof Map) return [...source.values()]
@@ -28,17 +29,33 @@ function getCollections(network) {
   }
 }
 
-function laneCollisionWidth(lane, road) {
-  if (lane.intersectionId) return 2.3
-  if (road && Number.isFinite(road.width) && Number.isInteger(road.laneCount) && road.laneCount > 0) {
-    return Math.max(0.5, road.width / road.laneCount)
-  }
-  return 2.5
-}
-
 export class NetworkCollisionData {
-  constructor(network) {
+  constructor(network, options = {}) {
     const { nodes, roads, lanes, connections, intersections } = getCollections(network)
+    // G1-A2b fail-closed: Netz-, Options- und Modellmodus duerfen sich nicht
+    // widersprechen (insbesondere kein stiller Legacy-Downgrade eines
+    // Strict-Netzes durch ein uebergebenes Legacy-Modell).
+    const netMode = network?.widthMode
+    if (netMode !== undefined && netMode !== 'legacy' && netMode !== 'strict') {
+      throw new TypeError('NetworkCollisionData: unbekannter widthMode "' + String(netMode) + '"')
+    }
+    if (options.widthMode !== undefined && options.widthMode !== 'legacy' && options.widthMode !== 'strict') {
+      throw new TypeError('NetworkCollisionData: unbekannter widthMode "' + String(options.widthMode) + '"')
+    }
+    if (options.widthModel && options.widthModel.mode !== 'legacy' && options.widthModel.mode !== 'strict') {
+      throw new TypeError('NetworkCollisionData: unbekannter widthMode "' + String(options.widthModel.mode) + '"')
+    }
+    const modes = [netMode, options.widthMode, options.widthModel?.mode].filter(mode => mode !== undefined)
+    if (new Set(modes).size > 1) {
+      throw new Error('NetworkCollisionData: widthMode-Quellen widersprechen sich (' + modes.join(' vs. ') + ')')
+    }
+    const widthMode = modes[0] ?? 'legacy'
+    if (options.widthModel) {
+      this._widthModel = options.widthModel
+    } else {
+      this._widthModel = createWidthModel(network, { mode: widthMode })
+    }
+    this.widthMode = widthMode
     const roadById = new Map(roads.map(r => [r.id, r]))
     const laneList = []
     const laneById = new Map()
@@ -46,6 +63,8 @@ export class NetworkCollisionData {
 
     for (const lane of lanes) {
       const road = roadById.get(lane.roadId)
+      const surface = getLaneSurface(this._widthModel, lane.id)
+      if (!surface) throw new Error('NetworkCollisionData: WidthModel liefert keine Spuroberflaeche fuer "' + lane.id + '"')
       const entry = {
         laneId: lane.id,
         roadId: lane.roadId,
@@ -57,7 +76,14 @@ export class NetworkCollisionData {
         oneWay: !!(road && road.oneWay),
         roadType: road ? road.type : null,
         speedLimit: lane.speedLimit,
-        width: laneCollisionWidth(lane, road),
+        // G1-A2b: Breite kommt aus dem WidthModel-Profil. width bleibt als
+        // Broad-Phase-Maximalbreite erhalten; die Narrow-Phase sampelt an s.
+        width: surface.maxWidthM,
+        minWidth: surface.minWidthM,
+        maxWidth: surface.maxWidthM,
+        resolved: surface.resolved,
+        role: surface.role,
+        provenance: surface.provenance,
         length: lane.length,
         direction: lane.direction ? { x: lane.direction.x, z: lane.direction.z } : { x: 0, z: 1 },
         centerline: Array.isArray(lane.polyline) ? lane.polyline.map(p => ({ x: p.x, z: p.z })) : [],
@@ -129,6 +155,12 @@ export class NetworkCollisionData {
     return this._laneById.get(laneId) || null
   }
 
+  _widthAt(lane, s) {
+    const len = Math.max(0, Number.isFinite(lane.length) ? lane.length : 0)
+    const clamped = Math.max(0, Math.min(len, Number.isFinite(s) ? s : 0))
+    return sampleLaneSurface(this._widthModel, lane.laneId, clamped).widthM
+  }
+
   getLanesOnLayer(layer) {
     return this.lanes.filter(l => l.layer === layer)
   }
@@ -140,7 +172,8 @@ export class NetworkCollisionData {
     for (const lane of this.lanes) {
       if (lane.layer !== layer || lane.centerline.length === 0) continue
       const proj = projectOnPolyline(point, lane.centerline)
-      if (proj && proj.distance <= lane.width / 2 + margin) out.push(lane)
+      if (!proj || proj.distance > lane.width / 2 + margin) continue
+      if (proj.distance <= this._widthAt(lane, proj.s) / 2 + margin) out.push(lane)
     }
     return out
   }
@@ -199,6 +232,7 @@ export class NetworkCollisionData {
       if (lane.centerline.length === 0) continue
       const proj = projectOnPolyline(point, lane.centerline)
       if (!proj || proj.distance > lane.width / 2 + margin) continue
+      if (proj.distance > this._widthAt(lane, proj.s) / 2 + margin) continue
       const laneY = this.getLaneElevationAt(lane.laneId, proj.s)
       if (yGiven && Math.abs(point.y - laneY) > verticalTolerance) continue
       out.push({ ...lane, laneY, verticalDistance: yGiven ? Math.abs(point.y - laneY) : 0, projectedS: proj.s })
@@ -289,6 +323,6 @@ export function overlap3D(a, b, options = {}) {
   }
 }
 
-export function buildCollisionData(network) {
-  return new NetworkCollisionData(network)
+export function buildCollisionData(network, options = {}) {
+  return new NetworkCollisionData(network, options)
 }

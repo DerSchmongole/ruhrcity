@@ -119,6 +119,57 @@ try {
   // -------------------------------------------------------------------------
   await navigate(base + 'RuhrCity.html')
   await waitFor('!!(window.__ruhrDebug && window.__RUHR_MAP__ && window.__RUHR_MAP__.installed && document.getElementById("start") && !document.getElementById("start").disabled)', 90000, 'Startmenue geladen')
+  // Neuer Startbildschirm: Hauptmenue (Singleplayer / Multiplayer / Einstellungen),
+  // organische Stadt 1.0.0 ist beim frischen Start vorgewaehlt.
+  const homeInitial = await evaluate(`(()=>{
+    const m=window.__RUHR_MAP__;
+    const home=document.getElementById('startHome'), setup=document.getElementById('startSetup'), settings=document.getElementById('startSettings');
+    const sel=m.getSelection();
+    const out={
+      step:m.getStep(), homeVisible:!!home&&!home.hidden, setupHidden:!!setup&&setup.hidden, settingsHidden:!!settings&&settings.hidden,
+      homeButtons:[...document.querySelectorAll('#startHome .homeBtn b')].map(b=>b.textContent),
+      selection:{kind:sel.kind,name:sel.name,variant:sel.variant,seed:sel.seed,mapSize:sel.mapSize},
+      startText:document.getElementById('start').textContent,
+      startDisabled:document.getElementById('start').disabled,
+      search:location.search
+    };
+    document.getElementById('homeSettings').click();
+    const qBtns=[...document.querySelectorAll('#startSettings .setOpt[data-q]')];
+    const qBefore=qBtns.find(b=>b.classList.contains('active'))?.dataset.q||null;
+    const qTarget=qBefore==='0'?'1':'0';
+    const qualityBefore=document.getElementById('qualityText').textContent;
+    qBtns.find(b=>b.dataset.q===qTarget)?.click();
+    const qAfter=qBtns.find(b=>b.classList.contains('active'))?.dataset.q||null;
+    const qualityAfter=document.getElementById('qualityText').textContent;
+    qBtns.find(b=>b.dataset.q===qBefore)?.click();
+    const qualityRestored=document.getElementById('qualityText').textContent;
+    const soundBtn=document.getElementById('startSoundBtn'), sound=document.getElementById('sound');
+    const offBefore=sound.classList.contains('off');
+    const soundLabelBefore=soundBtn.textContent;
+    soundBtn.click();
+    const offAfter=sound.classList.contains('off');
+    const soundLabelAfter=soundBtn.textContent;
+    soundBtn.click();
+    const offRestored=sound.classList.contains('off');
+    out.settings={settingsOpen:!settings.hidden, homeHidden:home.hidden, qCount:qBtns.length, qBefore, qTarget, qAfter, qualityBefore, qualityAfter, qualityRestored, offBefore, offAfter, offRestored, soundLabelBefore, soundLabelAfter};
+    document.getElementById('settingsBack').click();
+    out.afterBack={step:m.getStep(), homeVisible:!home.hidden, settingsHidden:settings.hidden};
+    document.getElementById('homeSolo').click();
+    out.afterSolo={step:m.getStep(), homeHidden:home.hidden, setupVisible:!setup.hidden, title:document.getElementById('setupTitle').textContent, note:document.getElementById('setupNote').textContent};
+    return out;
+  })()`)
+  report.checks.homeInitial = homeInitial
+  const hs = homeInitial.settings
+  if (homeInitial.step !== 'home' || !homeInitial.homeVisible || !homeInitial.setupHidden || !homeInitial.settingsHidden || homeInitial.homeButtons.join('|') !== 'Singleplayer|Multiplayer|Einstellungen' || homeInitial.selection.kind !== 'organic' || homeInitial.selection.variant !== 'metropolis' || homeInitial.selection.seed !== 71023 || homeInitial.selection.name !== 'Ruhr-Metropole' || !homeInitial.startText.includes('ORGANISCHE STADT') || homeInitial.startDisabled || homeInitial.search !== '') {
+    throw new Error('Hauptmenue ungueltig: ' + JSON.stringify(homeInitial))
+  }
+  if (!hs.settingsOpen || !hs.homeHidden || hs.qCount !== 3 || hs.qAfter !== hs.qTarget || hs.qualityAfter === hs.qualityBefore || hs.qualityRestored !== hs.qualityBefore || hs.offAfter === hs.offBefore || hs.offRestored !== hs.offBefore || hs.soundLabelAfter === hs.soundLabelBefore) {
+    throw new Error('Einstellungen im Startmenue ungueltig: ' + JSON.stringify(hs))
+  }
+  if (homeInitial.afterBack.step !== 'home' || !homeInitial.afterBack.homeVisible || !homeInitial.afterBack.settingsHidden || homeInitial.afterSolo.step !== 'setup' || !homeInitial.afterSolo.homeHidden || !homeInitial.afterSolo.setupVisible || !homeInitial.afterSolo.title.includes('Singleplayer') || !homeInitial.afterSolo.note.includes('Organische Stadt')) {
+    throw new Error('Schrittwechsel im Startmenue ungueltig: ' + JSON.stringify(homeInitial))
+  }
+
   const menuInitial = await evaluate(`(()=>{
     const m=window.__RUHR_MAP__; const p=m.getPreview(); const c=document.getElementById('mapPreview');
     const legacyBtn=document.querySelector('.mapOpt[data-map="legacy"]');
@@ -133,6 +184,7 @@ try {
       startText:document.getElementById('start').textContent,
       startDisabled:document.getElementById('start').disabled,
       mapParamsHidden:document.getElementById('mapParams').hidden,
+      step:document.getElementById('startSetup').hidden?'hidden':'setup',
       renderProbe:(()=>{try{renderer.render(scene,camera);const i=renderer.info.render;return {calls:i.calls,tris:Math.round(i.triangles)}}catch(e){return {error:String(e)}}})()
     };
   })()`)
@@ -195,9 +247,9 @@ try {
   await evaluate('document.getElementById("pmMap").click(); true')
   await reloaded
   await waitFor('!!(window.__RUHR_MAP__ && window.__ruhrDebug && document.getElementById("start") && !document.getElementById("start").disabled)', 90000, 'Startmenue nach Map-Wechsel')
-  const afterSwitchToMenu = await evaluate(`({kind:window.__RUHR_MAP__.getSelection().kind, running:window.__ruhrDebug.running, search:location.search, startHidden:document.getElementById('screen').hidden})`)
+  const afterSwitchToMenu = await evaluate(`({kind:window.__RUHR_MAP__.getSelection().kind, running:window.__ruhrDebug.running, search:location.search, startHidden:document.getElementById('screen').hidden, step:window.__RUHR_MAP__.getStep(), homeVisible:!document.getElementById('startHome').hidden, setupHidden:document.getElementById('startSetup').hidden})`)
   report.checks.returnToMenu = afterSwitchToMenu
-  if (afterSwitchToMenu.kind !== 'legacy' || afterSwitchToMenu.running !== false || !afterSwitchToMenu.search.includes('mapMenu=1')) {
+  if (afterSwitchToMenu.kind !== 'legacy' || afterSwitchToMenu.running !== false || !afterSwitchToMenu.search.includes('mapMenu=1') || afterSwitchToMenu.step !== 'home' || !afterSwitchToMenu.homeVisible || !afterSwitchToMenu.setupHidden) {
     throw new Error('Rueckkehr ins Startmenue fehlgeschlagen: ' + JSON.stringify(afterSwitchToMenu))
   }
   await collectErrors('menu-return')
@@ -205,6 +257,11 @@ try {
   // Organische Karte im Startmenue waehlen, Parameter/Seed/Vorschau pruefen
   const organicMenu = await evaluate(`(async()=>{
     const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const home=document.getElementById('startHome'), setup=document.getElementById('startSetup');
+    const homeVisibleBefore=!home.hidden;
+    const stepBefore=window.__RUHR_MAP__.getStep();
+    document.getElementById('homeSolo').click();
+    const setupVisible=!setup.hidden && home.hidden;
     document.querySelector('.mapOpt[data-map="organic"]').click();
     const m=window.__RUHR_MAP__;
     let end=performance.now()+12000;
@@ -223,7 +280,10 @@ try {
       mapParamsHidden:document.getElementById('mapParams').hidden,
       inputCount:document.querySelectorAll('#mapParams input').length,
       search:location.search,
-      startText:document.getElementById('start').textContent
+      startText:document.getElementById('start').textContent,
+      homeVisibleBefore, setupVisible, stepBefore, stepAfter:window.__RUHR_MAP__.getStep(),
+      setupTitle:document.getElementById('setupTitle').textContent,
+      setupNote:document.getElementById('setupNote').textContent
     };
     // Varianten-/Seed-Wechsel ueber die UI-API
     m.setSelection({kind:'organic',variant:'gardenCity',seed:4242});
@@ -240,7 +300,7 @@ try {
     return out;
   })()`)
   report.checks.organicMenu = organicMenu
-  if (organicMenu.selection.kind !== 'organic' || organicMenu.selection.variant !== 'metropolis' || organicMenu.preview.roads < 100 || organicMenu.preview.garages < 2 || organicMenu.mapParamsHidden || organicMenu.inputCount < 10 || organicMenu.afterVariant.variant !== 'gardenCity' || organicMenu.afterVariant.seed !== 4242 || !organicMenu.afterVariant.search.includes('variant=gardenCity') || organicMenu.finalSelection.variant !== 'metropolis') {
+  if (!organicMenu.homeVisibleBefore || organicMenu.stepBefore !== 'home' || !organicMenu.setupVisible || organicMenu.stepAfter !== 'setup' || !organicMenu.setupTitle.includes('Singleplayer') || !organicMenu.setupNote.includes('Organische Stadt') || organicMenu.selection.kind !== 'organic' || organicMenu.selection.variant !== 'metropolis' || organicMenu.preview.roads < 100 || organicMenu.preview.garages < 2 || organicMenu.mapParamsHidden || organicMenu.inputCount < 10 || organicMenu.afterVariant.variant !== 'gardenCity' || organicMenu.afterVariant.seed !== 4242 || !organicMenu.afterVariant.search.includes('variant=gardenCity') || organicMenu.finalSelection.variant !== 'metropolis' || !organicMenu.startTextFinal.includes('ORGANISCHE STADT')) {
     throw new Error('Organische Map-Auswahl im Startmenue ungueltig: ' + JSON.stringify(organicMenu))
   }
 
@@ -271,6 +331,9 @@ try {
       render:t.render, diagnostics:v.getDiagnostics(true)?{healthy:v.getDiagnostics().healthy, summary:v.getDiagnostics().summary}:null,
       deadlocks:v.getDeadlockAnalysis(true)?v.getDeadlockAnalysis().summary:null,
       debugEnabled:dbg.enabled,
+      playMode:t.playMode, driving:v.isDriving(), player:t.player, playerState:v.getPlayerState(),
+      driveButton:[...document.querySelectorAll('#panel button')].find(b=>b.textContent==='Fahren beenden'||b.textContent==='Selbst fahren')?.textContent||null,
+      driveHudHidden:document.querySelector('.drive-hud')?document.querySelector('.drive-hud').hidden:null,
       search:location.search,
       errors:window.__phase8Errors.slice()
     };
@@ -280,9 +343,64 @@ try {
     vehicles: viewerInitial.vehicles, fps: viewerInitial.fps, stepMsAvg: viewerInitial.stepMsAvg, stepMsMax: viewerInitial.stepMsMax,
     renderCalls: viewerInitial.render.calls, triangles: viewerInitial.render.triangles,
   }
-  if (!viewerInitial.ready || viewerInitial.map.kind !== 'organic' || viewerInitial.map.variant !== 'metropolis' || viewerInitial.vehicles !== 100 || !viewerInitial.cityValid || viewerInitial.roads < 100 || viewerInitial.lanes < 1000 || viewerInitial.garages < 2 || viewerInitial.parkingSpots < 20 || viewerInitial.signals.heads < 1 || !viewerInitial.linkHref?.includes('RuhrCity.html?mapMenu=1') || viewerInitial.previewData < 2000 || !viewerInitial.search.includes('vehicles=100') || viewerInitial.diagnostics?.healthy !== true) {
+  if (!viewerInitial.ready || viewerInitial.map.kind !== 'organic' || viewerInitial.map.variant !== 'metropolis' || viewerInitial.vehicles !== 100 || !viewerInitial.cityValid || viewerInitial.roads < 100 || viewerInitial.lanes < 1000 || viewerInitial.garages < 2 || viewerInitial.parkingSpots < 20 || viewerInitial.signals.heads < 1 || !viewerInitial.linkHref?.includes('RuhrCity.html?mapMenu=1') || !viewerInitial.linkHref?.includes('variant=metropolis') || !viewerInitial.linkHref?.includes('seed=71023') || viewerInitial.linkHref?.includes('play=') || viewerInitial.previewData < 2000 || !viewerInitial.search.includes('vehicles=100') || !viewerInitial.search.includes('play=1') || viewerInitial.diagnostics?.healthy !== true) {
     throw new Error('Organische Verkehrsansicht ungueltig: ' + JSON.stringify(viewerInitial))
   }
+  if (viewerInitial.playMode !== true || viewerInitial.driving !== true || viewerInitial.driveButton !== 'Fahren beenden' || viewerInitial.driveHudHidden !== false || !viewerInitial.player || !viewerInitial.player.spawn || !viewerInitial.player.spawn.laneId || !viewerInitial.playerState || !Number.isFinite(viewerInitial.playerState.x) || Math.abs(viewerInitial.playerState.speedKmh) > 0.01) {
+    throw new Error('Fahrmodus im Viewer nicht aktiv: ' + JSON.stringify({ playMode: viewerInitial.playMode, driving: viewerInitial.driving, driveButton: viewerInitial.driveButton, driveHudHidden: viewerInitial.driveHudHidden, player: viewerInitial.player }))
+  }
+
+  // -------------------------------------------------------------------------
+  // 1b) Fahrmodus "Selbst fahren": Gas, Lenkung, HUD, Reset und Beenden
+  // -------------------------------------------------------------------------
+  const driveResult = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const v=window.__RUHR_VIEWER__, t=()=>window.__RUHR_TRAFFIC__;
+    const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true}));
+    const waitUntil=(fn,ms)=>new Promise(res=>{const end=performance.now()+ms;const tick=()=>{if(fn()||performance.now()>=end)res(fn());else setTimeout(tick,60)};tick()});
+    const p0=v.getPlayerState();
+    const cam0={x:p0.camera.x,y:p0.camera.y,z:p0.camera.z};
+    // Gas bis mindestens 4 m Fahrstrecke (unabhaengig von der Bildrate)
+    key('keydown','KeyW');
+    await waitUntil(()=>v.getPlayerState().odometer>=4,15000);
+    const p1=v.getPlayerState();
+    // Rechts lenken bis der Kurs um mindestens 0,18 rad gedreht ist
+    key('keydown','KeyD');
+    await waitUntil(()=>v.getPlayerState().heading-p1.heading>=0.18,8000);
+    const p2=v.getPlayerState();
+    key('keyup','KeyD');
+    key('keyup','KeyW');
+    await sleep(500);
+    const p3=v.getPlayerState();
+    const hud=document.querySelector('.drive-hud');
+    const speedEl=document.querySelector('.drive-speed');
+    // Handbremse (Leertaste) stoppt das Fahrzeug
+    key('keydown','Space');
+    await waitUntil(()=>Math.abs(v.getPlayerState().speedKmh)<1,8000);
+    const p4=v.getPlayerState();
+    key('keyup','Space');
+    // R setzt an den Startpunkt zurueck
+    key('keydown','KeyR'); key('keyup','KeyR');
+    await sleep(250);
+    const p5=v.getPlayerState();
+    return {
+      p0:{x:p0.x,z:p0.z,spawn:p0.spawn,cam:cam0},
+      p1:{x:p1.x,z:p1.z,speedKmh:p1.speedKmh,odometer:p1.odometer,collisions:p1.collisions,cam:p1.camera,
+          moved:Math.hypot(p1.x-p0.x,p1.z-p0.z),camMoved:Math.hypot(p1.camera.x-cam0.x,p1.camera.y-cam0.y,p1.camera.z-cam0.z)},
+      headingDelta:p2.heading-p1.heading, steer:p2.steer, turnMoved:Math.hypot(p2.x-p1.x,p2.z-p1.z),
+      p3Speed:p3.speedKmh, p4Speed:p4.speedKmh, p4Gear:document.querySelector('.drive-gear')?.textContent,
+      resetDist:Math.hypot(p5.x-p0.spawn.x,p5.z-p0.spawn.z), resetCollisions:p5.collisions,
+      hudHidden:hud?hud.hidden:null, hudSpeed:speedEl?speedEl.textContent:null,
+      layer:v.getLayerState().activeLayer, mapKind:t().map.kind, search:location.search,
+      tPlayer:t().player?{x:t().player.x,z:t().player.z}:null,
+      errors:window.__phase8Errors.slice()
+    };
+  })()`)
+  report.checks.driveMode = driveResult
+  if (!(driveResult.p1.speedKmh > 15) || !(driveResult.p1.moved > 3) || !(driveResult.p1.camMoved > 0.3) || !(driveResult.headingDelta > 0.1) || !(driveResult.steer > 0.05) || !(driveResult.turnMoved > 0.2) || !(driveResult.p3Speed > 3) || !(driveResult.p4Speed < 1) || !(driveResult.resetDist < 0.05) || driveResult.resetCollisions !== 0 || driveResult.hudHidden !== false || !(Number(driveResult.hudSpeed) >= 0) || driveResult.layer !== 0 || driveResult.mapKind !== 'organic' || !driveResult.search.includes('play=1') || driveResult.errors.length) {
+    throw new Error('Fahrmodus-Pruefung fehlgeschlagen: ' + JSON.stringify(driveResult))
+  }
+  await collectErrors('drive-mode')
 
   // -------------------------------------------------------------------------
   // 2) Sauberer Map-Wechsel im Viewer (organisch -> organisch)
@@ -320,6 +438,7 @@ try {
       mapSeedInput:document.querySelector('input[aria-label="Karten-Seed"]')?.value,
       mapVariantSelect:document.querySelector('.map-variant')?.value,
       mapStatus:document.querySelector('.map-box .params')?.textContent,
+      driving:v.isDriving(), player:v.getPlayerState(),
       search:location.search,
       errors:window.__phase8Errors.slice()
     };
@@ -329,6 +448,9 @@ try {
     return out;
   })()`)
   report.checks.viewerSwitch = switchResult
+  if (switchResult.driving !== true || !switchResult.player || !switchResult.player.playing || !switchResult.player.spawn || !switchResult.player.spawn.laneId || switchResult.player.collisions !== 0 || Math.abs(switchResult.player.x) > 2500 || Math.abs(switchResult.player.z) > 2500 || !switchResult.search.includes('play=1')) {
+    throw new Error('Fahrmodus nach Map-Wechsel nicht sauber: ' + JSON.stringify({ driving: switchResult.driving, player: switchResult.player, search: switchResult.search }))
+  }
   if (!switchResult.ok || !switchResult.runtimeOk || !switchResult.cleanFocus || !switchResult.noOldLaneFocus || switchResult.vehicles !== 50 || switchResult.citySeed !== 4242 || switchResult.mapSize !== 1500 || switchResult.mapName !== 'Gartenstadt' || switchResult.targetVehicles !== 50 || switchResult.parkingTotal !== switchResult.cityParkingSpots || switchResult.signalHeads < 1 || switchResult.activeLayer !== 0 || switchResult.layerMode !== 'auto' || !switchResult.snapshot || switchResult.snapshot.roads !== switchResult.cityRoads || switchResult.snapshot.lanes < 1000 || switchResult.snapshot.traffic !== 50 || switchResult.snapshot.parkingGarages < 2 || !switchResult.search.includes('variant=gardenCity') || !switchResult.search.includes('seed=4242') || !switchResult.search.includes('vehicles=50') || switchResult.mapVariantSelect !== 'gardenCity' || switchResult.mapSeedInput !== '4242' || switchResult.seedInput !== '4242') {
     throw new Error('Map-Wechsel im Viewer nicht sauber: ' + JSON.stringify(switchResult))
   }
@@ -399,6 +521,35 @@ try {
   })()`)
   report.measurements.browser500 = perf500
   if (perf500.vehicles !== 500 || perf500.errors.length) throw new Error('Performance-Messung 500 Fahrzeuge fehlgeschlagen: ' + JSON.stringify(perf500))
+
+  // Fahrmodus beenden und wieder starten (Panel-API), danach Endzustand pruefen.
+  const exitDrive = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const v=window.__RUHR_VIEWER__;
+    const before=v.isDriving();
+    const camDuring=v.getCameraState();
+    const stopped=v.stopDriving();
+    await sleep(900);
+    const after=v.isDriving();
+    const t1=window.__RUHR_TRAFFIC__;
+    const camAfter=v.getCameraState();
+    const started=v.startDriving();
+    await sleep(500);
+    const again=v.isDriving();
+    const p=v.getPlayerState();
+    const finalStop=v.stopDriving();
+    await sleep(300);
+    return {before, stopped, after, started, again, finalStop, final:v.isDriving(),
+      layerMode:t1.layerMode, activeFocus:window.__RUHR_VIEWER__.getLayerState().activeLayer,
+      camDuringPlay:!!(camDuring&&camDuring.playMode===true), camAfterPlay:!!(camAfter&&camAfter.playMode===true), playerSet:!!(p&&p.spawn&&p.spawn.laneId),
+      hudHidden:document.querySelector('.drive-hud').hidden,
+      driveButton:[...document.querySelectorAll('#panel button')].find(b=>b.textContent==='Fahren beenden'||b.textContent==='Selbst fahren')?.textContent||null,
+      playParam:new URLSearchParams(location.search).get('play'), errors:window.__phase8Errors.slice()};
+  })()`)
+  report.checks.exitDrive = exitDrive
+  if (exitDrive.before !== true || exitDrive.stopped !== true || exitDrive.after !== false || exitDrive.started !== true || exitDrive.again !== true || exitDrive.finalStop !== true || exitDrive.final !== false || exitDrive.camDuringPlay !== true || exitDrive.camAfterPlay !== false || !exitDrive.playerSet || exitDrive.hudHidden !== true || exitDrive.driveButton !== 'Selbst fahren' || exitDrive.playParam !== null || exitDrive.errors.length) {
+    throw new Error('Fahrmodus beenden/starten fehlgeschlagen: ' + JSON.stringify(exitDrive))
+  }
 
   await collectErrors('viewer-final')
   const finalErrors = await evaluate('window.__phase8Errors.slice()')

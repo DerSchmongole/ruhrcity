@@ -153,6 +153,7 @@ export function cameraTargetForLayer({
   mapSize = 1700,
   center = { x: 0, z: 0 },
   followCamera = true,
+  overviewCamera = false,
 } = {}) {
   const elevation = layerElevation(activeLayer)
   const focusLayerOk = focusPosition && (layerMode === LAYER_VIEW_MODE.AUTO || Math.abs((focusPosition.layer ?? activeLayer) - activeLayer) < 1e-6)
@@ -186,6 +187,20 @@ export function cameraTargetForLayer({
       layerElevation: elevation,
       distance: Math.min(230, Math.max(46, dim * 2.15)),
       polar: activeLayer < 0 ? 0.98 : 0.88,
+      cutaway: activeLayer < 0,
+    }
+  }
+  if (overviewCamera) {
+    // Stadtuebersicht: ganze Stadt von schraeg oben, unabhaengig vom Fokus.
+    return {
+      x: center.x,
+      y: elevation + 1.4,
+      z: center.z,
+      layer: activeLayer,
+      elevation,
+      layerElevation: elevation,
+      distance: Math.max(mapSize * 1.02, 120),
+      polar: activeLayer < 0 ? 0.98 : 0.6,
       cutaway: activeLayer < 0,
     }
   }

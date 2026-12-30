@@ -117,6 +117,13 @@ export function generateDecorations(ctx) {
         const offset = path.width / 2 + 1.2
         const p = { x: mx + nx * offset * side, z: mz + nz * offset * side }
         if (!pointInsideBlock(p, block, clearances, 1.0)) continue
+        // 2B-2: enge Ringwege in kleinen Gruenflaechen koennen sich an Ecken
+        // naehern; Bank nur setzen, wenn sie zu allen Wegen des Blocks Abstand haelt.
+        let clearOfPaths = true
+        for (const other of space.paths) {
+          if (minDistancePointToPolyline(p, other.points) < other.width / 2 + 0.5) { clearOfPaths = false; break }
+        }
+        if (!clearOfPaths) continue
         benches.push({
           id: 'bench-' + String(benchId++).padStart(3, '0'),
           x: p.x,

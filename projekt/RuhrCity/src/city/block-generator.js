@@ -113,6 +113,7 @@ export function extractBlocks(network, options = {}) {
       bbox,
       edges,
       edgeRoadIds: face.edgeRoadIds,
+      nodeIds: face.nodeIds.slice(),
       edgeCount: face.polygon.length,
       perimeter,
       radius: polygonBoundingRadius(face.polygon, centroid),
@@ -284,9 +285,12 @@ export function generateBlockPlots(block, options = {}) {
     let guardRows = 0
     while (v + cfg.minDepth * 0.75 <= vMax + 0.01 && guardRows++ < cfg.maxRows && candidates.length < maxPlots) {
       const isLargeDepth = rng() < largePlotChance
+      // 2B-2: leicht staerkere Tiefen- und Breitenvariation, damit Grundstuecke
+      // nicht wie ein gleichfoermiges Raster wirken (schmale, breite, tiefe
+      // und grosse Parzellen wechseln sich ab).
       const depth = isLargeDepth
         ? Math.min(cfg.maxDepth * largePlotDepthFactor, Math.max(cfg.minDepth, cfg.maxDepth) * (0.95 + 0.2 * rng()))
-        : lerp(cfg.minDepth, cfg.maxDepth, rng())
+        : lerp(cfg.minDepth, cfg.maxDepth, Math.pow(rng(), 0.9))
       const vc = v + depth / 2
       const intervals = []
       let startU = null
@@ -323,7 +327,8 @@ export function generateBlockPlots(block, options = {}) {
         while (u + cfg.minWidth * 0.8 <= b && guardCols++ < 30 && candidates.length < maxPlots) {
           const wantLarge = rng() < largePlotChance * 0.9
           const baseWidth = lerp(cfg.minWidth, cfg.maxWidth, rng())
-          let width = wantLarge ? baseWidth * largePlotWidthFactor : baseWidth
+          const narrowPlot = !wantLarge && rng() < 0.16
+          let width = wantLarge ? baseWidth * largePlotWidthFactor : baseWidth * (narrowPlot ? 0.82 : 1)
           if (u + width > b) width = b - u
           if (width < cfg.minWidth * 0.8) break
           const area = width * depth
@@ -363,6 +368,33 @@ export function generateBlockPlots(block, options = {}) {
     })
   }
 
+  // Letzte Absicherung: sehr schmale oder stark zugeschnittene urbane
+  // Bloecke erhalten ein kleines Restgrundstueck im nutzbaren Innenbereich.
+  if (!candidates.length) {
+    const sizes = [...new Set([
+      Math.min(4, minPlotWidth * 0.45), 3, 2.2, 1.6, 1.1, 0.75,
+    ].map(v => Math.round(v * 10) / 10).filter(v => v >= 0.6))].sort((a, b) => b - a)
+    for (const size of sizes) {
+      let found = null
+      const step = Math.max(0.55, size * 0.4)
+      for (let v = vMin; v <= vMax + 1e-6 && !found; v += step) {
+        for (let u = uMin; u <= uMax + 1e-6; u += step) {
+          const poly = localRectToWorld(u, v, size, size)
+          let ok = true
+          const c0 = poly[0]
+          const c2 = poly[2]
+          const samples = [...poly, { x: (c0.x + c2.x) / 2, z: (c0.z + c2.z) / 2 }]
+          for (const pt of samples) { if (!pointAllowed(pt)) { ok = false; break } }
+          if (!ok) continue
+          if (!rectClearanceOk(poly, block, edgeClearances, circles, block.polygon)) continue
+          found = { u, v, width: size, depth: size, polygon: poly, area: size * size }
+          break
+        }
+      }
+      if (found) { candidates.push(found); break }
+    }
+  }
+
   // Eckgrundstuecke: jede Blockecke markiert das naechste noch nicht
   // zugeordnete Grundstueck (hoechstens eines pro Ecke).
   const cornerPlotIdx = new Set()
@@ -387,6 +419,13 @@ export function generateBlockPlots(block, options = {}) {
     const isCorner = cornerPlotIdx.has(idx)
     const isLarge = cand.area >= largeThreshold || cand.width > maxPlotWidth * 1.25
     const kind = isCorner ? 'corner' : isLarge ? 'largePlot' : 'standard'
+    const aspect = cand.width / Math.max(0.1, cand.depth)
+    let shape = 'standard'
+    if (isLarge) shape = 'large'
+    else if (aspect <= 0.76) shape = 'narrow'
+    else if (aspect >= 1.5) shape = 'longFront'
+    else if (aspect >= 1.22) shape = 'wide'
+    if (isCorner) shape = 'corner'
     return {
       id: block.id + '-plot-' + idx,
       blockId: block.id,
@@ -396,6 +435,8 @@ export function generateBlockPlots(block, options = {}) {
       width: cand.width,
       depth: cand.depth,
       area: cand.area,
+      aspect: Math.round(aspect * 100) / 100,
+      shape,
       polygon: cand.polygon,
       kind,
       isCorner,

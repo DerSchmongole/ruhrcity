@@ -1,0 +1,278 @@
+{
+  "schema": "ruhrcity.citygen.release/1",
+  "id": "ruhrcity-citygen-1.0.0",
+  "version": "1.0.0",
+  "releasedAt": "2026-12-30",
+  "base": "Phase 2C-3 WP2-2G-7H (G1 Variante A)",
+  "description": "Versionierte, organisch generierte Stadt fuer RuhrCity. Vier benannte, deterministisch erzeugte Staedte aus demselben Generator; im Spiel ueber das Startmenue (Singleplayer/Multiplayer/Einstellungen, danach Stadtwahl; Legacy-Grid bleibt erhalten) und die 3D-Stadtansicht traffic-sim.html erlebbar. Die organische Stadt startet direkt im spielbaren Fahrmodus (play=1).",
+  "entryPoints": {
+    "menu": "RuhrCity.html",
+    "viewer": "traffic-sim.html",
+    "legacy": "RuhrCity.html (Legacy-Grid, unveraendert auswaehlbar)",
+    "startFlow": "RuhrCity.html: Hauptmenue (Singleplayer / Multiplayer / Einstellungen) -> Stadt waehlen (Standard: Organische Stadt 1.0.0) -> Spiel starten",
+    "viewerQueryExample": "traffic-sim.html?vehicles=100&map=organic&variant=metropolis&seed=71023&layer=auto&follow=1&play=1"
+  },
+  "viewerFeatures": [
+    "Startbildschirm in drei Schritten: Hauptmenue (Singleplayer / Multiplayer / Einstellungen), Stadt waehlen mit 2D-Vorschau aus demselben Generator wie die 3D-Ansicht, Einstellungen (Grafikqualitaet, Grafikstil, Ton)",
+    "Organische Stadt 1.0.0 ist beim frischen Start vorgewaehlt; Legacy-Grid bleibt unveraendert waehlbar; Multiplayer bleibt dem Legacy-Grid vorbehalten (Hinweis im Startmenue)",
+    "3D-Stadtansicht mit Strassen, Gebaeuden, Ampeln, Parkhaeusern, Ebenen und Live-Verkehr",
+    "Spielbarer Fahrmodus Selbst fahren (play=1): eigenes Fahrzeug mit W/A/S/D, Leertaste Handbremse, R zuruecksetzen, Esc beenden; Verfolgerkamera, HUD und Kollision mit Gebaeuden, Parkhaeusern und KI-Fahrzeugen (src/traffic/drive-model.js)",
+    "Button Stadtuebersicht: ganze Stadt von schraeg oben, unabhaengig vom Fokusfahrzeug",
+    "Varianten-, Seed- und Parameterwechsel direkt in der 3D-Ansicht (Karte laden / Neu starten); der Fahrmodus bleibt dabei aktiv",
+    "Anzeige der Stadtversion in Menue, Panel, Diagnose-API und URL-Parametern (map/variant/seed/play)"
+  ],
+  "cityVersion": {
+    "id": "ruhrcity-citygen-1.0.0",
+    "version": "1.0.0",
+    "releaseDate": "2026-12-30",
+    "module": "src/releases/city-release.js"
+  },
+  "files": {
+    "generator": {
+      "src/city/city-generator.js": {
+        "sha256": "2cd739cfb0add02ac43cc51cab1a37546e064fa88bc39a21f7352d83ffe324ad",
+        "bytes": 40924
+      },
+      "src/city/city-parameters.js": {
+        "sha256": "d0863236519f11cfebfccdc5bf14fd0d54a9b97c4d91132c8b48185144459b10",
+        "bytes": 5914
+      },
+      "src/city/organic-road-generator.js": {
+        "sha256": "392a9fab997f3e1560f8da5ee145e2e13f3fd262dc31f810eae913217242bf95",
+        "bytes": 203495
+      }
+    },
+    "integration": {
+      "src/releases/city-release.js": {
+        "sha256": "dd21951c7a871a8548f4d4b1bfe42d5d9139fa2899733078b0cf0668b2ee4844",
+        "bytes": 1440
+      },
+      "src/maps/map-manager.js": {
+        "sha256": "e8b76c00de729b3cc2f93818b41bfd2b5173a115f790e786c6ea8e05558a62e8",
+        "bytes": 19877
+      },
+      "src/maps/map-menu-ui.js": {
+        "sha256": "2e3b1ea4e1c5cdbf46cc0ce478c34eb3db4d167f76e5afd635369f661aeb694d",
+        "bytes": 21783
+      },
+      "src/maps/map-preview.js": {
+        "sha256": "3211e43a99f73ad80e15496099b08c0f4bcbaf4bcde5ea715845833a8d1336c4",
+        "bytes": 3730
+      },
+      "src/traffic/drive-model.js": {
+        "sha256": "3e18f59f4214ccf93a7ef0e5c5c7c9883bd6ea0c5d8ef09de1f1a70369a276de",
+        "bytes": 16745
+      },
+      "src/traffic/traffic-viewer.js": {
+        "sha256": "48bbb1e0c510f26a96e44cabd9e3cfb783df7a0db0df9642853eb909fa47216b",
+        "bytes": 122981
+      },
+      "src/traffic/traffic-camera.js": {
+        "sha256": "d682a3387bf2d27d73fc61c34e5ba6f06cdbe196f3dff3f30c6c64366449dbf6",
+        "bytes": 10334
+      },
+      "traffic-sim.html": {
+        "sha256": "05f48f36112420b79171f738d55852da85a4fc8229c287da02469cdf48b7fca7",
+        "bytes": 6901
+      }
+    }
+  },
+  "unchangedProtected": {
+    "note": "Legacy-Spielmodule, Fahrzeugphysik, Server- und Stadtkerndateien wurden fuer diese Veroeffentlichung nicht geaendert; die Hash-Sperren in tests/city-phase2a.test.mjs bleiben gueltig.",
+    "ruhrCityHtmlSha256": "34b7a49f712f5bd9dd2f5e76181f042a7e9bc502795c7d5b6194ef34ba5d6000",
+    "cityCoreFilesUnchanged": true
+  },
+  "generationEnvironments": {
+    "note": "Der Generator ist deterministisch je JavaScript-Engine, aber nicht engine-uebergreifend byteidentisch (unterschiedliche Math.sin/cos-Ergebnisse in V8-Builds). Beide Messreihen sind daher getrennt aufgefuehrt; die Signatur ist ein Engine-Sollwert, kein engine-uebergreifender Schluessel.",
+    "node": {
+      "runtime": "Node.js v24.14.1",
+      "v8": "13.6.233.17-node.44"
+    },
+    "browser": {
+      "runtime": "Chrome 159.0.8154.113 (Headless, SwiftShader)",
+      "v8": "15.9.128.73"
+    }
+  },
+  "cities": [
+    {
+      "key": "standard",
+      "variant": "standard",
+      "name": "Organische Stadt",
+      "seed": 20261218,
+      "params": {
+        "mapSize": 1700,
+        "seed": 20261218,
+        "roadDensity": 0.6,
+        "districtCount": 10,
+        "buildingCount": 850,
+        "averageBuildingHeight": 20,
+        "mainRoads": 6,
+        "sideRoads": 22,
+        "openSpaceShare": 0.16,
+        "infrastructureShare": 0.12
+      },
+      "node": {
+        "signature": "city-eb0ea0bc",
+        "valid": true,
+        "roads": 722,
+        "lanes": 4027,
+        "intersections": 402,
+        "blocks": 199,
+        "buildings": 850,
+        "districts": 10,
+        "garages": 2,
+        "parkingSpots": 46
+      },
+      "browser": {
+        "signature": "city-864fa121",
+        "valid": true,
+        "roads": 722,
+        "lanes": 4031,
+        "intersections": 402,
+        "blocks": 199,
+        "buildings": 850,
+        "districts": 10,
+        "garages": 2,
+        "parkingSpots": 46
+      }
+    },
+    {
+      "key": "metropolis",
+      "variant": "metropolis",
+      "name": "Ruhr-Metropole",
+      "seed": 71023,
+      "params": {
+        "mapSize": 1900,
+        "seed": 71023,
+        "roadDensity": 0.68,
+        "districtCount": 11,
+        "buildingCount": 950,
+        "averageBuildingHeight": 24,
+        "mainRoads": 7,
+        "sideRoads": 26,
+        "openSpaceShare": 0.14,
+        "infrastructureShare": 0.13
+      },
+      "node": {
+        "signature": "city-117b5b9e",
+        "valid": true,
+        "roads": 739,
+        "lanes": 3931,
+        "intersections": 413,
+        "blocks": 205,
+        "buildings": 950,
+        "districts": 11,
+        "garages": 2,
+        "parkingSpots": 46
+      },
+      "browser": {
+        "signature": "city-b41b5f5f",
+        "valid": true,
+        "roads": 739,
+        "lanes": 3933,
+        "intersections": 413,
+        "blocks": 205,
+        "buildings": 950,
+        "districts": 11,
+        "garages": 2,
+        "parkingSpots": 46
+      }
+    },
+    {
+      "key": "gardenCity",
+      "variant": "gardenCity",
+      "name": "Gartenstadt",
+      "seed": 42017,
+      "params": {
+        "mapSize": 1500,
+        "seed": 42017,
+        "roadDensity": 0.46,
+        "districtCount": 8,
+        "buildingCount": 520,
+        "averageBuildingHeight": 11,
+        "mainRoads": 5,
+        "sideRoads": 16,
+        "openSpaceShare": 0.3,
+        "infrastructureShare": 0.07
+      },
+      "node": {
+        "signature": "city-aeb261f0",
+        "valid": true,
+        "roads": 445,
+        "lanes": 2235,
+        "intersections": 217,
+        "blocks": 107,
+        "buildings": 520,
+        "districts": 8,
+        "garages": 2,
+        "parkingSpots": 46
+      },
+      "browser": {
+        "signature": "city-f7d9d015",
+        "valid": true,
+        "roads": 445,
+        "lanes": 2234,
+        "intersections": 217,
+        "blocks": 107,
+        "buildings": 520,
+        "districts": 8,
+        "garages": 2,
+        "parkingSpots": 46
+      }
+    },
+    {
+      "key": "industryHub",
+      "variant": "industryHub",
+      "name": "Industrie- und Hafenstadt",
+      "seed": 90311,
+      "params": {
+        "mapSize": 2200,
+        "seed": 90311,
+        "roadDensity": 0.58,
+        "districtCount": 9,
+        "buildingCount": 650,
+        "averageBuildingHeight": 16,
+        "mainRoads": 7,
+        "sideRoads": 24,
+        "openSpaceShare": 0.16,
+        "infrastructureShare": 0.2
+      },
+      "node": {
+        "signature": "city-ff322636",
+        "valid": true,
+        "roads": 1240,
+        "lanes": 6971,
+        "intersections": 747,
+        "blocks": 372,
+        "buildings": 650,
+        "districts": 9,
+        "garages": 2,
+        "parkingSpots": 46
+      },
+      "browser": {
+        "signature": "city-92754430",
+        "valid": true,
+        "roads": 1240,
+        "lanes": 6971,
+        "intersections": 748,
+        "blocks": 372,
+        "buildings": 650,
+        "districts": 9,
+        "garages": 2,
+        "parkingSpots": 46
+      }
+    }
+  ],
+  "verification": {
+    "nodeTests": [
+      "tests/city-release.test.mjs",
+      "tests/drive-model.test.mjs",
+      "tests/phase8-integration.test.mjs",
+      "tests/city-phase2a.test.mjs",
+      "tests/ruhrcity-modules.test.mjs",
+      "tests/ruhrcity-physics.test.mjs"
+    ],
+    "browserSmoke": "tests/phase8-browser-smoke.mjs",
+    "visualReview": "docs/reports/phase-citygen-v1.0.0-veroeffentlichung.md"
+  }
+}

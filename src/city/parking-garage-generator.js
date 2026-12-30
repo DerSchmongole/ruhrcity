@@ -4,7 +4,76 @@
 // kontinuierlichem Hoehenverlauf, Parkplaetze, Ein-/Ausfahrten, Beleuchtung,
 // Struktur- und Kollisionsdaten. Reine Datenlogik ohne Three.js/DOM.
 import { rightOf, isValidLayer } from '../map/network-types.js'
+import { SCHEMA_VERSIONS } from '../map/design-specs.js'
 import { fitRampCurve, RAMP_LIMITS } from '../map/ramp-system.js'
+
+// G1-A2a: einheitlicher Cross-Section-Writer fuer Garagenstrassen. Aisles,
+// Rampen und Zufahrten sind einbahnig; Ein-/Ausfahrten nutzen die reduzierte
+// Breite, alle uebrigen Strassen die konfigurierte laneWidth.
+function buildGarageCrossSectionSpec(width, laneCount, oneWay, source = 'generator', median = null, shoulders = null) {
+  const medianWidth = median && Number.isFinite(median.widthM) ? median.widthM : 0
+  const leftM = shoulders && Number.isFinite(shoulders.leftM) ? shoulders.leftM : 0
+  const rightM = shoulders && Number.isFinite(shoulders.rightM) ? shoulders.rightM : 0
+  const laneWidth = (width - medianWidth - leftM - rightM) / laneCount
+  const laneSlots = []
+  if (oneWay) {
+    for (let i = 0; i < laneCount; i++) laneSlots.push({ travel: 'oneWay', index: i, widthM: laneWidth })
+  } else {
+    if (laneCount % 2 !== 0) throw new Error('Parkhausgenerator: ungerade Spurzahl fuer bidirektionale Strasse')
+    const half = laneCount / 2
+    for (let i = half - 1; i >= 0; i--) laneSlots.push({ travel: 'reverse', index: i, widthM: laneWidth })
+    for (let i = 0; i < half; i++) laneSlots.push({ travel: 'forward', index: i, widthM: laneWidth })
+  }
+  return {
+    version: SCHEMA_VERSIONS.width,
+    widthBasis: 'carriageway-incl-median',
+    referenceWidthM: width,
+    median: medianWidth > 0 ? { widthM: medianWidth, type: median && median.type ? median.type : 'painted' } : { widthM: 0, type: 'none' },
+    shoulders: { leftM, rightM },
+    laneSlots,
+    source,
+  }
+}
+
+function roadHasCrossSectionSpec(road) {
+  return !!(road && road.crossSectionSpec && typeof road.crossSectionSpec === 'object' &&
+    Array.isArray(road.crossSectionSpec.laneSlots))
+}
+
+// Connector erbt den Querschnitt der Ankerstrasse (gleiche Breite, Spurzahl,
+// Median, Schultern und Slotbreiten). Der Aufrufer stellt ueber das Legacy-Gate
+// sicher, dass nur spezifizierte Anker einen Connector mit Spec erhalten;
+// fehlt eine gueltige Anker-Spec, wird kein Querschnitt geschrieben.
+function buildConnectorCrossSectionSpec(anchorRoad, width, laneCount) {
+  const anchorSpec = anchorRoad && anchorRoad.crossSectionSpec
+  if (!anchorSpec || typeof anchorSpec !== 'object' || !Array.isArray(anchorSpec.laneSlots) ||
+      !Number.isFinite(anchorSpec.referenceWidthM) || Math.abs(anchorSpec.referenceWidthM - width) > 1e-6) {
+    return null
+  }
+  const median = anchorSpec.median && typeof anchorSpec.median === 'object' ? anchorSpec.median : { widthM: 0, type: 'none' }
+  const shoulders = anchorSpec.shoulders && typeof anchorSpec.shoulders === 'object' ? anchorSpec.shoulders : { leftM: 0, rightM: 0 }
+  const slots = anchorSpec.laneSlots
+  const forwardCount = slots.filter(s => s && s.travel === 'forward').length
+  const reverseCount = slots.filter(s => s && s.travel === 'reverse').length
+  const twoWay = laneCount % 2 === 0 && slots.length === laneCount &&
+    forwardCount === laneCount / 2 && reverseCount === laneCount / 2 &&
+    slots.every(s => s && (s.travel === 'forward' || s.travel === 'reverse') &&
+      Number.isFinite(s.index) && Number.isFinite(s.widthM) && s.widthM > 0)
+  if (twoWay && anchorSpec.widthBasis === 'carriageway-incl-median') {
+    return {
+      version: SCHEMA_VERSIONS.width,
+      widthBasis: 'carriageway-incl-median',
+      referenceWidthM: width,
+      median: { widthM: Number.isFinite(median.widthM) ? median.widthM : 0, type: median.type || 'none' },
+      shoulders: { leftM: Number.isFinite(shoulders.leftM) ? shoulders.leftM : 0, rightM: Number.isFinite(shoulders.rightM) ? shoulders.rightM : 0 },
+      laneSlots: slots.map(s => ({ ...s })),
+      source: ['generator', 'explicit', 'legacy-uniform'].includes(anchorSpec.source) ? anchorSpec.source : 'explicit',
+    }
+  }
+  // Abweichender (z. B. einbahniger) Ankerquerschnitt: Gesamtbreite, Median
+  // und Schultern bleiben erhalten, die Spuren werden zweibahnig aufgeteilt.
+  return buildGarageCrossSectionSpec(width, laneCount, false, 'explicit', median, shoulders)
+}
 
 export const GARAGE_DEFAULTS = Object.freeze({
   levels: Object.freeze([-1, 0, 1]),
@@ -89,6 +158,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
   const width = Math.max(24, Number(options.width) || GARAGE_DEFAULTS.width)
   const depth = Math.max(14, Number(options.depth) || GARAGE_DEFAULTS.depth)
   const laneWidth = Math.max(RAMP_LIMITS.minLaneWidth, Number(options.laneWidth) || GARAGE_DEFAULTS.laneWidth)
+  const entranceWidth = Math.min(laneWidth, 3.4)
   const speedLimit = Math.max(8, Number(options.speedLimit) || GARAGE_DEFAULTS.speedLimit)
   const approach = Math.max(6, Number(options.approach) || GARAGE_DEFAULTS.approach)
   const connectorLength = Math.max(8, Number(options.connectorLength) || GARAGE_DEFAULTS.connectorLength)
@@ -120,6 +190,16 @@ export function generateParkingGarage(network, rawOptions = {}) {
     const len = Math.hypot(d.x, d.z) || 1
     dir = { x: d.x / len, z: d.z / len }
   }
+  // G1-A2a Legacy-Gate: In einem spec-freien Legacy-Netz (Anker ohne
+  // crossSectionSpec bzw. bestehende Strassen ohne Specs) bleiben auch die
+  // Garagenstrassen spec-frei, damit der 7B-Validator das Netz nicht
+  // faelschlich strict prueft. Leere oder vollstaendig spec-behaftete Netze
+  // (frische Generatorlaeufe) erhalten vollstaendige Garagen-Specs.
+  const existingRoads = typeof network.getAllRoads === 'function' ? network.getAllRoads() : []
+  const legacySpecFree = anchorInfo
+    ? !roadHasCrossSectionSpec(anchorInfo.road)
+    : existingRoads.length > 0 && existingRoads.some(road => !roadHasCrossSectionSpec(road))
+  const writeSpecs = !legacySpecFree
   const right = rightOf(dir)
   const angle = Math.atan2(-dir.z, dir.x)
 
@@ -169,6 +249,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
       speedLimit: Math.min(30, speedLimit),
       oneWay: false,
       layer: 0,
+      ...(writeSpecs ? { crossSectionSpec: buildConnectorCrossSectionSpec(road, cWidth, cLaneCount) } : {}),
     })
     const connectorRoad = network.getRoad(connectorId)
     const anchorLanes = road.laneIds.map(lid => network.getLane(lid)).filter(Boolean)
@@ -308,6 +389,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
         speedLimit: baseSpeed,
         oneWay: true,
         layer,
+        ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(laneWidth, 1, true) } : {}),
       })
       const laneId = roadId + ':f0'
       const lane = network.getLane(laneId)
@@ -375,10 +457,11 @@ export function generateParkingGarage(network, rawOptions = {}) {
         endNodeId: endNode.id,
         type: 'access',
         laneCount: 1,
-        width: Math.min(laneWidth, 3.4),
+        width: entranceWidth,
         speedLimit: Math.min(baseSpeed, 20),
         oneWay: true,
         layer: 0,
+        ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(entranceWidth, 1, true) } : {}),
       })
       const lane = network.getLane(roadId + ':f0')
       lane.setGeometry(start, end) // gerade Einfahrt, exakte Endpunkte
@@ -429,10 +512,11 @@ export function generateParkingGarage(network, rawOptions = {}) {
         endNodeId: endNode.id,
         type: 'access',
         laneCount: 1,
-        width: Math.min(laneWidth, 3.4),
+        width: entranceWidth,
         speedLimit: Math.min(baseSpeed, 20),
         oneWay: true,
         layer: 0,
+        ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(entranceWidth, 1, true) } : {}),
       })
       const lane = network.getLane(roadId + ':f0')
       lane.setGeometry(start, end)
@@ -504,6 +588,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
         id: upRoadId, name: 'Rampe ' + levelLabel(lower) + ' -> ' + levelLabel(upper),
         start: upStart, end: upEnd, startNodeId: upStartNode.id, endNodeId: upEndNode.id,
         type: 'ramp', laneCount: 1, width: laneWidth, speedLimit: Math.min(baseSpeed, 20), oneWay: true, layer: lower,
+        ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(laneWidth, 1, true) } : {}),
       })
       const upLane = network.getLane(upRoadId + ':f0')
       upLane.setGeometry(upStart, upEnd, pathUp.polyline)
@@ -530,6 +615,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
         id: downRoadId, name: 'Rampe ' + levelLabel(upper) + ' -> ' + levelLabel(lower),
         start: downStart, end: downEnd, startNodeId: downStartNode.id, endNodeId: downEndNode.id,
         type: 'ramp', laneCount: 1, width: laneWidth, speedLimit: Math.min(baseSpeed, 20), oneWay: true, layer: upper,
+        ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(laneWidth, 1, true) } : {}),
       })
       const downLane = network.getLane(downRoadId + ':f0')
       downLane.setGeometry(downStart, downEnd, pathDown.polyline)
@@ -642,6 +728,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
       id: entryRoadId, name: 'Einfahrtsrampe Tiefgarage',
       start: entryStart, end: entryEnd, startNodeId: esNode.id, endNodeId: eeNode.id,
       type: 'ramp', laneCount: 1, width: laneWidth, speedLimit: Math.min(baseSpeed, 15), oneWay: true, layer: 0,
+      ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(laneWidth, 1, true) } : {}),
     })
     const entryLane = network.getLane(entryRoadId + ':f0')
     entryLane.setGeometry(entryStart, entryEnd, entryPath.polyline)
@@ -672,8 +759,11 @@ export function generateParkingGarage(network, rawOptions = {}) {
       slope: entryLane.slope,
       polyline: entryLane.polyline.map(p => ({ ...p })),
     })
-    // Ausfahrtsrampe: untere P0 -> Vorplatz (Fortsetzung der Schleife E3 in -u-Richtung)
-    const exitStart = { ...p0W }
+    // Ausfahrtsrampe: hintere rechte Ecke P3 -> Vorplatz (Abfahrt von der
+    // Schleife E2 in -u-Richtung). Der getrennte Startpunkt verhindert, dass
+    // Ein- und Ausfahrtsrampe am gemeinsamen Knoten P0 kollidieren, wenn
+    // gleichzeitig ein- und ausgefahren wird.
+    const exitStart = { ...cornersWorld.p3 }
     const exitEnd = { x: pOutW.x, z: pOutW.z }
     const exitPath = fitRampCurve({
       start: exitStart, end: exitEnd, startDir: { x: -dirU.x, z: -dirU.z }, endDir: { x: -dirU.x, z: -dirU.z },
@@ -688,13 +778,14 @@ export function generateParkingGarage(network, rawOptions = {}) {
       id: exitRoadId, name: 'Ausfahrtsrampe Tiefgarage',
       start: exitStart, end: exitEnd, startNodeId: xsNode.id, endNodeId: xeNode.id,
       type: 'ramp', laneCount: 1, width: laneWidth, speedLimit: Math.min(baseSpeed, 15), oneWay: true, layer: lower,
+      ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(laneWidth, 1, true) } : {}),
     })
     const exitLane = network.getLane(exitRoadId + ':f0')
     exitLane.setGeometry(exitStart, exitEnd, exitPath.polyline)
     exitLane.setElevation(yLower, 0)
     network.addConnection({
       id: 'pk-' + id + '-access-exit' + copyIndex + '-from-loop',
-      fromLaneId: topLevel.lanes.e3, toLaneId: exitLane.id, kind: 'successor', maneuver: 'straight',
+      fromLaneId: topLevel.lanes.e2, toLaneId: exitLane.id, kind: 'successor', maneuver: 'straight',
     })
     let exitLink = null
     let surfaceExitLaneId = null
@@ -714,6 +805,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
         start: { x: exitEnd.x, z: exitEnd.z }, end: endW,
         startNodeId: sNode.id, endNodeId: sEnd.id,
         type: 'access', laneCount: 1, width: laneWidth, speedLimit: 20, oneWay: true, layer: 0,
+        ...(writeSpecs ? { crossSectionSpec: buildGarageCrossSectionSpec(laneWidth, 1, true) } : {}),
       })
       const stubLane = network.getLane(stubRoadId + ':f0')
       stubLane.setElevation(0, 0)
@@ -730,7 +822,7 @@ export function generateParkingGarage(network, rawOptions = {}) {
       layer: lower,
       fromLayer: lower,
       toLayer: 0,
-      fromLaneId: topLevel.lanes.e3,
+      fromLaneId: topLevel.lanes.e2,
       connectionId: exitLink.id,
       toLaneId: rev || surfaceExitLaneId,
       start: { ...exitStart },

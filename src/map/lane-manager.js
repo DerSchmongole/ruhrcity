@@ -61,23 +61,63 @@ export class LaneManager {
     road.laneIds.length = 0
   }
 
+  // G1-A2b: alle Spuroffsets kommen aus dem zentralen WidthModel. Fuer die
+  // Aufloesung vor dem Anlegen der Spuren wird eine forecast-Liste mit den
+  // deterministischen Spur-IDs und Metadaten an das Modell uebergeben.
+  _forecastLanes(road) {
+    const baseType = baseLaneTypeForRoad(road)
+    const lanes = []
+    const make = (travel, index, id) => ({
+      id,
+      roadId: road.id,
+      index,
+      travel,
+      type: baseType,
+      isInternal: false,
+      layer: road.layer,
+      length: 1,
+      polyline: [{ x: road.start.x, z: road.start.z }, { x: road.end.x, z: road.end.z }],
+      start: road.start,
+      end: road.end,
+    })
+    const nF = road.forwardLaneCount
+    const nR = road.reverseLaneCount
+    for (let i = 0; i < nF; i++) lanes.push(make(TRAVEL_DIRECTIONS.FORWARD, i, road.id + ':f' + i))
+    for (let i = 0; i < nR; i++) lanes.push(make(TRAVEL_DIRECTIONS.REVERSE, i, road.id + ':r' + i))
+    return lanes
+  }
+
+  _crossSectionFor(road, lanes) {
+    const cross = this.network.getRoadCrossSection(road.id, lanes)
+    if (!cross) throw new Error('LaneManager: WidthModel liefert keinen Querschnitt fuer "' + road.id + '"')
+    return cross
+  }
+
+  _offsetMap(cross) {
+    const map = new Map()
+    for (const lane of cross.lanes) map.set(lane.laneId, lane.centerOffsetM)
+    return map
+  }
+
   // Legt die Fahrspuren einer Strasse neu an. Deterministische IDs:
   // <roadId>:f<i> fuer Fahrtrichtung start->end, <roadId>:r<i> fuer return.
   buildRoadLanes(road) {
     this.removeRoadLanes(road.id)
-    const nF = road.forwardLaneCount
-    const nR = road.reverseLaneCount
-    const laneW = road.laneWidth
+    const forecast = this._forecastLanes(road)
+    const cross = this._crossSectionFor(road, forecast)
+    const offsets = this._offsetMap(cross)
     const right = rightOf(road.direction)
     const layer = road.layer
     const baseType = baseLaneTypeForRoad(road)
+    const nF = road.forwardLaneCount
+    const nR = road.reverseLaneCount
 
     for (let i = 0; i < nF; i++) {
-      const offset = road.oneWay
-        ? (i - (road.laneCount - 1) / 2) * laneW
-        : (i + 0.5) * laneW
+      const laneId = road.id + ':f' + i
+      const offset = offsets.get(laneId)
+      if (!Number.isFinite(offset)) throw new Error('LaneManager: WidthModel liefert keinen Offset fuer "' + laneId + '"')
       this.network._createLane({
-        id: road.id + ':f' + i,
+        id: laneId,
         roadId: road.id,
         index: i,
         travel: TRAVEL_DIRECTIONS.FORWARD,
@@ -91,9 +131,11 @@ export class LaneManager {
     }
 
     for (let i = 0; i < nR; i++) {
-      const offset = -(i + 0.5) * laneW
+      const laneId = road.id + ':r' + i
+      const offset = offsets.get(laneId)
+      if (!Number.isFinite(offset)) throw new Error('LaneManager: WidthModel liefert keinen Offset fuer "' + laneId + '"')
       this.network._createLane({
-        id: road.id + ':r' + i,
+        id: laneId,
         roadId: road.id,
         index: i,
         travel: TRAVEL_DIRECTIONS.REVERSE,
@@ -113,10 +155,17 @@ export class LaneManager {
   // Interne Spuren einer Kreuzung werden hier nicht angefasst.
   refreshRoadLaneGeometry(road) {
     const right = rightOf(road.direction)
-    const laneW = road.laneWidth
+    const lanes = this.getLanesForRoad(road.id)
+    const cross = this._crossSectionFor(road, lanes)
+    const offsets = this._offsetMap(cross)
     const startTrim = this._trimAtNode(road, 'start')
     const endTrim = this._trimAtNode(road, 'end')
-    const maxTrim = Math.max(0, (road.length - 0.5) / 2)
+    // Phase 2C-2: Jedes Strassenende wird unabhaengig von der Reihenfolge
+    // des Kreuzungsaufbaus getrimmt (stabile Spurenden). Der symmetrische
+    // Deckel laesst bis zu (L-6)/2 Trim zu, sodass Haltelinien so weit wie
+    // moeglich ausserhalb des Radius liegen und mindestens 6 m Restspur
+    // verbleiben (bisheriger Minimalwert der 2C-1-Baseline: 6,06 m).
+    const maxTrim = Math.max(0, (road.length - 6) / 2)
     const trimStart = Math.min(startTrim, maxTrim)
     const trimEnd = Math.min(endTrim, maxTrim)
 
@@ -130,16 +179,8 @@ export class LaneManager {
       const lane = this.network.lanes.get(laneId)
       if (!lane) continue
       const forward = lane.travel === TRAVEL_DIRECTIONS.FORWARD
-      let offset
-      if (forward) {
-        offset = road.oneWay
-          ? (lane.index - (road.laneCount - 1) / 2) * laneW
-          : (lane.index + 0.5) * laneW
-      } else {
-        offset = road.oneWay
-          ? (lane.index - (road.laneCount - 1) / 2) * laneW
-          : -(lane.index + 0.5) * laneW
-      }
+      const offset = offsets.get(lane.id)
+      if (!Number.isFinite(offset)) throw new Error('LaneManager: WidthModel liefert keinen Offset fuer "' + lane.id + '"')
       const s0 = offsetPoint(road.start, right, offset)
       const s1 = offsetPoint(road.end, right, offset)
       if (forward) {
@@ -182,7 +223,8 @@ export class LaneManager {
     const ix = this.network.intersections.get(node.intersectionId)
     if (!ix) return 0
     const stopOffset = ix.options && Number.isFinite(ix.options.stopOffset) ? ix.options.stopOffset : 1.0
-    return ix.radius + stopOffset
+    const extra = ix.options && ix.options.trimExtraByRoad ? Number(ix.options.trimExtraByRoad[road.id]) || 0 : 0
+    return ix.radius + stopOffset + extra
   }
 
   // Entfernt alle Spurwechsel-Verbindungen einer Strasse und legt sie fuer

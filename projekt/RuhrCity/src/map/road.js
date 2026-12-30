@@ -14,6 +14,25 @@ import {
 } from './network-types.js'
 
 const MIN_LANE_WIDTH = 2.25
+const ROAD_HIERARCHIES = Object.freeze(['main', 'collector', 'local', 'access'])
+
+function cloneSpec(value) {
+  if (Array.isArray(value)) return value.map(cloneSpec)
+  if (value && typeof value === 'object') {
+    const out = {}
+    for (const key of Object.keys(value)) out[key] = cloneSpec(value[key])
+    return out
+  }
+  return value
+}
+
+function optionalSpecObject(value, context) {
+  if (value === undefined) return undefined
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(context + ': Objekt erforderlich')
+  }
+  return cloneSpec(value)
+}
 
 export class Road {
   constructor(def = {}) {
@@ -39,6 +58,11 @@ export class Road {
     if (width / def.laneCount < MIN_LANE_WIDTH) {
       throw new Error('Road ' + def.id + ': Breite ' + width + ' ergibt weniger als ' + MIN_LANE_WIDTH + ' m je Spur')
     }
+    const hierarchy = def.hierarchy === undefined ? null : def.hierarchy
+    if (hierarchy !== null && !ROAD_HIERARCHIES.includes(hierarchy)) {
+      throw new Error('Road ' + def.id + ': ungueltige Hierarchie "' + hierarchy + '"')
+    }
+    const crossSectionSpec = optionalSpecObject(def.crossSectionSpec, 'Road ' + def.id + ' crossSectionSpec')
 
     this.id = def.id
     this.name = def.name || def.id
@@ -50,12 +74,14 @@ export class Road {
     this.speedLimit = speedLimit
     this.oneWay = !!def.oneWay
     this.layer = def.layer
+    this.hierarchy = hierarchy
     this.garageId = def.garageId ?? null
     this.startNodeId = def.startNodeId ?? null
     this.endNodeId = def.endNodeId ?? null
     this.laneIds = []
     this.length = Math.hypot(this.end.x - this.start.x, this.end.z - this.start.z)
     this.direction = { x: dir.x, z: dir.z }
+    if (crossSectionSpec !== undefined) this.crossSectionSpec = crossSectionSpec
   }
 
   get laneWidth() {
@@ -88,7 +114,7 @@ export class Road {
   }
 
   toJSON() {
-    return {
+    const json = {
       id: this.id,
       name: this.name,
       start: { ...this.start },
@@ -99,11 +125,14 @@ export class Road {
       speedLimit: this.speedLimit,
       oneWay: this.oneWay,
       layer: this.layer,
+      hierarchy: this.hierarchy,
       garageId: this.garageId,
       startNodeId: this.startNodeId,
       endNodeId: this.endNodeId,
       laneIds: [...this.laneIds],
     }
+    if (this.crossSectionSpec !== undefined) json.crossSectionSpec = cloneSpec(this.crossSectionSpec)
+    return json
   }
 }
 

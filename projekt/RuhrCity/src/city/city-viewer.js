@@ -17,6 +17,7 @@ import {
 import { ROAD_STYLE_DEFS, ROAD_STYLE_LIST } from './organic-road-generator.js'
 import { DISTRICT_PROFILES } from './district-generator.js'
 import { layerElevation } from '../map/network-types.js'
+import { createWidthModel, getLaneSurface, getRoadCrossSection, sampleLaneSurface } from '../map/width-model.js'
 
 const INTERSECTION_COLORS = {
   tJunction: '#fb923c',
@@ -255,26 +256,73 @@ function makeLabel(text, { color = '#e2e8f0', height = 10, background = 'rgba(7,
 // ---------------------------------------------------------------------------
 // Weltaufbau fuer eine Stadt
 // ---------------------------------------------------------------------------
-function addRoadMarkings(mb, road, styleInfo, style, y0, y1) {
+// G1-A2b: zentrale Sichtbreiten. Ohne Modell gilt die markierte Legacy-Altoptik;
+// mit Strict-Modell kommen Asphaltbreite/Spurbreite unveraendert aus width-v1.
+export function cityViewerRoadWidth(road, widthModel = null) {
+  if (!widthModel) return road.width
+  const cross = getRoadCrossSection(widthModel, road.id)
+  if (!cross) throw new Error('CityViewer: WidthModel liefert keinen Querschnitt fuer "' + road.id + '"')
+  return cross.referenceWidthM
+}
+
+export function cityViewerLaneOverlayWidth(lane, road, widthModel = null, s = null) {
+  if (!widthModel) {
+    return lane.isInternal
+      ? 2.2
+      : Math.max(1.1, Math.min(3.3, (road.width / Math.max(1, road.laneCount)) * 0.8))
+  }
+  const surface = getLaneSurface(widthModel, lane.id)
+  if (!surface || !Number.isFinite(surface.maxWidthM)) {
+    throw new Error('CityViewer: WidthModel liefert keine Spurbreite fuer "' + lane.id + '"')
+  }
+  // Strict ohne s (Bestandsaufrufer): Maximalbreite. Der Overlay-Aufbau uebergibt
+  // je Polyliniensegment die lokale Bogenlaenge s und erhaelt so die Profilbreite
+  // (Taper) statt einer konstanten Maximalbreite.
+  if (s === null || s === undefined) return surface.maxWidthM
+  const maxS = Number.isFinite(lane.length) && lane.length > 0 ? lane.length : 0
+  const sample = sampleLaneSurface(widthModel, lane.id, Math.max(0, Math.min(maxS, s)))
+  if (!sample || !Number.isFinite(sample.widthM)) {
+    throw new Error('CityViewer: WidthModel liefert keine Profilbreite fuer "' + lane.id + '"')
+  }
+  return sample.widthM
+}
+
+function addRoadMarkings(mb, road, styleInfo, style, y0, y1, widthModel = null) {
   const marking = styleInfo.marking
-  const width = road.width
+  let cross = null
+  if (widthModel) {
+    cross = getRoadCrossSection(widthModel, road.id)
+    if (!cross) throw new Error('CityViewer: WidthModel liefert keinen Querschnitt fuer "' + road.id + '"')
+  }
+  const width = cross ? cross.referenceWidthM : road.width
   const a = { x: road.start.x, y: y0 + 0.032, z: road.start.z }
   const b = { x: road.end.x, y: y1 + 0.032, z: road.end.z }
   const white = col('#e5edf7')
   const yellow = col('#f8c23c')
   const edgeOff = width / 2 - 0.32
   if (marking === 'dualCarriageway') {
-    const medianW = styleInfo.medianWidth || 1.0
+    // G1-A2b: Strict nutzt Median/Spurgrenzen aus dem Querschnitt; Legacy
+    // behaelt die markierte Altoptik (Median aus styleInfo, uniforme Spuren).
+    const medianW = cross ? cross.median.widthM : (styleInfo.medianWidth || 1.0)
     const halfGap = medianW / 2
     addOffsetLine(mb, a, b, halfGap + 0.08, 0.13, yellow)
     addOffsetLine(mb, a, b, -(halfGap + 0.08), 0.13, yellow)
-    const lanesPerDir = Math.max(1, Math.round(road.laneCount / 2))
-    const carriageway = (width - medianW) / 2
-    const laneW = carriageway / lanesPerDir
-    for (let k = 1; k < lanesPerDir; k++) {
-      const off = halfGap + k * laneW
-      addOffsetLine(mb, a, b, off, 0.12, white, { dashed: true, on: 3.0, off: 5.0 })
-      addOffsetLine(mb, a, b, -off, 0.12, white, { dashed: true, on: 3.0, off: 5.0 })
+    if (cross) {
+      const posLanes = cross.lanes.filter(l => l.centerOffsetM > 0).sort((x, y) => x.index - y.index)
+      for (let k = 1; k < posLanes.length; k++) {
+        const off = (posLanes[k - 1].centerOffsetM + posLanes[k].centerOffsetM) / 2
+        addOffsetLine(mb, a, b, off, 0.12, white, { dashed: true, on: 3.0, off: 5.0 })
+        addOffsetLine(mb, a, b, -off, 0.12, white, { dashed: true, on: 3.0, off: 5.0 })
+      }
+    } else {
+      const lanesPerDir = Math.max(1, Math.round(road.laneCount / 2))
+      const carriageway = (width - medianW) / 2
+      const laneW = carriageway / lanesPerDir
+      for (let k = 1; k < lanesPerDir; k++) {
+        const off = halfGap + k * laneW
+        addOffsetLine(mb, a, b, off, 0.12, white, { dashed: true, on: 3.0, off: 5.0 })
+        addOffsetLine(mb, a, b, -off, 0.12, white, { dashed: true, on: 3.0, off: 5.0 })
+      }
     }
     addOffsetLine(mb, a, b, edgeOff, 0.12, white)
     addOffsetLine(mb, a, b, -edgeOff, 0.12, white)
@@ -391,6 +439,10 @@ function buildCityWorld(root, city) {
   const sidewalkBuilder = new MeshBuilder()
   const markingBuilder = new MeshBuilder()
   const roads = net.getAllRoads()
+  const widthMode = net.widthMode === 'strict' ? 'strict' : 'legacy'
+  const widthModel = widthMode === 'strict'
+    ? (typeof net.getWidthModel === 'function' ? net.getWidthModel() : createWidthModel(net, { mode: 'strict' }))
+    : null
   // Phase 6: Strassenhoehen aus den Spurhoehen (Rampen startY/endY), damit
   // Parkhaus- und Tiefgaragenrampen geneigt statt flach gezeichnet werden.
   const laneYByRoad = new Map()
@@ -409,17 +461,18 @@ function buildCityWorld(root, city) {
     const a = { x: road.start.x, y: yStart, z: road.start.z }
     const b = { x: road.end.x, y: yEnd, z: road.end.z }
     const asphaltHex = styleInfo ? mixHex('#243044', styleInfo.color, 0.22) : '#243044'
-    addRibbon(roadBuilder, a, b, road.width, col(asphaltHex))
+    const roadWidth = cityViewerRoadWidth(road, widthModel)
+    addRibbon(roadBuilder, a, b, roadWidth, col(asphaltHex))
     const sidewalk = styleInfo ? styleInfo.sidewalkWidth : 1.5
     if (sidewalk > 0.08) {
       const sidewalkColor = col(styleKey === 'residential' ? '#64705f' : '#5f6b7c')
       const sideA = { x: a.x, y: a.y + 0.028, z: a.z }
       const sideB = { x: b.x, y: b.y + 0.028, z: b.z }
-      const off = road.width / 2 + sidewalk / 2
+      const off = roadWidth / 2 + sidewalk / 2
       addOffsetLine(sidewalkBuilder, sideA, sideB, off, sidewalk, sidewalkColor)
       addOffsetLine(sidewalkBuilder, sideA, sideB, -off, sidewalk, sidewalkColor)
     }
-    if (styleInfo) addRoadMarkings(markingBuilder, road, styleInfo, style || {}, yStart, yEnd)
+    if (styleInfo) addRoadMarkings(markingBuilder, road, styleInfo, style || {}, yStart, yEnd, widthModel)
   }
   const roadMesh = new THREE.Mesh(roadBuilder.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))
   const sidewalkMesh = new THREE.Mesh(sidewalkBuilder.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))
@@ -656,9 +709,12 @@ function buildCityWorld(root, city) {
       const road = roadById.get(lane.roadId)
       const styleInfo = road ? styleByRoadId[road.id] : null
       const styleKey = styleInfo ? styleInfo.style : null
-      const laneW = lane.isInternal
-        ? 2.2
-        : Math.max(1.1, Math.min(3.3, (road.width / Math.max(1, road.laneCount)) * 0.8))
+      const cum = [0]
+      for (let i = 1; i < lane.polyline.length; i++) {
+        cum.push(cum[i - 1] + Math.hypot(lane.polyline[i].x - lane.polyline[i - 1].x, lane.polyline[i].z - lane.polyline[i - 1].z))
+      }
+      const polyLen = cum[cum.length - 1] || 0
+      const sScale = Number.isFinite(lane.length) && lane.length > 0 && polyLen > 0 ? lane.length / polyLen : 1
       const hex = lane.isInternal ? (LANE_COLORS[lane.type] || '#fde68a') : (lane.travel === 'forward' ? '#38bdf8' : '#fb923c')
       const c = col(hex)
       const lift = 0.14
@@ -672,6 +728,8 @@ function buildCityWorld(root, city) {
         const t1 = lane.polyline.length > 1 ? (i + 1) / (lane.polyline.length - 1) : 1
         const y0 = useLaneY ? laneStartY + (laneEndY - laneStartY) * t0 + lift : (road ? roadSurfaceY(road, styleKey, p, lift) : layerElevation(lane.layer) + lift)
         const y1 = useLaneY ? laneStartY + (laneEndY - laneStartY) * t1 + lift : (road ? roadSurfaceY(road, styleKey, q, lift) : layerElevation(lane.layer) + lift)
+        const sMid = ((cum[i] + cum[i + 1]) / 2) * sScale
+        const laneW = cityViewerLaneOverlayWidth(lane, road, widthModel, sMid)
         addRibbon(lb, { x: p.x, y: y0, z: p.z }, { x: q.x, y: y1, z: q.z }, laneW, c)
       }
     }
@@ -1046,6 +1104,7 @@ export function startCityViewer(root) {
           ready: true,
           signature: currentCity.signature,
           variant: currentCity.variant,
+          widthMode: currentCity.widthMode,
           params: currentCity.params,
           valid: currentCity.validation.valid,
           errors: currentCity.validation.errors.length,
@@ -1062,7 +1121,7 @@ export function startCityViewer(root) {
   }
 
   const loadCity = (input, requestedVariantKey) => {
-    const city = generateCity(input)
+    const city = generateCity({ ...(input || {}), widthMode: viewOptions.widthMode })
     currentCity = city
     variantKey = requestedVariantKey
     disposeWorld()
@@ -1155,6 +1214,7 @@ export function startCityViewer(root) {
       azimuth: num('azimuth', -20, 20),
       polar: num('polar', 0.12, 1.44),
       lanes: params.get('lanes') === '1',
+      widthMode: params.get('widthMode') === 'strict' ? 'strict' : 'legacy',
     }
     let input
     let key = null

@@ -35,6 +35,9 @@ import {
   recentLaneSet,
 } from './deadlock.js'
 
+// Gemeinsame 3D-Fahrzeugbox fuer Sicherheitsnetz und Spawn-Schutz.
+const VEHICLE_3D_BOX = Object.freeze({ width: 1.9, length: 4.6, height: 1.5, radius: 1.05 })
+
 const VEHICLE_COLORS = [
   '#f87171', '#fb923c', '#facc15', '#a3e635', '#34d399', '#2dd4bf',
   '#38bdf8', '#60a5fa', '#818cf8', '#c084fc', '#f472b6', '#fda4af',
@@ -365,13 +368,18 @@ export class TrafficSimulation {
     agent.targetLaneId = agent.destination ? agent.destination.laneId : (agent.route ? agent.route.goalLaneId : null)
   }
 
+  // Ein laufendes Parkmanoever ist kein normaler Spur-/Kollisionspartner.
+  _isParkingAgent(agent) {
+    return agent.parkingTimer > 0 || agent.state === TRAFFIC_STATES.PARKING
+  }
+
   // Weist einem Fahrzeug ein Ziel zu und berechnet die Route ab der aktuellen Spur.
   // Liefert false und ein Event, wenn das Ziel nicht erreichbar ist.
   assignDestination(agent, destination, options = {}) {
     if (!agent) return false
     // Ein laufendes Parkmanoever darf nicht umgeleitet werden: erst der
     // Abschluss gibt den belegten Platz frei.
-    if (agent.parkingTimer > 0 || agent.state === TRAFFIC_STATES.PARKING) {
+    if (this._isParkingAgent(agent)) {
       this._destinationFailed(agent, destination, 'parkingInProgress')
       return false
     }
@@ -497,7 +505,36 @@ export class TrafficSimulation {
       if (r < f.b - f.a) { pick = f; break }
       r -= f.b - f.a
     }
-    return pick.a + this.random() * Math.max(0, pick.b - pick.a)
+    const s = pick.a + this.random() * Math.max(0, pick.b - pick.a)
+    // Kein Start auf einer Spur, deren Fahrzeugkasten an dieser Stelle einen
+    // bereits vorhandenen Wagen auf einer ueberlappenden Garage-/Rampenspur
+    // schneiden wuerde (z. B. Ausfahrtsrampe und Innenhofspur einer Tiefgarage).
+    if (this._spawnSlotBlocked(laneId, sampleLaneInfo(info, s))) return null
+    return s
+  }
+
+  _spawnSlotBlocked(laneId, sample) {
+    if (!this.agents.length) return false
+    const laneLayer = this.graph.getLane(laneId)?.layer ?? 0
+    const specialLane = this._special3DLanes.has(laneId)
+    const y = sample.y ?? 0
+    for (const other of this.agents) {
+      if (!other.position || !other.laneId || other.laneId === laneId) continue
+      const dx = sample.x - other.position.x
+      const dz = sample.z - other.position.z
+      if (dx * dx + dz * dz >= 4.41) continue
+      const oy = other.position.y ?? 0
+      const dy = y - oy
+      if (dy >= 1.5 || dy <= -1.5) continue
+      const otherLayer = this.graph.getLane(other.laneId)?.layer ?? 0
+      if (!specialLane && !this._special3DLanes.has(other.laneId) && laneLayer === otherLayer) continue
+      const hit = overlap3D(
+        { ...VEHICLE_3D_BOX, x: sample.x, y, z: sample.z },
+        { ...VEHICLE_3D_BOX, x: other.position.x, y: oy, z: other.position.z },
+      )
+      if (hit.collide) return true
+    }
+    return false
   }
 
   _prepareFreshTrip(filters = {}) {
@@ -1051,7 +1088,7 @@ export class TrafficSimulation {
     const releaseDistance = 5.0
     for (const other of this.agents) {
       if (other === agent || other._recycleNow || !other.route) continue
-      if (other.parkingTimer > 0 || other.state === TRAFFIC_STATES.PARKING) continue
+      if (this._isParkingAgent(other)) continue
       if (other.laneId === agent.laneId) continue
       if ((other.layer ?? 0) !== (agent.layer ?? 0)) continue
       const oi = other.routeIndex
@@ -1155,7 +1192,7 @@ export class TrafficSimulation {
     for (const agent of this.agents) {
       if (agent._recycleNow) continue
       agent.rerouteCooldown = Math.max(0, agent.rerouteCooldown - dt)
-      if (agent.parkingTimer > 0 || agent.state === TRAFFIC_STATES.PARKING) {
+      if (this._isParkingAgent(agent)) {
         agent.stuckTime = 0
         continue
       }
@@ -1296,6 +1333,9 @@ export class TrafficSimulation {
     const byLane = new Map()
     for (const agent of this.agents) {
       if (!agent.laneId) continue
+      // Fahrzeuge im Parkvorgang stehen versetzt in ihrer Parkbucht und
+      // duerfen nicht als Spurhindernis auf der Aisle gewertet werden.
+      if (this._isParkingAgent(agent)) continue
       let list = byLane.get(agent.laneId)
       if (!list) { list = []; byLane.set(agent.laneId, list) }
       list.push(agent)
@@ -1336,6 +1376,9 @@ export class TrafficSimulation {
     const bucketSize = 6
     const buckets = new Map()
     for (const agent of this.agents) {
+      // Geparkte Fahrzeuge liegen in ihrer Parkbucht ausserhalb der Fahrspur
+      // und sind kein 3D-Kollisionspartner fuer den fliessenden Verkehr.
+      if (this._isParkingAgent(agent)) continue
       if (agent.laneChange || !agent.laneId || !agent.position || !Number.isFinite(agent.position.x)) continue
       const cx = Math.floor(agent.position.x / bucketSize)
       const cz = Math.floor(agent.position.z / bucketSize)
@@ -1358,8 +1401,8 @@ export class TrafficSimulation {
             const dy = (agent.position.y ?? 0) - (other.position.y ?? 0)
             if (dy >= 1.5 || dy <= -1.5) continue
             const hit = overlap3D(
-              { x: ax, y: agent.position.y ?? 0, z: az, width: 1.9, length: 4.6, height: 1.5, radius: 1.05 },
-              { x: other.position.x, y: other.position.y ?? 0, z: other.position.z, width: 1.9, length: 4.6, height: 1.5, radius: 1.05 },
+              { ...VEHICLE_3D_BOX, x: ax, y: agent.position.y ?? 0, z: az },
+              { ...VEHICLE_3D_BOX, x: other.position.x, y: other.position.y ?? 0, z: other.position.z },
             )
             if (!hit.collide) continue
             this.stats.collisionWarnings++

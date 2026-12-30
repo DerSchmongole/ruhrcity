@@ -5,6 +5,7 @@
 // Es gibt keine Sonderfaelle fuer einzelne Kreuzungen: alle Entscheidungen
 // haengen von Geometrie, Spuranzahl und Template-Regeln ab.
 import { Intersection } from './intersection.js'
+import { SCHEMA_VERSIONS } from './design-specs.js'
 import {
   INTERSECTION_TYPES,
   LANE_TYPES,
@@ -20,9 +21,43 @@ import {
   chooseOutgoingLaneIndex,
   getTemplate,
 } from './intersection-templates.js'
+import { checkBuiltIntersectionTopology } from './intersection-topology-checks.js'
+import { createWidthModel } from './width-model.js'
 
 const TWO_PI = Math.PI * 2
 const SPECIAL_LANE_TYPES = new Set([LANE_TYPES.RAMP, LANE_TYPES.PARKING, LANE_TYPES.ENTRY, LANE_TYPES.EXIT])
+
+// G1-A2a: Aussenhalbbreite einer Spur aus dem zentralen width-v1-Modell.
+// Liefert nur fuer spec-behaftete Strassen mit passendem Slot einen Wert;
+// sonst null (fail-closed, keine zweite Breitenformel ausserhalb des Modells).
+// Die Aufrufer pruefen roadHasCrossSectionSpec vorab; Legacy-Netze ohne Specs
+// erhalten daher keine Profile.
+function roadHasCrossSectionSpec(road) {
+  return !!(road && road.crossSectionSpec && typeof road.crossSectionSpec === 'object' &&
+    Array.isArray(road.crossSectionSpec.laneSlots))
+}
+
+function outerLaneHalfWidthM(net, lane) {
+  if (!lane) return null
+  const road = net.getRoad(lane.roadId)
+  if (!roadHasCrossSectionSpec(road)) return null
+  const travel = road.oneWay ? 'oneWay' : lane.travel
+  const slot = road.crossSectionSpec.laneSlots.find(candidate =>
+    candidate && candidate.travel === travel && candidate.index === lane.index)
+  return slot && Number.isFinite(slot.widthM) && slot.widthM > 0 ? slot.widthM / 2 : null
+}
+
+function createEndpointSurfaceSpec(startHalfWidthM, endHalfWidthM, lengthM) {
+  return {
+    version: SCHEMA_VERSIONS.width,
+    interpolation: 'linear',
+    profile: [
+      { s: 0, leftHalfWidthM: startHalfWidthM, rightHalfWidthM: startHalfWidthM },
+      { s: lengthM, leftHalfWidthM: endHalfWidthM, rightHalfWidthM: endHalfWidthM },
+    ],
+    source: 'endpoint-derived',
+  }
+}
 
 function normAngle(a) {
   const r = a % TWO_PI
@@ -66,13 +101,126 @@ function curvePoints(start, startDir, end, endDir, controlLength, samples = 8) {
   return pts
 }
 
+// Bewertet die Geometrie einer moeglichen Abbiegespur (gleiche Konstruktion
+// wie filletCurvePoints): Radius und Laenge des Kreisbogen-Fillets.
+function turnCurveQuality(start, startDir, end, endDir) {
+  const d0 = normalize2(startDir.x, startDir.z) || { x: 1, z: 0 }
+  const d1 = normalize2(endDir.x, endDir.z) || d0
+  const ex = end.x - start.x
+  const ez = end.z - start.z
+  const dist = Math.hypot(ex, ez)
+  const dot = Math.max(-1, Math.min(1, d0.x * d1.x + d0.z * d1.z))
+  const turn = Math.acos(dot)
+  const cross = d0.x * d1.z - d0.z * d1.x
+  if (dist < 0.05 || turn < 0.04 || Math.abs(cross) < 1e-4) {
+    return { radius: Infinity, length: dist, feasible: dist >= 2.05 }
+  }
+  const l0 = (ex * d1.z - ez * d1.x) / cross
+  const l1 = -(ex * d0.z - ez * d0.x) / cross
+  if (!(l0 > 0.1 && l1 > 0.1)) {
+    return { radius: 0, length: dist, feasible: false }
+  }
+  const t = Math.min(l0, l1)
+  const radius = t / Math.tan(turn / 2)
+  const length = radius * turn + (Math.max(l0, l1) - t)
+  return { radius, length, feasible: radius >= 1.25 && length >= 2.05 }
+}
+
+// Phase 2C-2: Abbiegespur als Kreisbogen-Fillet plus gerader Vor-/Nachlauf.
+// Die beiden Spurtangenten schneiden sich im Kurveneckpunkt; der Fillet nutzt
+// den kuerzeren der beiden Schenkel als Tangentenlaenge. Das ergibt eine
+// gleichmaessige Kruemmung mit dem groesstmoeglichen Radius innerhalb der
+// vorhandenen Spurlage. Bei asymmetrischen Spurlagen entstehen keine Schlaufen
+// oder lokalen Kinks mehr (frueher: gleiche Bezier-Kontrolllaenge fuer beide
+// Enden).
+function filletCurvePoints(start, startDir, end, endDir) {
+  const d0 = normalize2(startDir.x, startDir.z) || { x: 1, z: 0 }
+  const d1 = normalize2(endDir.x, endDir.z) || d0
+  const ex = end.x - start.x
+  const ez = end.z - start.z
+  const dist = Math.hypot(ex, ez)
+  const dot = Math.max(-1, Math.min(1, d0.x * d1.x + d0.z * d1.z))
+  const turn = Math.acos(dot)
+  const cross = d0.x * d1.z - d0.z * d1.x
+  if (dist < 0.05 || turn < 0.04 || Math.abs(cross) < 1e-4) {
+    // Gerade oder fast gerade Verbindung: wenige Punkte entlang der Strecke.
+    const steps = dist < 0.05 ? 1 : Math.max(2, Math.ceil(dist / 2.5))
+    const pts = []
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps
+      pts.push({ x: start.x + ex * t, z: start.z + ez * t })
+    }
+    return pts
+  }
+  const l0 = (ex * d1.z - ez * d1.x) / cross
+  const l1 = -(ex * d0.z - ez * d0.x) / cross
+  if (!(l0 > 0.1 && l1 > 0.1)) {
+    // Tangenten schneiden sich hinter einem Endpunkt: weicher Bezier-Fallback.
+    const k = Math.max(0.5, dist * 0.42)
+    const p0 = { x: start.x, z: start.z }
+    const p1 = { x: start.x + d0.x * k, z: start.z + d0.z * k }
+    const p3 = { x: end.x, z: end.z }
+    const p2 = { x: end.x - d1.x * k, z: end.z - d1.z * k }
+    const pts = []
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10
+      const u = 1 - t
+      const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
+      pts.push({ x: a * p0.x + b * p1.x + c * p2.x + d * p3.x, z: a * p0.z + b * p1.z + c * p2.z + d * p3.z })
+    }
+    pts[0] = { ...p0 }
+    pts[pts.length - 1] = { ...p3 }
+    return pts
+  }
+  const t = Math.min(l0, l1)
+  const R = Math.max(0.25, t / Math.tan(turn / 2))
+  const cxCorner = start.x + d0.x * l0
+  const czCorner = start.z + d0.z * l0
+  const t0 = { x: cxCorner - d0.x * t, z: czCorner - d0.z * t }
+  const t1 = { x: cxCorner + d1.x * t, z: czCorner + d1.z * t }
+  const sign = cross > 0 ? 1 : -1
+  // Normale zur Startrichtung in Drehrichtung (Zentrum des Filletkreises).
+  const nx = -d0.z * sign
+  const nz = d0.x * sign
+  const centerX = t0.x + nx * R
+  const centerZ = t0.z + nz * R
+  let a0 = Math.atan2(t0.z - centerZ, t0.x - centerX)
+  let a1 = Math.atan2(t1.z - centerZ, t1.x - centerX)
+  let sweep = a1 - a0
+  if (sign > 0) {
+    while (sweep <= 0) sweep += TWO_PI
+  } else {
+    while (sweep >= 0) sweep -= TWO_PI
+  }
+  if (Math.abs(sweep) > turn + 1e-3) sweep = sign * turn
+  const arcLen = Math.abs(sweep) * R
+  const steps = Math.max(4, Math.min(28, Math.ceil(arcLen / 0.45)))
+  const pts = []
+  const pushPoint = (p) => {
+    const last = pts[pts.length - 1]
+    if (!last || Math.hypot(p.x - last.x, p.z - last.z) > 1e-4) pts.push({ x: p.x, z: p.z })
+  }
+  pushPoint(start)
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + sweep * (i / steps)
+    pushPoint({ x: centerX + Math.cos(a) * R, z: centerZ + Math.sin(a) * R })
+  }
+  pushPoint(end)
+  if (pts.length === 1) pushPoint(end)
+  return pts
+}
+
 function byLaneIndex(a, b) {
   return a.index - b.index
 }
 
 export class IntersectionManager {
-  constructor(network) {
+  constructor(network, options = {}) {
     this.network = network
+    // WP2-2D: Opt-in-Topologiepruefung. Standard ist strikt deaktiviert.
+    this.options = {
+      topologyCheck: options && options.topologyCheck === true,
+    }
   }
 
   // Legt eine Kreuzung an. Die benoetigten Spuren und Verbindungen werden
@@ -85,12 +233,36 @@ export class IntersectionManager {
     if (node.intersectionId) throw new Error('addIntersection: Knoten "' + nodeId + '" hat bereits eine Kreuzung')
 
     const arms = this._collectArms(node)
+    // WP2-2D: Zusaetzliche Pruefung nur bei explizitem Opt-in. Die Aufruf-
+    // Option hat Vorrang vor der Manager-Konfiguration (true/false). Sie
+    // benennt oder repariert nichts; bei einem Befund wird vor jeder
+    // Netzaenderung abgebrochen. Ohne Opt-in bleibt die Reihenfolge und das
+    // Verhalten von _validateArms unveraendert.
+    const topologyCheck = options.topologyCheck === true
+      ? true
+      : options.topologyCheck === false
+        ? false
+        : this.options.topologyCheck === true
+    if (topologyCheck) {
+      const check = this._checkTopology(arms, type, { id: options.id ?? null, nodeId })
+      if (!check.valid) {
+        const issue = check.issues[0] || null
+        const err = new Error('Topologiepruefung fehlgeschlagen fuer Kreuzung "' + type + '" an Knoten "' + nodeId + '": ' +
+          (issue ? '[' + issue.code + '] ' + issue.message : 'unbekannter Topologiebefund'))
+        err.code = issue ? issue.code : 'TOPOLOGY_CHECK_FAILED'
+        err.issues = check.issues.map(item => ({ ...item }))
+        err.topologyCheck = check
+        throw err
+      }
+    }
     this._validateArms(arms, template, type)
 
     const id = options.id ?? this.network._nextId('ix')
     this.network._assertUniqueId(id, 'Intersection')
     const radius = options.radius ?? template.radius
     const stopOffset = options.stopOffset ?? template.stopOffset
+    const intersectionOptions = { ...options }
+    delete intersectionOptions.topologyCheck
     const ix = new Intersection({
       id,
       nodeId,
@@ -99,7 +271,7 @@ export class IntersectionManager {
       layer: node.layer,
       type,
       radius,
-      options: { ...options, stopOffset },
+      options: { ...intersectionOptions, stopOffset },
     })
     this.network.intersections.set(id, ix)
     node.intersectionId = id
@@ -182,6 +354,24 @@ export class IntersectionManager {
     return arms
   }
 
+  _checkTopology(arms, type, context = {}) {
+    const approaches = arms.map(arm => ({
+      roadId: arm.roadId,
+      end: arm.end,
+      armDir: { x: arm.armDir.x, z: arm.armDir.z },
+      angle: arm.angle,
+      incomingLaneIds: arm.incoming.map(lane => lane.id),
+      outgoingLaneIds: arm.outgoing.map(lane => lane.id),
+      hierarchy: arm.road && typeof arm.road.hierarchy === 'string' ? arm.road.hierarchy : null,
+    }))
+    return checkBuiltIntersectionTopology({
+      id: context.id ?? null,
+      nodeId: context.nodeId ?? null,
+      type,
+      approaches,
+    }, this.network.getAllRoads())
+  }
+
   _validateArms(arms, template, type) {
     const [minArms, maxArms] = template.arms
     if (arms.length < minArms || arms.length > maxArms) {
@@ -228,13 +418,19 @@ export class IntersectionManager {
   _createTurnLane(ix, incomingLane, outgoingLane, maneuver) {
     const start = { ...incomingLane.end }
     const end = { ...outgoingLane.start }
-    const dist = distance2(start, end)
-    const control = Math.max(1.0, Math.min(ix.radius * 0.85, dist * 0.42))
-    const polyline = curvePoints(start, incomingLane.direction, end, outgoingLane.direction, control)
+    let dist = distance2(start, end)
+    if (dist < 0.05) {
+      // Sehr kurze Arme: Spurenden koennen zusammenfallen; minimal versetzen,
+      // damit eine gueltige interne Spur entsteht (Toleranz bleibt < 0.75 m).
+      end.x += outgoingLane.direction.x * 0.6
+      end.z += outgoingLane.direction.z * 0.6
+      dist = distance2(start, end)
+    }
+    const polyline = filletCurvePoints(start, incomingLane.direction, end, outgoingLane.direction)
     const speedLimit = maneuver === MANEUVERS.STRAIGHT
       ? Math.min(incomingLane.speedLimit, outgoingLane.speedLimit)
       : Math.min(incomingLane.speedLimit, outgoingLane.speedLimit, 25)
-    return this.network._createLane({
+    const turnLane = this.network._createLane({
       id: this.network._nextId(ix.id + ':turn'),
       roadId: incomingLane.roadId,
       index: 0,
@@ -251,6 +447,19 @@ export class IntersectionManager {
       toLaneId: outgoingLane.id,
       maneuver,
     })
+    // A2a: Abbiegespuren erhalten ein Profil aus den anliegenden
+    // Aussenhalbbreiten; nur wenn beide Strassen Spezifikationen tragen
+    // (Legacy-Netze ohne Spezifikation bleiben unveraendert spec-frei).
+    const incomingRoad = this.network.getRoad(incomingLane.roadId)
+    const outgoingRoad = this.network.getRoad(outgoingLane.roadId)
+    if (roadHasCrossSectionSpec(incomingRoad) && roadHasCrossSectionSpec(outgoingRoad)) {
+      const startHalf = outerLaneHalfWidthM(this.network, incomingLane)
+      const endHalf = outerLaneHalfWidthM(this.network, outgoingLane)
+      if (startHalf !== null && endHalf !== null) {
+        turnLane.surfaceSpec = createEndpointSurfaceSpec(startHalf, endHalf, turnLane.length)
+      }
+    }
+    return turnLane
   }
 
   // Standard-Kreuzungen (T, 4-Wege, gross, Abbiegekreuzung, Rampe):
@@ -289,7 +498,21 @@ export class IntersectionManager {
         approach.maneuvers[inLane.id] = [...maneuvers]
         for (const maneuver of maneuvers) {
           for (const targetArm of options.get(maneuver) || []) {
-            const outIndex = chooseOutgoingLaneIndex(maneuver, pos, incoming.length, targetArm.outgoing.length)
+            const preferredIndex = chooseOutgoingLaneIndex(maneuver, pos, incoming.length, targetArm.outgoing.length)
+            // Phase 2C-2: Bei mehreren Zielspuren diejenige mit fahrbarer
+            // Kurvengeometrie waehlen; die ueblichen Spurwahl-Regeln bleiben
+            // Praeferenz, nicht mehr blinder Zwang.
+            let outIndex = preferredIndex
+            let bestScore = Infinity
+            for (let oi = 0; oi < targetArm.outgoing.length; oi++) {
+              const cand = targetArm.outgoing[oi]
+              const q = turnCurveQuality(inLane.end, inLane.direction, cand.start, cand.direction)
+              const prefPenalty = Math.abs(oi - preferredIndex) * 0.5
+              const score = q.feasible
+                ? prefPenalty
+                : 100 + prefPenalty * 0.1 + Math.max(0, 1.25 - q.radius) * 10 + Math.max(0, 2.05 - q.length) * 3
+              if (score < bestScore - 1e-9) { bestScore = score; outIndex = oi }
+            }
             const outLane = targetArm.outgoing[outIndex]
             const turnLane = this._createTurnLane(ix, inLane, outLane, maneuver)
             this.network.addConnection({
@@ -323,10 +546,45 @@ export class IntersectionManager {
   // - Einfahrtspuren von jeder einfahrenden Strasse auf den Ring
   // - Ausfahrtspuren vom Ring auf jede ausfahrende Strasse
   // - optionale Ring-Spurwechsel bei ringLanes > 1
+  // G1-A2b: Ringbreite kommt aus dem zentralen Modell. Legacy nutzt den
+  // Adapter-Fallback (Option/Template/3,25), Strict die validierte
+  // intersectionSurfaces-Aufloesung; Widersprueche werfen fail-closed.
+  _resolveRingLaneWidth(ix, template, options) {
+    const mode = this.network.widthMode || 'legacy'
+    const ringLaneCount = Math.max(1, Math.trunc(options.ringLanes ?? 1))
+    if (mode === 'strict') {
+      const specWidths = ix.surfaceSpec && Array.isArray(ix.surfaceSpec.ringLaneWidthsM)
+        ? ix.surfaceSpec.ringLaneWidthsM.slice()
+        : Array.from({ length: ringLaneCount }, () =>
+          options.ringLaneWidth ?? template.ringLaneWidth ?? 3.25)
+      const probeIx = {
+        id: ix.id,
+        type: ix.type,
+        options: { ...options, ringLanes: ringLaneCount },
+        surfaceSpec: {
+          version: (ix.surfaceSpec && ix.surfaceSpec.version) || (SCHEMA_VERSIONS.width),
+          ringLaneWidthsM: specWidths,
+        },
+      }
+      const probe = createWidthModel({ roads: [], lanes: [], intersections: [probeIx] }, { mode: 'strict' })
+      const surface = probe.intersectionSurfaces.get(ix.id)
+      if (!surface || !Number.isFinite(surface.ringLaneWidthM)) {
+        throw new Error('Kreisverkehr "' + ix.id + '": Strict-Modell liefert keine gueltige Ringbreite')
+      }
+      return surface.ringLaneWidthM
+    }
+    const probe = createWidthModel({ roads: [], lanes: [], intersections: [ix] }, { mode: 'legacy' })
+    const surface = probe.intersectionSurfaces.get(ix.id)
+    if (!surface || !Number.isFinite(surface.ringLaneWidthM)) {
+      throw new Error('Kreisverkehr "' + ix.id + '": Legacy-Adapter liefert keine gueltige Ringbreite')
+    }
+    return surface.ringLaneWidthM
+  }
+
   _buildRoundabout(ix, arms, template, options) {
     const circulation = options.circulation === -1 ? -1 : 1
     const R = ix.radius
-    const laneW = options.ringLaneWidth ?? template.ringLaneWidth ?? 3.25
+    const laneW = this._resolveRingLaneWidth(ix, template, options)
     const ringLaneCount = Math.max(1, Math.trunc(options.ringLanes ?? 1))
     const minRadius = R - (ringLaneCount - 1) * laneW
     if (minRadius < laneW) {
@@ -334,6 +592,7 @@ export class IntersectionManager {
     }
     const speedLimit = Math.min(template.speedLimit ?? 30, options.speedLimit ?? Infinity)
     const baseRoadId = arms[0].roadId
+    const writeSpecs = arms.every(arm => roadHasCrossSectionSpec(this.network.getRoad(arm.roadId)))
     for (const arm of arms) this._createApproach(ix, arm, { ringEntries: [], ringExits: [] })
 
     const portals = []
@@ -386,6 +645,10 @@ export class IntersectionManager {
         })
         ringLanes[r][i] = lane
       }
+    }
+    if (writeSpecs) {
+      const ringLaneWidthsM = Array.from({ length: ringLaneCount }, () => laneW)
+      ix.surfaceSpec = { version: SCHEMA_VERSIONS.width, ringLaneWidthsM }
     }
 
     // Ringsequenzen in Fahrtrichtung.
@@ -457,6 +720,12 @@ export class IntersectionManager {
           toLaneId: ringLane.id,
           maneuver: MANEUVERS.STRAIGHT,
         })
+        if (writeSpecs) {
+          const startHalf = outerLaneHalfWidthM(this.network, inLane)
+          if (startHalf !== null) {
+            entryLane.surfaceSpec = createEndpointSurfaceSpec(startHalf, laneW / 2, entryLane.length)
+          }
+        }
         this.network.addConnection({
           fromLaneId: inLane.id,
           toLaneId: entryLane.id,
@@ -539,6 +808,12 @@ export class IntersectionManager {
           toLaneId: outLane.id,
           maneuver: MANEUVERS.RIGHT,
         })
+        if (writeSpecs) {
+          const endHalf = outerLaneHalfWidthM(this.network, outLane)
+          if (endHalf !== null) {
+            exitLane.surfaceSpec = createEndpointSurfaceSpec(laneW / 2, endHalf, exitLane.length)
+          }
+        }
         this.network.addConnection({
           fromLaneId: ringLane.id,
           toLaneId: exitLane.id,
@@ -563,5 +838,82 @@ export class IntersectionManager {
         })
       }
     }
+  }
+
+  // Phase 2C-2: Stellt sicher, dass jede ausfahrende Spur einer
+  // Standardkreuzung mindestens einen Vorgaenger besitzt. Fehlende Anschluesse
+  // entstehen, wenn mehrere Manoever auf dieselbe Zielspur zeigen; die neue
+  // interne Spur wird als regulaere, gekruemmte Abbiegespur mit passendem
+  // Manoever erzeugt (kein 2-Punkt-Fallback).
+  ensureOutgoingCoverage(ix) {
+    if (!ix || ix.type === INTERSECTION_TYPES.ROUNDABOUT) return 0
+    const net = this.network
+    const approaches = Array.isArray(ix.approaches) ? ix.approaches : []
+    let added = 0
+    for (const target of approaches) {
+      const outLanes = (target.outgoingLaneIds || [])
+        .map(id => net.getLane(id))
+        .filter(l => l && !l.intersectionId)
+        .sort(byLaneIndex)
+      for (const outLane of outLanes) {
+        if (net.getIncomingConnections(outLane.id, 'successor').length > 0) continue
+        const outDir = normalize2(outLane.direction?.x ?? 0, outLane.direction?.z ?? 0)
+        if (!outDir) continue
+        const outCount = Math.max(1, outLanes.length)
+        let best = null
+        for (const src of approaches) {
+          if (src === target || src.roadId === target.roadId) continue
+          const incoming = (src.incomingLaneIds || [])
+            .map(id => net.getLane(id))
+            .filter(l => l && !l.intersectionId)
+            .sort(byLaneIndex)
+          const inCount = Math.max(1, incoming.length)
+          for (const inLane of incoming) {
+            const allowed = (inLane.maneuvers || []).filter(m => m === 'left' || m === 'straight' || m === 'right')
+            if (!allowed.length) continue
+            const inDir = normalize2(inLane.direction?.x ?? 0, inLane.direction?.z ?? 0)
+            if (!inDir) continue
+            let expected = null
+            try { expected = classifyTurn(inDir, outDir) } catch { expected = null }
+            if (!expected || !allowed.includes(expected)) continue
+            const wantOut = expected === 'right' ? outCount - 1 : expected === 'left' ? 0 : Math.floor((outCount - 1) / 2)
+            const wantIn = expected === 'right' ? inCount - 1 : expected === 'left' ? 0 : Math.floor((inCount - 1) / 2)
+            const q = turnCurveQuality(inLane.end, inLane.direction, outLane.start, outLane.direction)
+            const feasPenalty = q.feasible
+              ? 0
+              : 40 + Math.max(0, 1.25 - Math.min(q.radius, 1.25)) * 15 + Math.max(0, 2.05 - q.length) * 4
+            const score = feasPenalty + Math.abs(outLane.index - wantOut) * 3 + Math.abs(inLane.index - wantIn) * 2
+            if (!best || score < best.score - 1e-9 || (Math.abs(score - best.score) <= 1e-9 && inLane.id < best.inLane.id)) {
+              best = { inLane, src, maneuver: expected, score }
+            }
+          }
+        }
+        if (!best) continue
+        const turnLane = this._createTurnLane(ix, best.inLane, outLane, best.maneuver)
+        net.addConnection({
+          fromLaneId: best.inLane.id,
+          toLaneId: turnLane.id,
+          kind: 'successor',
+          maneuver: best.maneuver,
+          intersectionId: ix.id,
+        })
+        net.addConnection({
+          fromLaneId: turnLane.id,
+          toLaneId: outLane.id,
+          kind: 'successor',
+          maneuver: best.maneuver,
+          intersectionId: ix.id,
+        })
+        best.src.maneuverLanes = best.src.maneuverLanes || []
+        best.src.maneuverLanes.push({
+          incomingLaneId: best.inLane.id,
+          maneuver: best.maneuver,
+          turnLaneId: turnLane.id,
+          outgoingLaneId: outLane.id,
+        })
+        added++
+      }
+    }
+    return added
   }
 }

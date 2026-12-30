@@ -23,6 +23,8 @@
 
 import { SIGNAL_STATES, TrafficSignalProvider, normalizeSignalState } from './traffic-signals.js'
 import { polylinesWithin } from './lane-geometry.js'
+import { projectOnPolyline } from '../map/network-types.js'
+import { createWidthModel, getLaneSurface, sampleLaneSurface } from '../map/width-model.js'
 
 export const DEFAULT_SIGNAL_TIMING = Object.freeze({
   green: 9.0,       // s, Gruenzeit fuer Geradeaus-/Rechtsphasen
@@ -484,6 +486,32 @@ export class SignalSystem extends TrafficSignalProvider {
     if (!network || !graph) throw new Error('SignalSystem: Netzwerk und Graph erforderlich')
     this.network = network
     this.graph = graph
+    // G1-A2b fail-closed: Netz, Graph, Optionen und Modell muessen denselben
+    // Modus tragen. Ein Strict-Netz darf insbesondere keinen explizit im
+    // Legacy-Modus gebauten Graphen akzeptieren.
+    const sources = [
+      ['network.widthMode', network.widthMode],
+      ['graph.widthMode', graph.widthMode],
+      ['graph.widthModel.mode', graph.widthModel?.mode],
+      ['options.widthMode', options.widthMode],
+      ['options.widthModel.mode', options.widthModel?.mode],
+    ]
+    for (const [label, value] of sources) {
+      if (value !== undefined && value !== 'legacy' && value !== 'strict') {
+        throw new TypeError('SignalSystem: unbekannter widthMode "' + String(value) + '" (' + label + ')')
+      }
+    }
+    const modes = sources.map(([, value]) => value).filter(value => value !== undefined)
+    if (new Set(modes).size > 1) {
+      const detail = sources.filter(([, value]) => value !== undefined).map(([label, value]) => label + '=' + value).join(', ')
+      throw new Error('SignalSystem: widthMode-Quellen widersprechen sich (' + detail + ')')
+    }
+    const widthMode = modes[0] ?? 'legacy'
+    this.widthMode = widthMode
+    this.widthModel = options.widthModel || createWidthModel(network, { mode: widthMode })
+    if (this.widthModel.mode !== widthMode) {
+      throw new Error('SignalSystem: widthMode und widthModel.mode widersprechen sich')
+    }
     this.controller = options.controller || null
     this.baseTiming = { ...DEFAULT_SIGNAL_TIMING, ...(options.timing || {}) }
     this.byType = options.byType || null
@@ -546,12 +574,28 @@ export class SignalSystem extends TrafficSignalProvider {
     this.stats.intersections = intersections.length
   }
 
+  // G1-A2b: Breite an der Haltelinie aus dem WidthModel. Legacy behaelt die
+  // dokumentierte visuelle Altregel (Clamp 2,2..4,2); Strict nutzt den
+  // Profilwert ohne Clamp und wirft bei fehlender Spur (fail-closed).
   _laneWidth(lane, laneInfo) {
-    const road = this.network.roads && this.network.roads.get ? this.network.roads.get(lane.roadId) : null
-    const width = road && Number.isFinite(road.width) ? road.width : 7
-    const count = road && Number.isFinite(road.laneCount) ? road.laneCount : 2
-    const w = width / Math.max(1, count)
-    return Math.max(2.2, Math.min(4.2, Number.isFinite(w) ? w : 3.25))
+    const surface = getLaneSurface(this.widthModel, lane.id)
+    if (!surface) throw new Error('SignalSystem: WidthModel liefert keine Spurbreite fuer "' + lane.id + '"')
+    if (this.widthMode === 'strict') {
+      const pts = Array.isArray(lane.polyline) && lane.polyline.length >= 2
+        ? lane.polyline
+        : [lane.start, lane.end]
+      let s = Number.isFinite(lane.length) ? lane.length : 0
+      if (lane.stopPosition && pts.length >= 2) {
+        const proj = projectOnPolyline(lane.stopPosition, pts)
+        if (proj && Number.isFinite(proj.s)) s = proj.s
+      }
+      const len = Number.isFinite(lane.length) ? lane.length : 0
+      const clamped = Math.max(0, Math.min(len, s))
+      return sampleLaneSurface(this.widthModel, lane.id, clamped).widthM
+    }
+    const raw = surface.maxWidthM
+    if (!Number.isFinite(raw)) throw new Error('SignalSystem: Legacy-Modell liefert keine Spurbreite fuer "' + lane.id + '"')
+    return Math.max(2.2, Math.min(4.2, raw))
   }
 
   _collectPaths(ix) {

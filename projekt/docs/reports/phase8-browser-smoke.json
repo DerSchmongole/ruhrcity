@@ -1,6 +1,55 @@
 {
   "ok": true,
   "checks": {
+    "homeInitial": {
+      "step": "home",
+      "homeVisible": true,
+      "setupHidden": true,
+      "settingsHidden": true,
+      "homeButtons": [
+        "Singleplayer",
+        "Multiplayer",
+        "Einstellungen"
+      ],
+      "selection": {
+        "kind": "organic",
+        "name": "Ruhr-Metropole",
+        "variant": "metropolis",
+        "seed": 71023,
+        "mapSize": 1900
+      },
+      "startText": "ORGANISCHE STADT SPIELEN",
+      "startDisabled": false,
+      "search": "",
+      "settings": {
+        "settingsOpen": true,
+        "homeHidden": true,
+        "qCount": 3,
+        "qBefore": "0",
+        "qTarget": "1",
+        "qAfter": "1",
+        "qualityBefore": "Schnell",
+        "qualityAfter": "Hoch",
+        "qualityRestored": "Schnell",
+        "offBefore": false,
+        "offAfter": true,
+        "offRestored": false,
+        "soundLabelBefore": "Ton: An",
+        "soundLabelAfter": "Ton: Aus"
+      },
+      "afterBack": {
+        "step": "home",
+        "homeVisible": true,
+        "settingsHidden": true
+      },
+      "afterSolo": {
+        "step": "setup",
+        "homeHidden": true,
+        "setupVisible": true,
+        "title": "Singleplayer · Stadt wählen",
+        "note": "Organische Stadt 1.0.0: Du fährst selbst mit W/A/S/D durch die 3D-Stadt. Leertaste = Handbremse, R = zurücksetzen, Esc = Ansicht. Der Live-Verkehr fährt mit; Gebäude, Parkhäuser und Fahrzeuge sind Hindernisse."
+      }
+    },
     "legacyMenu": {
       "clickedLegacy": true,
       "selection": {
@@ -8,17 +57,18 @@
         "name": "Legacy-Grid (Ruhr City)",
         "mapSize": 302
       },
-      "previewKind": "legacy",
-      "previewRoads": 20,
-      "previewData": 55682,
+      "previewKind": "organic",
+      "previewRoads": 739,
+      "previewData": 79482,
       "buttons": 2,
       "summary": "Legacy-Grid (Ruhr City) · 302 × 302 m",
       "startText": "SPIEL STARTEN",
       "startDisabled": false,
       "mapParamsHidden": true,
+      "step": "setup",
       "renderProbe": {
-        "calls": 436,
-        "tris": 1074709
+        "calls": 589,
+        "tris": 1354717
       }
     },
     "legacyGame": {
@@ -29,7 +79,7 @@
       "patrolRoute": 4,
       "mapSignals": 18,
       "pos": {
-        "x": 9.246286202216162,
+        "x": 9.061625394600085,
         "y": 0.11,
         "z": -18.47
       },
@@ -38,10 +88,10 @@
         "z": -18
       },
       "movedCount": 5,
-      "playerMoved": 2.794,
-      "cameraMoved": 2.794,
+      "playerMoved": 2.976,
+      "cameraMoved": 2.976,
       "posAfterInput": {
-        "x": 9.246286202216162,
+        "x": 9.061625394600085,
         "z": -18.47
       },
       "camBefore": {
@@ -50,13 +100,13 @@
         "z": -17.28886430242137
       },
       "camAfter": {
-        "x": 11.663475188932106,
+        "x": 11.47881438131603,
         "y": 2.159318674511316,
         "z": -17.75886430242137
       },
       "cameraOk": true,
       "physicsApi": true,
-      "frameCount": 121,
+      "frameCount": 176,
       "startHidden": true,
       "hudVisible": true,
       "pauseMenuVisible": true,
@@ -66,7 +116,10 @@
       "kind": "legacy",
       "running": false,
       "search": "?mapMenu=1",
-      "startHidden": false
+      "startHidden": false,
+      "step": "home",
+      "homeVisible": true,
+      "setupHidden": true
     },
     "organicMenu": {
       "selection": {
@@ -89,31 +142,37 @@
         }
       },
       "preview": {
-        "roads": 536,
+        "roads": 739,
         "garages": 2,
         "stats": {
-          "nodes": 317,
-          "roads": 536,
-          "lanes": 4404,
-          "intersections": 264,
+          "nodes": 545,
+          "roads": 739,
+          "lanes": 3933,
+          "intersections": 413,
           "buildings": 950,
           "parkingGarages": 2,
           "parkingSpots": 46,
           "districts": 11,
           "oneWayRoads": 24
         },
-        "signature": "city-eaa6db6a"
+        "signature": "city-b41b5f5f"
       },
-      "previewData": 81810,
+      "previewData": 79058,
       "summary": "Ruhr-Metropole · 1900 × 1900 m · Seed 71023",
-      "statsText": "Organische Stadt · 1900 × 1900 m · Seed 71023 · Signatur city-eaa6db6a\n536 Strassen · 4404 Spuren · 264 Kreuzungen · 950 Gebaeude · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · 24 Einbahnstrassen\nRuhr-Metropole · 1900 m · Seed 71023 · Dichte 0.68 · 11 Viertel · 950 Gebaeude · Ø 24 m · 7 Hauptachsen · 26 Nebenachsen · Frei 14% · Infrastruktur 13%",
+      "statsText": "Stadtversion 1.0.0 · Ruhr-Metropole · 1900 × 1900 m · Seed 71023 · Signatur city-b41b5f5f\n739 Strassen · 3933 Spuren · 413 Kreuzungen · 950 Gebaeude · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · 24 Einbahnstrassen\nRuhr-Metropole · 1900 m · Seed 71023 · Dichte 0.68 · 11 Viertel · 950 Gebaeude · Ø 24 m · 7 Hauptachsen · 26 Nebenachsen · Frei 14% · Infrastruktur 13%",
       "seedValue": "71023",
       "sizeValue": "1900",
       "variantValue": "metropolis",
       "mapParamsHidden": false,
       "inputCount": 10,
       "search": "?map=organic&variant=metropolis&seed=71023",
-      "startText": "ORGANISCHE STADT STARTEN",
+      "startText": "ORGANISCHE STADT SPIELEN",
+      "homeVisibleBefore": true,
+      "setupVisible": true,
+      "stepBefore": "home",
+      "stepAfter": "setup",
+      "setupTitle": "Singleplayer · Stadt wählen",
+      "setupNote": "Organische Stadt 1.0.0: Du fährst selbst mit W/A/S/D durch die 3D-Stadt. Leertaste = Handbremse, R = zurücksetzen, Esc = Ansicht. Der Live-Verkehr fährt mit; Gebäude, Parkhäuser und Fahrzeuge sind Hindernisse.",
       "afterVariant": {
         "variant": "gardenCity",
         "seed": 4242,
@@ -129,7 +188,7 @@
         "seed": 71023,
         "mapSize": 1900
       },
-      "startTextFinal": "ORGANISCHE STADT STARTEN"
+      "startTextFinal": "ORGANISCHE STADT SPIELEN"
     },
     "viewerInitial": {
       "ready": true,
@@ -139,33 +198,36 @@
         "variant": "metropolis",
         "mapSize": 1900,
         "seed": 71023,
-        "signature": "city-eaa6db6a",
+        "signature": "city-b41b5f5f",
         "generation": 1,
-        "switches": 0
+        "switches": 0,
+        "cityVersion": "1.0.0",
+        "cityReleaseId": "ruhrcity-citygen-1.0.0",
+        "cityReleaseDate": "2026-12-30"
       },
       "vehicles": 100,
       "targetVehicles": 100,
       "cityValid": true,
-      "roads": 536,
-      "lanes": 4404,
-      "intersections": 264,
+      "roads": 739,
+      "lanes": 3933,
+      "intersections": 413,
       "parkingSpots": 46,
       "garages": 2,
       "simAgents": 100,
-      "graphLanes": 4404,
+      "graphLanes": 3933,
       "signals": {
-        "heads": 1266,
-        "controllers": 264,
+        "heads": 1294,
+        "controllers": 413,
         "lampStates": {
-          "green": 721,
+          "green": 637,
           "yellow": 0,
-          "red": 545
+          "red": 657
         }
       },
       "parking": {
         "total": 46,
-        "free": 31,
-        "reserved": 15,
+        "free": 29,
+        "reserved": 17,
         "occupied": 0,
         "garages": 2,
         "garageIds": [
@@ -180,22 +242,22 @@
         "byGarage": {
           "parking-garage-1": {
             "total": 36,
-            "free": 31,
-            "reserved": 5,
+            "free": 27,
+            "reserved": 9,
             "occupied": 0
           },
           "underground-garage-1": {
             "total": 10,
-            "free": 0,
-            "reserved": 10,
+            "free": 2,
+            "reserved": 8,
             "occupied": 0
           }
         },
         "byLayer": {
           "0": {
             "total": 12,
-            "free": 7,
-            "reserved": 5,
+            "free": 4,
+            "reserved": 8,
             "occupied": 0
           },
           "1": {
@@ -206,22 +268,22 @@
           },
           "-1": {
             "total": 22,
-            "free": 12,
-            "reserved": 10,
+            "free": 13,
+            "reserved": 9,
             "occupied": 0
           }
         },
         "byGarageAndLayer": {
           "parking-garage-1:-1": {
             "total": 12,
-            "free": 12,
-            "reserved": 0,
+            "free": 11,
+            "reserved": 1,
             "occupied": 0
           },
           "parking-garage-1:0": {
             "total": 12,
-            "free": 7,
-            "reserved": 5,
+            "free": 4,
+            "reserved": 8,
             "occupied": 0
           },
           "parking-garage-1:1": {
@@ -232,24 +294,24 @@
           },
           "underground-garage-1:-1": {
             "total": 10,
-            "free": 0,
-            "reserved": 10,
+            "free": 2,
+            "reserved": 8,
             "occupied": 0
           }
         },
-        "activeReservations": 15
+        "activeReservations": 17
       },
       "layer": 0,
-      "linkHref": "http://127.0.0.1:8788/RuhrCity/RuhrCity.html?mapMenu=1",
-      "previewData": 81718,
-      "panelTitle": "Ruhr City · Verkehrs-KI & Karte (Phase 8)",
+      "linkHref": "http://127.0.0.1:8788/RuhrCity/RuhrCity.html?mapMenu=1&map=organic&variant=metropolis&seed=71023",
+      "previewData": 79482,
+      "panelTitle": "Ruhr City · Stadtansicht",
       "panelText": true,
-      "fps": 5.5,
-      "stepMsAvg": 10.339999999850988,
-      "stepMsMax": 30,
+      "fps": 3.6,
+      "stepMsAvg": 8.054545454003595,
+      "stepMsMax": 21.599999994039536,
       "render": {
-        "calls": 17,
-        "triangles": 568110
+        "calls": 37,
+        "triangles": 711918
       },
       "diagnostics": {
         "healthy": true,
@@ -257,6 +319,7 @@
           "total": 0,
           "errors": 0,
           "warnings": 0,
+          "infos": 0,
           "byCode": {},
           "byCategory": {},
           "bySeverity": {}
@@ -264,7 +327,7 @@
       },
       "deadlocks": {
         "realDeadlocks": 0,
-        "normalWaiting": 17,
+        "normalWaiting": 26,
         "waitCycles": 0,
         "routeLoops": 0,
         "unreachableWaits": 0,
@@ -273,11 +336,119 @@
         "persistentBlocks": 0,
         "byType": {},
         "normalByReason": {
-          "signal": 17
+          "signal": 25,
+          "yield": 1
         }
       },
       "debugEnabled": false,
-      "search": "?vehicles=100&map=organic&variant=metropolis&seed=71023&layer=auto&follow=1",
+      "playMode": true,
+      "driving": true,
+      "player": {
+        "x": -203.34558857858002,
+        "z": 81.26425938813489,
+        "heading": -0.3010234707916707,
+        "speedKmh": 0,
+        "speed": 0,
+        "steer": 0,
+        "odometer": 0,
+        "collisions": 0,
+        "laneId": "r-fe-169-312:r1",
+        "roadName": "Hauptstrasse 90",
+        "spawn": {
+          "x": -203.34558857858002,
+          "z": 81.26425938813489,
+          "heading": -0.3010234707916707,
+          "laneId": "r-fe-169-312:r1",
+          "roadId": "r-fe-169-312",
+          "roadName": "Hauptstrasse 90"
+        },
+        "camera": {
+          "x": -198.74987251263863,
+          "y": 8.6,
+          "z": 66.46123963400201,
+          "fov": 60
+        }
+      },
+      "playerState": {
+        "playing": true,
+        "x": -203.34558857858002,
+        "z": 81.26425938813489,
+        "heading": -0.3010234707916707,
+        "speed": 0,
+        "speedKmh": 0,
+        "steer": 0,
+        "odometer": 0,
+        "collisions": 0,
+        "spawn": {
+          "x": -203.34558857858002,
+          "z": 81.26425938813489,
+          "heading": -0.3010234707916707,
+          "laneId": "r-fe-169-312:r1",
+          "roadId": "r-fe-169-312",
+          "roadName": "Hauptstrasse 90"
+        },
+        "camera": {
+          "x": -198.74987251263863,
+          "y": 8.6,
+          "z": 66.46123963400201,
+          "fov": 60
+        }
+      },
+      "driveButton": "Fahren beenden",
+      "driveHudHidden": false,
+      "search": "?vehicles=100&layer=auto&follow=1&map=organic&variant=metropolis&seed=71023&play=1",
+      "errors": []
+    },
+    "driveMode": {
+      "p0": {
+        "x": -203.34558857858002,
+        "z": 81.26425938813489,
+        "spawn": {
+          "x": -203.34558857858002,
+          "z": 81.26425938813489,
+          "heading": -0.3010234707916707,
+          "laneId": "r-fe-169-312:r1",
+          "roadId": "r-fe-169-312",
+          "roadName": "Hauptstrasse 90"
+        },
+        "cam": {
+          "x": -198.74987251263863,
+          "y": 8.6,
+          "z": 66.46123963400201
+        }
+      },
+      "p1": {
+        "x": -204.59113476628227,
+        "z": 85.27622282466726,
+        "speedKmh": 32.71745777450053,
+        "odometer": 4.200861330938224,
+        "collisions": 0,
+        "cam": {
+          "x": -199.38048578392213,
+          "y": 8.884875560826455,
+          "z": 68.4924749362021,
+          "fov": 62.437659104338096
+        },
+        "moved": 4.200861330938242,
+        "camMoved": 2.145866733042604
+      },
+      "headingDelta": 0.200904541165876,
+      "steer": 0.5329422186572143,
+      "turnMoved": 2.01997744644726,
+      "p3Speed": 36.53138042913782,
+      "p4Speed": 0,
+      "p4Gear": "D",
+      "resetDist": 0,
+      "resetCollisions": 0,
+      "hudHidden": false,
+      "hudSpeed": "0",
+      "layer": 0,
+      "mapKind": "organic",
+      "search": "?vehicles=100&layer=auto&follow=1&map=organic&variant=metropolis&seed=71023&play=1",
+      "tPlayer": {
+        "x": -205.56847362324476,
+        "z": 90.70966954916834
+      },
       "errors": []
     },
     "viewerSwitch": {
@@ -291,6 +462,8 @@
           "mapSize": 1500,
           "sizeLabel": "1500 × 1500 m",
           "seed": 4242,
+          "cityVersion": "1.0.0",
+          "cityReleaseId": "ruhrcity-citygen-1.0.0",
           "params": {
             "mapSize": 1500,
             "seed": 4242,
@@ -308,21 +481,25 @@
         "variant": "gardenCity",
         "mapSize": 1500,
         "seed": 4242,
-        "signature": "city-d94cb099",
+        "widthMode": "legacy",
+        "signature": "city-135d0a47",
         "mapGeneration": 2,
-        "mapSwitches": 1
+        "mapSwitches": 1,
+        "cityVersion": "1.0.0",
+        "cityReleaseId": "ruhrcity-citygen-1.0.0",
+        "cityReleaseDate": "2026-12-30"
       },
       "beforeFocus": {
         "kind": "lane",
-        "id": "r-main-2-0:f0"
+        "id": "r-fe-2-3:f0"
       },
       "afterFocus": {
         "kind": "vehicle",
         "id": "veh-1"
       },
-      "oldLane": "r-main-2-0:f0",
-      "oldSignature": "city-eaa6db6a",
-      "newSignature": "city-d94cb099",
+      "oldLane": "r-fe-2-3:f0",
+      "oldSignature": "city-b41b5f5f",
+      "newSignature": "city-135d0a47",
       "simReplaced": true,
       "cityReplaced": true,
       "graphReplaced": true,
@@ -331,16 +508,16 @@
       "vehicles": 50,
       "targetVehicles": 50,
       "agents": 50,
-      "graphLanes": 2138,
-      "cityRoads": 269,
-      "cityLanes": 2138,
+      "graphLanes": 3773,
+      "cityRoads": 688,
+      "cityLanes": 3773,
       "parkingTotal": 46,
       "cityParkingSpots": 46,
-      "signalHeads": 629,
+      "signalHeads": 1243,
       "lampStates": {
-        "green": 358,
+        "green": 592,
         "yellow": 0,
-        "red": 271
+        "red": 651
       },
       "activeLayer": 0,
       "layerMode": "auto",
@@ -348,21 +525,47 @@
       "mapSize": 1500,
       "citySeed": 4242,
       "previewChanged": true,
-      "previewData": 72186,
+      "previewData": 100510,
       "snapshot": {
-        "roads": 269,
-        "lanes": 2138,
-        "intersections": 126,
+        "roads": 688,
+        "lanes": 3773,
+        "intersections": 378,
         "traffic": 50,
-        "signals": 126,
+        "signals": 378,
         "parkingGarages": 2,
         "parkingSpots": 46
       },
       "seedInput": "4242",
       "mapSeedInput": "4242",
       "mapVariantSelect": "gardenCity",
-      "mapStatus": "Gartenstadt · 1500 m · Seed 4242 · Dichte 0.46 · 8 Viertel · 520 Gebaeude · Ø 11 m · 5 Hauptachsen · 16 Nebenachsen · Frei 30% · Infrastruktur 7%\n269 Strassen · 2138 Spuren · 126 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-d94cb099",
-      "search": "?vehicles=50&layer=auto&follow=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=gardenCity&seed=4242",
+      "mapStatus": "Gartenstadt · 1500 m · Seed 4242 · Dichte 0.46 · 8 Viertel · 520 Gebaeude · Ø 11 m · 5 Hauptachsen · 16 Nebenachsen · Frei 30% · Infrastruktur 7%\n688 Strassen · 3773 Spuren · 378 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-135d0a47",
+      "driving": true,
+      "player": {
+        "playing": true,
+        "x": -97.27453291871998,
+        "z": 229.88220390715358,
+        "heading": -0.8786376274145945,
+        "speed": 0,
+        "speedKmh": 0,
+        "steer": 0,
+        "odometer": 0,
+        "collisions": 0,
+        "spawn": {
+          "x": -97.27453291871998,
+          "z": 229.88220390715358,
+          "heading": -0.8786376274145945,
+          "laneId": "r-fe-445-457:r1",
+          "roadId": "r-fe-445-457",
+          "roadName": "Hauptstrasse 208"
+        },
+        "camera": {
+          "x": 163.3353150034214,
+          "y": 640.7643128076558,
+          "z": 882.9679378919636,
+          "fov": 60
+        }
+      },
+      "search": "?vehicles=50&layer=auto&follow=1&play=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=gardenCity&seed=4242",
       "errors": [],
       "cleanFocus": true,
       "noOldLaneFocus": true,
@@ -373,27 +576,30 @@
         "seed": "90311",
         "size": "2200"
       },
-      "previewBefore": 72186,
-      "previewAfter": 80434,
+      "previewBefore": 100510,
+      "previewAfter": 106078,
       "map": {
         "kind": "organic",
         "name": "Industrie- und Hafenstadt",
         "variant": "industryHub",
         "mapSize": 2200,
         "seed": 90311,
-        "signature": "city-0e92b6a4",
+        "signature": "city-92754430",
         "generation": 3,
-        "switches": 2
+        "switches": 2,
+        "cityVersion": "1.0.0",
+        "cityReleaseId": "ruhrcity-citygen-1.0.0",
+        "cityReleaseDate": "2026-12-30"
       },
       "citySeed": 90311,
       "mapSize": 2200,
       "name": "Industrie- und Hafenstadt",
       "vehicles": 50,
       "simAgents": 50,
-      "cityRoads": 506,
+      "cityRoads": 1240,
       "parkingTotal": 46,
-      "graphLanes": 4168,
-      "mapStatus": "Industrie- und Hafenstadt · 2200 m · Seed 90311 · Dichte 0.58 · 9 Viertel · 650 Gebaeude · Ø 16 m · 7 Hauptachsen · 24 Nebenachsen · Frei 16% · Infrastruktur 20%\n506 Strassen · 4168 Spuren · 248 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-0e92b6a4",
+      "graphLanes": 6971,
+      "mapStatus": "Industrie- und Hafenstadt · 2200 m · Seed 90311 · Dichte 0.58 · 9 Viertel · 650 Gebaeude · Ø 16 m · 7 Hauptachsen · 24 Nebenachsen · Frei 16% · Infrastruktur 20%\n1240 Strassen · 6971 Spuren · 748 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-92754430",
       "errors": []
     },
     "viewerSeedRestart": {
@@ -403,55 +609,76 @@
         "variant": "industryHub",
         "mapSize": 2200,
         "seed": 555,
-        "signature": "city-655b1097",
+        "signature": "city-3defe8ee",
         "generation": 4,
-        "switches": 3
+        "switches": 3,
+        "cityVersion": "1.0.0",
+        "cityReleaseId": "ruhrcity-citygen-1.0.0",
+        "cityReleaseDate": "2026-12-30"
       },
-      "oldSig": "city-0e92b6a4",
-      "newSig": "city-655b1097",
+      "oldSig": "city-92754430",
+      "newSig": "city-3defe8ee",
       "cityReplaced": true,
       "citySeed": 555,
       "simSeed": 555,
       "agents": 50,
       "vehicles": 50,
       "valid": true,
-      "search": "?vehicles=50&layer=auto&follow=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=industryHub&seed=555",
+      "search": "?vehicles=50&layer=auto&follow=1&play=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=industryHub&seed=555",
+      "errors": []
+    },
+    "exitDrive": {
+      "before": true,
+      "stopped": true,
+      "after": false,
+      "started": true,
+      "again": true,
+      "finalStop": true,
+      "final": false,
+      "layerMode": "auto",
+      "activeFocus": 0,
+      "camDuringPlay": true,
+      "camAfterPlay": false,
+      "playerSet": true,
+      "hudHidden": true,
+      "driveButton": "Selbst fahren",
+      "playParam": null,
       "errors": []
     }
   },
   "measurements": {
     "browser100": {
       "vehicles": 100,
-      "fps": 5.5,
-      "stepMsAvg": 10.339999999850988,
-      "stepMsMax": 30,
-      "renderCalls": 17,
-      "triangles": 568110
+      "fps": 3.6,
+      "stepMsAvg": 8.054545454003595,
+      "stepMsMax": 21.599999994039536,
+      "renderCalls": 37,
+      "triangles": 711918
     },
     "browser500": {
       "vehicles": 500,
       "target": 500,
-      "fps": 3,
-      "frameMsAvg": 426.7,
-      "frameMsMax": 1218.1,
-      "stepMsAvg": 18.023076922847675,
-      "stepMsMax": 84.39999999850988,
+      "fps": 2.1,
+      "frameMsAvg": 696.69,
+      "frameMsMax": 2712.2,
+      "stepMsAvg": 34.42499999850988,
+      "stepMsMax": 122.90000000596046,
       "render": {
-        "calls": 182,
-        "triangles": 537012
+        "calls": 208,
+        "triangles": 1309244
       },
       "lodCounts": {
-        "near": 20,
-        "mid": 108,
-        "far": 92,
-        "hidden": 280
+        "near": 2,
+        "mid": 48,
+        "far": 104,
+        "hidden": 346
       },
-      "heapMb": 242.23,
-      "search": "?vehicles=500&layer=auto&follow=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=industryHub&seed=555",
+      "heapMb": 224.34,
+      "search": "?vehicles=500&layer=auto&follow=1&play=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=industryHub&seed=555",
       "errors": []
     }
   },
   "errors": [],
-  "startedAt": "2026-12-19T09:41:32.973Z",
-  "finishedAt": "2026-12-19T09:42:10.677Z"
+  "startedAt": "2026-12-30T22:11:01.521Z",
+  "finishedAt": "2026-12-30T22:12:33.561Z"
 }

@@ -14,12 +14,22 @@ import {
 import { LaneManager } from './lane-manager.js'
 import { IntersectionManager } from './intersection-manager.js'
 import { validateNetwork } from './network-validator.js'
+import { createWidthModel, getRoadCrossSection } from './width-model.js'
 
 const ENDPOINT_TOLERANCE = 0.05
 const LAYER_LINK_MAX_DISTANCE = 5.0
 
 export class RoadNetworkManager {
-  constructor() {
+  constructor(options = {}) {
+    const widthMode = options.widthMode ?? 'legacy'
+    if (widthMode !== 'legacy' && widthMode !== 'strict') {
+      throw new TypeError('RoadNetworkManager: unbekannter widthMode "' + String(widthMode) + '"')
+    }
+    this.widthMode = widthMode
+    // G1-A2b: Querschnitts-Cache. Der Querschnitt einer Strasse haengt nur von
+    // Modus, Strassenbreite/-spurzahl/Einbahn und Spec ab; die Spuroffsets sind
+    // fuer Forecast (vor Lane-Anlage) und reale Spuren identisch.
+    this._crossSectionCache = new Map()
     this.nodes = new Map()
     this.roads = new Map()
     this.lanes = new Map()
@@ -456,6 +466,36 @@ export class RoadNetworkManager {
     return out
   }
 
+  // G1-A2b: zentrales WidthModel fuer alle Verbraucher. Der Modus bleibt mit
+  // Default legacy bis zur A2c-Umschaltung explizit waehlbar; Strict wirft
+  // fail-closed ueber WidthModelError, es gibt keinen stillen Rueckfall.
+  getWidthModel() {
+    return createWidthModel(this, { mode: this.widthMode })
+  }
+
+  // Querschnitt einer einzelnen Strasse ohne Validierung des restlichen Netzes.
+  // forecastLanes erlaubt LaneManager die Aufloesung vor dem Anlegen der Spuren.
+  getRoadCrossSection(roadId, forecastLanes = null) {
+    const road = this.roads.get(roadId)
+    if (!road) return null
+    const cached = this._crossSectionCache.get(roadId)
+    if (cached && cached.road === road && cached.mode === this.widthMode &&
+        cached.width === road.width && cached.laneCount === road.laneCount &&
+        cached.oneWay === !!road.oneWay && cached.spec === road.crossSectionSpec) {
+      return cached.cross
+    }
+    const lanes = forecastLanes || this.laneManager.getLanesForRoad(roadId)
+    const probe = createWidthModel({ roads: [road], lanes, intersections: [] }, { mode: this.widthMode })
+    const cross = getRoadCrossSection(probe, roadId)
+    if (cross) {
+      this._crossSectionCache.set(roadId, {
+        road, mode: this.widthMode, width: road.width, laneCount: road.laneCount,
+        oneWay: !!road.oneWay, spec: road.crossSectionSpec, cross,
+      })
+    }
+    return cross
+  }
+
   getNode(id) { return this.nodes.get(id) || null }
   getRoad(id) { return this.roads.get(id) || null }
   getLane(id) { return this.lanes.get(id) || null }
@@ -469,8 +509,8 @@ export class RoadNetworkManager {
   getAllIntersections() { return [...this.intersections.values()] }
 
   // Prueft das gesamte Netz mit dem NetworkValidator.
-  validate() {
-    return validateNetwork(this)
+  validate(options = {}) {
+    return validateNetwork(this, options)
   }
 
   getStats() {

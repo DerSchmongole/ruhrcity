@@ -1,6 +1,7 @@
 // Rampensystem: Hoehenprofile, Kurvengeometrie, Steigungsgrenzen und
 // Validierung von Ebenenverbindungen. Reine Datenlogik ohne Three.js/DOM.
 import { layerElevation, polylineLength, distance2 } from './network-types.js'
+import { getLaneSurface } from './width-model.js'
 
 export const RAMP_LIMITS = Object.freeze({
   maxSlope: 0.16,        // erstrebenswerte Obergrenze fuer erzeugte Rampen
@@ -141,7 +142,10 @@ export function validateRampSystem(network) {
 }
 
 // Liefert 3D-Punkte einer Rampe (Polylinie mit kontinuierlichem y).
-export function rampGeometry3D(lane) {
+// G1-A2b: Optionales widthModel liefert laneWidth/widthProfile aus width-v1;
+// ohne Modell bleibt das Legacy-Feld lane.width ?? null unveraendert.
+// Das Hoehenmodell (G2) wird hier nicht umgestellt.
+export function rampGeometry3D(lane, options = {}) {
   if (!lane) return null
   const pts = Array.isArray(lane.polyline) && lane.polyline.length >= 2 ? lane.polyline : [lane.start, lane.end]
   const len = lane.length || polylineLength(pts)
@@ -152,12 +156,30 @@ export function rampGeometry3D(lane) {
     const t = len > 1e-9 ? travelled / len : 0
     points.push({ x: pts[i].x, y: (lane.startY ?? 0) + ((lane.endY ?? lane.startY ?? 0) - (lane.startY ?? 0)) * t, z: pts[i].z })
   }
-  return {
+  const base = {
     laneId: lane.id,
     laneWidth: lane.width ?? null,
     startY: lane.startY,
     endY: lane.endY,
     slope: Math.abs((lane.endY ?? 0) - (lane.startY ?? 0)) / Math.max(1e-6, len),
     points,
+  }
+  const widthModel = options && options.widthModel ? options.widthModel : null
+  if (!widthModel) return base
+  const surface = getLaneSurface(widthModel, lane.id)
+  if (!surface) throw new Error('rampGeometry3D: WidthModel liefert keine Spurbreite fuer "' + lane.id + '"')
+  return {
+    ...base,
+    laneWidth: surface.maxWidthM,
+    widthMinM: surface.minWidthM,
+    widthMaxM: surface.maxWidthM,
+    widthResolved: surface.resolved,
+    widthProvenance: surface.provenance,
+    widthProfile: surface.stations.map(st => ({
+      s: st.s,
+      leftHalfWidthM: st.leftHalfWidthM,
+      rightHalfWidthM: st.rightHalfWidthM,
+      widthM: st.leftHalfWidthM + st.rightHalfWidthM,
+    })),
   }
 }

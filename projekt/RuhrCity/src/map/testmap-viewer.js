@@ -9,6 +9,7 @@ import {
   layerElevation,
   distance2,
 } from './network-types.js'
+import { createWidthModel, getLaneSurface, getRoadCrossSection, sampleLaneSurface } from './width-model.js'
 
 const ROAD_COLORS = {
   main: '#63b3ff',
@@ -53,10 +54,13 @@ const ARROW_GEO = (() => {
   return geo
 })()
 
+// width darf eine Zahl (Legacy/konstant) oder eine Funktion je Stuetzpunkt
+// (Strict-Profilbreite an der jeweiligen Bogenlaenge) sein.
 function ribbonGeometry(points, width, y) {
   const positions = []
   const indices = []
   const n = points.length
+  const widthAt = typeof width === 'function' ? width : () => width
   for (let i = 0; i < n; i++) {
     const prev = points[Math.max(0, i - 1)]
     const next = points[Math.min(n - 1, i + 1)]
@@ -72,7 +76,9 @@ function ribbonGeometry(points, width, y) {
     }
     const nx = -tz
     const nz = tx
-    const hw = width / 2
+    const w = widthAt(i)
+    if (!Number.isFinite(w) || w <= 0) throw new Error('TestmapViewer: ungueltige Spurbreite am Stuetzpunkt ' + i)
+    const hw = w / 2
     positions.push(points[i].x + nx * hw, y, points[i].z + nz * hw)
     positions.push(points[i].x - nx * hw, y, points[i].z - nz * hw)
   }
@@ -148,7 +154,36 @@ function makeLabel(text, { color = '#e2e8f0', height = 3.2, background = 'rgba(7
   return sprite
 }
 
-function buildScene(root, map) {
+// G1-A2b: zentrale Sichtbreiten (Legacy-Altoptik markiert, Strict aus width-v1).
+export function testmapViewerRoadWidth(road, widthModel = null) {
+  if (!widthModel) return road.width
+  const cross = getRoadCrossSection(widthModel, road.id)
+  if (!cross) throw new Error('TestmapViewer: WidthModel liefert keinen Querschnitt fuer "' + road.id + '"')
+  return cross.referenceWidthM
+}
+
+export function testmapViewerLaneWidth(lane, road, widthModel = null, s = null) {
+  if (!widthModel) {
+    return lane.isInternal
+      ? 2.3
+      : Math.max(1.0, Math.min(3.4, (road ? road.width : 7) / Math.max(1, road ? road.laneCount : 2) * 0.82))
+  }
+  const surface = getLaneSurface(widthModel, lane.id)
+  if (!surface || !Number.isFinite(surface.maxWidthM)) {
+    throw new Error('TestmapViewer: WidthModel liefert keine Spurbreite fuer "' + lane.id + '"')
+  }
+  // Strict ohne s (Bestandsaufrufer): Maximalbreite. Der Szenenaufbau uebergibt
+  // je Stuetzpunkt die lokale Bogenlaenge s fuer Profilbreiten (Taper).
+  if (s === null || s === undefined) return surface.maxWidthM
+  const maxS = Number.isFinite(lane.length) && lane.length > 0 ? lane.length : 0
+  const sample = sampleLaneSurface(widthModel, lane.id, Math.max(0, Math.min(maxS, s)))
+  if (!sample || !Number.isFinite(sample.widthM)) {
+    throw new Error('TestmapViewer: WidthModel liefert keine Profilbreite fuer "' + lane.id + '"')
+  }
+  return sample.widthM
+}
+
+function buildScene(root, map, options = {}) {
   const net = map.network
   const canvas = root.getElementById('view')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
@@ -193,16 +228,21 @@ function buildScene(root, map) {
     return obj
   }
 
+  const widthMode = options.widthMode ?? (net.widthMode === 'strict' ? 'strict' : 'legacy')
+  const widthModel = widthMode === 'strict'
+    ? (typeof net.getWidthModel === 'function' ? net.getWidthModel() : createWidthModel(net, { mode: 'strict' }))
+    : null
   // Strassenflaechen
   for (const road of net.getAllRoads()) {
     if (!road.start || !road.end) continue
     const y = layerElevation(road.layer) - 0.06
-    const geo = ribbonGeometry([road.start, road.end], road.width, y)
+    const roadWidth = testmapViewerRoadWidth(road, widthModel)
+    const geo = ribbonGeometry([road.start, road.end], roadWidth, y)
     const mat = new THREE.MeshBasicMaterial({ color: 0x27354b, side: THREE.DoubleSide })
     addToLayer(new THREE.Mesh(geo, mat), road.layer)
     // Einbahnstrassen erhalten eine gelbe Markierung unter der Fahrbahn
     if (road.oneWay) {
-      const edgeGeo = ribbonGeometry([road.start, road.end], road.width + 1.3, y - 0.05)
+      const edgeGeo = ribbonGeometry([road.start, road.end], roadWidth + 1.3, y - 0.05)
       const edgeMat = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
       addToLayer(new THREE.Mesh(edgeGeo, edgeMat), road.layer)
     }
@@ -213,17 +253,26 @@ function buildScene(root, map) {
     if (!lane.polyline || lane.polyline.length < 2) continue
     const elev = layerElevation(lane.layer)
     const road = lane.roadId ? net.getRoad(lane.roadId) : null
-    const laneW = lane.isInternal
-      ? 2.3
-      : Math.max(1.0, Math.min(3.4, (road ? road.width : 7) / Math.max(1, road ? road.laneCount : 2) * 0.82))
+    const laneW = testmapViewerLaneWidth(lane, road, widthModel)
+    let laneWidthArg = laneW
+    if (widthModel) {
+      const cum = [0]
+      for (let i = 1; i < lane.polyline.length; i++) {
+        cum.push(cum[i - 1] + distance2(lane.polyline[i], lane.polyline[i - 1]))
+      }
+      const polyLen = cum[cum.length - 1] || 0
+      const sScale = Number.isFinite(lane.length) && lane.length > 0 && polyLen > 0 ? lane.length / polyLen : 1
+      laneWidthArg = i => testmapViewerLaneWidth(lane, road, widthModel, cum[i] * sScale)
+    }
     const baseColor = lane.isInternal ? (MANEUVER_COLORS[lane.type] || '#fde68a') : (ROAD_COLORS[road?.type] || '#9fb3c8')
     const y = elev + 0.05
     const mat = new THREE.MeshBasicMaterial({ color: baseColor, side: THREE.DoubleSide })
-    addToLayer(new THREE.Mesh(ribbonGeometry(lane.polyline, laneW, y), mat), lane.layer)
+    addToLayer(new THREE.Mesh(ribbonGeometry(lane.polyline, laneWidthArg, y), mat), lane.layer)
     // Einbahn-Hinterlegung fuer alle Spuren der Einbahnstrasse
     if (road && road.oneWay) {
       const glowMat = new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
-      addToLayer(new THREE.Mesh(ribbonGeometry(lane.polyline, laneW + 1.6, y - 0.025), glowMat), lane.layer)
+      const glowWidth = widthModel ? (i => laneWidthArg(i) + 1.6) : laneW + 1.6
+      addToLayer(new THREE.Mesh(ribbonGeometry(lane.polyline, glowWidth, y - 0.025), glowMat), lane.layer)
     }
     // Pfeilspitzen je Fahrtrichtung
     const arrowMat = new THREE.MeshBasicMaterial({
@@ -536,12 +585,14 @@ function showError(root, message) {
   panel.append(box)
 }
 
-export function startTestmapViewer(root) {
+export function startTestmapViewer(root, options = {}) {
   let map
   try {
-    map = buildTestMap()
+    const rawParams = new URLSearchParams(root.defaultView?.location?.search || '')
+    const widthMode = options.widthMode ?? (rawParams.get('widthMode') === 'strict' ? 'strict' : 'legacy')
+    map = buildTestMap({ widthMode })
     const validation = validateNetwork(map.network)
-    const api = buildScene(root, map)
+    const api = buildScene(root, map, { widthMode })
     buildPanel(root, map, validation, api)
     let frames = 0
     const loop = () => {

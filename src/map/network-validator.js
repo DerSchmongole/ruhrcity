@@ -14,6 +14,34 @@ import {
   normalize2,
   polylineLength,
 } from './network-types.js'
+import {
+  INTERSECTION_QUALITY_VERSION,
+  GEOMETRY_DIAGNOSTIC_CODES,
+  GEOMETRY_THRESHOLDS,
+  analyzeNetworkGeometry,
+} from './intersection-quality.js'
+import {
+  TOPOLOGY_CHECK_VERSION,
+  TOPOLOGY_CHECK_CODES,
+  checkBuiltIntersectionTopology,
+} from './intersection-topology-checks.js'
+import {
+  createWidthModel,
+  validateWidthModel,
+  WidthModelError,
+  WIDTH_CODES,
+} from './width-model.js'
+
+export {
+  INTERSECTION_QUALITY_VERSION,
+  GEOMETRY_DIAGNOSTIC_CODES,
+  GEOMETRY_THRESHOLDS,
+  analyzeNetworkGeometry,
+} from './intersection-quality.js'
+export {
+  TOPOLOGY_CHECK_VERSION,
+  TOPOLOGY_CHECK_CODES,
+} from './intersection-topology-checks.js'
 
 export const VALIDATION_CODES = Object.freeze({
   DUPLICATE_ID: 'DUPLICATE_ID',
@@ -79,7 +107,7 @@ function maneuverSet(list) {
   return new Set((Array.isArray(list) ? list : []).filter(m => TURN_MANEUVERS.includes(m)))
 }
 
-export function validateNetwork(network) {
+export function validateNetwork(network, options = {}) {
   const errors = []
   const warnings = []
   const { nodes, roads, lanes: rawLanes, connections, intersections } = getCollections(network)
@@ -770,6 +798,183 @@ export function validateNetwork(network) {
     }
   }
 
+  // WP2-2D: Optionale Topologiepruefung ist bewusst opt-in und veraendert das
+  // Standardverhalten nicht. Bei Aktivierung werden kanonische Kreuzungen
+  // gegen ihre tatsaechliche Arm-/Spurstruktur und ihr Template geprueft;
+  // Befunde sind zusaetzliche Fehler mit eigenem Code und Diagnosedaten.
+  // Externe Sondertypen bleiben von der kanonischen Gueltigkeitswertung
+  // ausgenommen. Die Pruefung ist rein lesend.
+  let topology = null
+  if (options && options.topologyCheck === true) {
+    const summary = {
+      intersections: intersections.length,
+      canonical: 0,
+      external: 0,
+      other: 0,
+      checked: 0,
+      valid: 0,
+      invalid: 0,
+      externalExempt: 0,
+      incomplete: 0,
+      byCode: {},
+    }
+    const topologyIssues = []
+    const incompleteCodes = new Set([
+      TOPOLOGY_CHECK_CODES.INCOMPLETE_DATA,
+      TOPOLOGY_CHECK_CODES.CLASSIFICATION_UNAVAILABLE,
+    ])
+    for (const ix of intersections) {
+      const check = checkBuiltIntersectionTopology(ix, roads)
+      if (check.templateStatus === 'canonical') summary.canonical++
+      else if (check.templateStatus === 'external') summary.external++
+      else summary.other++
+      if (check.checked) summary.checked++
+      if (check.valid) summary.valid++
+      else summary.invalid++
+      if (check.exempt) summary.externalExempt++
+      if (check.issues.some(issue => incompleteCodes.has(issue.code))) summary.incomplete++
+      for (const issue of check.issues) {
+        summary.byCode[issue.code] = (summary.byCode[issue.code] || 0) + 1
+        const error = {
+          code: issue.code,
+          entityType: 'intersection',
+          entityId: issue.entityId ?? null,
+          message: issue.message,
+          nodeId: issue.nodeId ?? null,
+          intersectionId: issue.intersectionId ?? null,
+          intersectionType: issue.type ?? null,
+          templateStatus: issue.templateStatus ?? null,
+          topologyClass: issue.topologyClass ?? null,
+          eligible: issue.eligible ?? null,
+          rejectionReason: issue.rejectionReason ?? null,
+          armCount: issue.armCount ?? null,
+          incomingLaneCount: issue.incomingLaneCount ?? null,
+          outgoingLaneCount: issue.outgoingLaneCount ?? null,
+          templateArms: issue.templateArms ? [...issue.templateArms] : null,
+          compatibleCanonicalTemplates: issue.compatibleCanonicalTemplates
+            ? [...issue.compatibleCanonicalTemplates]
+            : [],
+          details: issue.details ?? null,
+        }
+        topologyIssues.push(error)
+        errors.push(error)
+      }
+    }
+    summary.byCode = Object.fromEntries(Object.keys(summary.byCode).sort().map(code => [code, summary.byCode[code]]))
+    topology = {
+      version: TOPOLOGY_CHECK_VERSION,
+      enabled: true,
+      summary,
+      issues: topologyIssues,
+    }
+  }
+
+  // Phase 2C-1: Geometrische Diagnose ist bewusst opt-in. Sie erzeugt
+  // zusaetzliche Warnungen/Hinweise/Diagnosefehler, aendert aber die
+  // strukturelle Gueltigkeit (valid = errors.length === 0) nicht.
+  let geometry = null
+  if (options && (options.geometryDiagnostics === true || options.diagnostics === true)) {
+    const result = analyzeNetworkGeometry(network)
+    geometry = {
+      version: result.version,
+      thresholds: result.thresholds,
+      summary: result.summary,
+    }
+    for (const issue of result.issues) {
+      warnings.push({
+        code: issue.code,
+        entityType: issue.entityType,
+        entityId: issue.entityId,
+        message: issue.message,
+        severity: issue.severity,
+        laneId: issue.laneId,
+        roadId: issue.roadId,
+        nodeId: issue.nodeId,
+        intersectionId: issue.intersectionId,
+        position: issue.position,
+        layer: issue.layer,
+        details: issue.details,
+      })
+    }
+  }
+
+  // G1-A1: Optionale Breitenpruefung ueber das zentrale WidthModel. Sie laeuft
+  // nur, wenn ein widthModel/widthMode uebergeben wurde oder das Netz bereits
+  // Width-Specs traegt; Netze ohne Specs behalten ihr bisheriges Verhalten.
+  let width = null
+  const requestedWidthMode = options ? options.widthMode : undefined
+  if (requestedWidthMode !== undefined && requestedWidthMode !== 'legacy' && requestedWidthMode !== 'strict') {
+    throw new TypeError('validateNetwork: ungueltiger widthMode "' + requestedWidthMode + '"')
+  }
+  const widthSpecsPresent = roads.some(road => road && road.crossSectionSpec !== undefined) ||
+    rawLanes.some(lane => lane && lane.surfaceSpec !== undefined) ||
+    intersections.some(ix => ix && ix.surfaceSpec !== undefined)
+  const hasWidthModelOption = !!(options && options.widthModel !== undefined)
+  const widthRequested = hasWidthModelOption || requestedWidthMode !== undefined || widthSpecsPresent
+  if (widthRequested) {
+    const widthMode = requestedWidthMode ?? (hasWidthModelOption && options.widthModel && options.widthModel.mode
+      ? options.widthModel.mode
+      : 'strict')
+    const pushWidthIssues = issueList => {
+      for (const issue of issueList) {
+        errors.push({
+          code: issue.code,
+          entityType: issue.entityType,
+          entityId: issue.entityId ?? null,
+          message: issue.message,
+          fields: issue.fields ?? {},
+        })
+      }
+    }
+    const widthModelMode = hasWidthModelOption && options.widthModel && typeof options.widthModel.mode === 'string'
+      ? options.widthModel.mode
+      : null
+    if (hasWidthModelOption && requestedWidthMode !== undefined && widthModelMode !== requestedWidthMode) {
+      errors.push({
+        code: WIDTH_CODES.WIDTH_INPUT_INVALID,
+        entityType: 'network',
+        entityId: null,
+        message: 'widthMode und widthModel.mode widersprechen sich',
+        fields: { requestedWidthMode, widthModelMode },
+      })
+      width = { checked: true, mode: requestedWidthMode, valid: false, issueCount: 1, diagnostics: 1 }
+    } else try {
+      const widthModel = hasWidthModelOption
+        ? options.widthModel
+        : createWidthModel(network, { mode: widthMode })
+      const widthResult = validateWidthModel(widthModel)
+      if (!widthResult.valid) {
+        const blocking = widthResult.issues.filter(issue =>
+          issue.code !== WIDTH_CODES.INTERNAL_SURFACE_UNRESOLVED && issue.code !== WIDTH_CODES.LEGACY_ASSUMPTION_USED)
+        pushWidthIssues(blocking.length > 0 ? blocking : widthResult.issues)
+      }
+      width = {
+        checked: true,
+        mode: widthModel && typeof widthModel.mode === 'string' ? widthModel.mode : widthMode,
+        valid: widthResult.valid,
+        issueCount: widthResult.valid ? 0 : widthResult.issues.length,
+        diagnostics: widthResult.issues.length,
+      }
+    } catch (err) {
+      if (err instanceof WidthModelError) {
+        pushWidthIssues(err.issues)
+        width = { checked: true, mode: widthMode, valid: false, issueCount: err.issues.length, diagnostics: err.issues.length }
+      } else if (err instanceof TypeError) {
+        const issue = {
+          code: WIDTH_CODES.WIDTH_INPUT_INVALID,
+          entityType: 'network',
+          entityId: null,
+          message: err.message,
+          fields: {},
+        }
+        errors.push(issue)
+        width = { checked: true, mode: widthMode, valid: false, issueCount: 1, diagnostics: 1 }
+      } else {
+        throw err
+      }
+    }
+  }
+
   const internalLaneCount = lanes.filter(l => !!l.intersectionId).length
   const stats = {
     nodes: nodes.length,
@@ -782,22 +987,52 @@ export function validateNetwork(network) {
     errors: errors.length,
     warnings: warnings.length,
   }
-  return { valid: errors.length === 0, errors, warnings, stats }
+  if (geometry) {
+    stats.geometry = {
+      total: geometry.summary.issues.total,
+      info: geometry.summary.issues.info || 0,
+      warning: geometry.summary.issues.warning || 0,
+      error: geometry.summary.issues.error || 0,
+    }
+  }
+  if (topology) {
+    stats.topology = {
+      checked: topology.summary.checked,
+      valid: topology.summary.valid,
+      invalid: topology.summary.invalid,
+      externalExempt: topology.summary.externalExempt,
+      incomplete: topology.summary.incomplete,
+      errors: topology.summary.invalid,
+    }
+  }
+  if (width) stats.width = { ...width }
+  const result = { valid: errors.length === 0, errors, warnings, stats }
+  if (geometry) result.geometry = geometry
+  if (topology) result.topology = topology
+  if (width) result.width = width
+  return result
 }
 
 export function formatValidationReport(result) {
   if (!result) return 'Keine Validierung vorhanden.'
   if (result.valid) {
-    return 'Netzwerk gueltig: ' + result.stats.nodes + ' Knoten, ' + result.stats.roads + ' Strassen, ' +
+    let text = 'Netzwerk gueltig: ' + result.stats.nodes + ' Knoten, ' + result.stats.roads + ' Strassen, ' +
       result.stats.lanes + ' Spuren, ' + result.stats.connections + ' Verbindungen, ' +
       result.stats.intersections + ' Kreuzungen.'
+    if (result.warnings.length > 0) {
+      const g = result.stats.geometry
+      text += '\nZusaetzliche Geometriehinweise (diagnostisch, Gueltigkeit unveraendert): ' +
+        (g ? g.total + ' Befunde (' + g.error + ' Fehler, ' + g.warning + ' Warnungen, ' + g.info + ' Hinweise)' : result.warnings.length + ' Hinweise')
+    }
+    return text
   }
-  const lines = ['Netzwerk ungueltig: ' + result.errors.length + ' Fehler, ' + result.warnings.length + ' Warnungen.']
+  const lines = ['Netzwerk ungueltig: ' + result.errors.length + ' Fehler, ' + result.warnings.length + ' Warnungen/Hinweise.']
   for (const e of result.errors) {
     lines.push('[' + e.code + '] ' + e.entityType + (e.entityId ? ' "' + e.entityId + '"' : '') + ': ' + e.message)
   }
   for (const w of result.warnings) {
-    lines.push('WARNUNG [' + w.code + '] ' + w.entityType + (w.entityId ? ' "' + w.entityId + '"' : '') + ': ' + w.message)
+    const label = w.severity === 'info' ? 'HINWEIS' : w.severity === 'error' ? 'DIAGNOSE-FEHLER' : 'WARNUNG'
+    lines.push(label + ' [' + w.code + '] ' + w.entityType + (w.entityId ? ' "' + w.entityId + '"' : '') + ': ' + w.message)
   }
   return lines.join('\n')
 }

@@ -14,6 +14,24 @@ import {
   polylineLength,
 } from './network-types.js'
 
+function cloneSpec(value) {
+  if (Array.isArray(value)) return value.map(cloneSpec)
+  if (value && typeof value === 'object') {
+    const out = {}
+    for (const key of Object.keys(value)) out[key] = cloneSpec(value[key])
+    return out
+  }
+  return value
+}
+
+function optionalSpecObject(value, context) {
+  if (value === undefined) return undefined
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(context + ': Objekt erforderlich')
+  }
+  return cloneSpec(value)
+}
+
 export class Lane {
   constructor(def = {}) {
     if (typeof def.id !== 'string' || !def.id.trim()) throw new Error('Lane: eindeutige ID erforderlich')
@@ -32,6 +50,7 @@ export class Lane {
     if (def.travel !== undefined && def.travel !== null && !Object.values(TRAVEL_DIRECTIONS).includes(def.travel)) {
       throw new Error('Lane ' + def.id + ': ungueltige travel-Richtung "' + def.travel + '"')
     }
+    const surfaceSpec = optionalSpecObject(def.surfaceSpec, 'Lane ' + def.id + ' surfaceSpec')
 
     this.id = def.id
     this.roadId = def.roadId
@@ -62,6 +81,7 @@ export class Lane {
     this.fromLaneId = def.fromLaneId ?? null
     this.toLaneId = def.toLaneId ?? null
     this.maneuver = def.maneuver ?? null
+    if (surfaceSpec !== undefined) this.surfaceSpec = surfaceSpec
   }
 
   // Setzt Start, Ende und optionale Stuetzpunkte neu und berechnet Laenge
@@ -117,7 +137,7 @@ export class Lane {
   }
 
   toJSON() {
-    return {
+    const json = {
       id: this.id,
       roadId: this.roadId,
       index: this.index,
@@ -142,5 +162,7 @@ export class Lane {
       toLaneId: this.toLaneId,
       maneuver: this.maneuver,
     }
+    if (this.surfaceSpec !== undefined) json.surfaceSpec = cloneSpec(this.surfaceSpec)
+    return json
   }
 }

@@ -79,6 +79,7 @@ export const INTERSECTION_TYPES = Object.freeze({
   FOUR_WAY: 'fourWay',
   LARGE: 'largeIntersection',
   MULTI_TURN: 'turnIntersection',
+  MULTI_WAY: 'multiWay',
   ROUNDABOUT: 'roundabout',
   RAMP_JUNCTION: 'rampJunction',
 })
@@ -90,6 +91,7 @@ export const INTERSECTION_LABELS = Object.freeze({
   fourWay: '4-Wege-Kreuzung',
   largeIntersection: 'Grosse mehrspurige Kreuzung',
   turnIntersection: 'Mehrspurige Abbiegekreuzung',
+  multiWay: 'Mehrarmige Kreuzung',
   roundabout: 'Kreisverkehr',
   rampJunction: 'Rampenkreuzung',
 })

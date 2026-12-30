@@ -7,8 +7,9 @@ import { layerElevation } from './network-types.js'
 
 export const TESTMAP_ID = 'phase2-testmap'
 
-export function buildTestMap() {
-  const net = new RoadNetworkManager()
+export function buildTestMap(options = {}) {
+  const widthMode = options.widthMode ?? 'legacy'
+  const net = new RoadNetworkManager({ widthMode })
 
   const N = (id, x, z, layer = 0) => net.addNode({ id, x, z, layer })
   const roadBase = (id, start, end, startNodeId, endNodeId, type, laneCount, options = {}) => ({

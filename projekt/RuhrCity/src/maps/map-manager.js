@@ -4,6 +4,10 @@
 // Logik verwenden.
 import { generateCity } from '../city/city-generator.js'
 import {
+  CITY_GENERATION_ID,
+  CITY_GENERATION_VERSION,
+} from '../releases/city-release.js'
+import {
   DEFAULT_CITY_PARAMETERS,
   CITY_VARIANTS,
   CITY_VARIANT_LIST,
@@ -123,8 +127,27 @@ export function resolveMapSelection(input = {}) {
     mapSize: params.mapSize,
     sizeLabel: params.mapSize + ' × ' + params.mapSize + ' m',
     seed: params.seed,
+    cityVersion: CITY_GENERATION_VERSION,
+    cityReleaseId: CITY_GENERATION_ID,
     params: Object.freeze({ ...params }),
   })
+}
+
+// Gemeinsamer Generierungs-Eingang fuer Vorschau und 3D-Ansicht: Presets
+// werden mit ihrem Variantenschluessel erzeugt, damit Planung und Name der
+// gewaehlten Variante entsprechen; benutzerdefinierte Staedte bleiben reine
+// Parametersaetze.
+export function buildOrganicGenerationInput(selection, extra = {}) {
+  const resolved = resolveMapSelection(selection)
+  if (resolved.kind !== MAP_KINDS.ORGANIC) {
+    throw new Error('buildOrganicGenerationInput: organische Karte erforderlich')
+  }
+  const input = { ...resolved.params, ...(extra && typeof extra === 'object' ? extra : {}) }
+  if (resolved.variant && resolved.variant !== 'standard' && resolved.variant !== 'custom' &&
+      CITY_VARIANTS[resolved.variant] && isOrganicPresetParams(resolved.variant, resolved.params)) {
+    input.variant = resolved.variant
+  }
+  return input
 }
 
 export function updateMapSelection(selection, patch = {}) {
@@ -387,7 +410,7 @@ export function getMapPreview(selection, options = {}) {
   if (resolved.kind === MAP_KINDS.LEGACY) return buildLegacyPreview()
   const key = getSelectionCacheKey(resolved)
   if (!options.force && previewCache.has(key)) return previewCache.get(key)
-  const city = generateCity({ ...resolved.params })
+  const city = generateCity(buildOrganicGenerationInput(resolved))
   const preview = buildOrganicPreviewFromCity(city, resolved)
   previewCache.set(key, preview)
   if (previewCache.size > PREVIEW_CACHE_LIMIT) {
@@ -411,6 +434,8 @@ export function listMapOptions() {
     organic: {
       key: 'organic',
       label: 'Organische Grossstadt',
+      cityVersion: CITY_GENERATION_VERSION,
+      cityReleaseId: CITY_GENERATION_ID,
       variants: ORGANIC_VARIANT_LIST.map(v => ({ key: v.key, label: v.label, shortName: v.shortName, description: v.description, params: { ...v.params, seed: v.params.seed } })),
       limits: { ...CITY_PARAMETER_LIMITS },
     },

@@ -7,6 +7,7 @@
 
 import { buildLaneInfo, computeCurveSpeedCap, projectOnLaneInfo } from './lane-geometry.js'
 import { ROAD_TYPES } from '../map/network-types.js'
+import { createWidthModel, getAdjacentLaneSpacing, getLaneSurface } from '../map/width-model.js'
 
 // Standard-Kostenmodell. Alle Gewichte sind optional ueberschreibbar; die
 // Kostenfunktion des Routers ist damit erweiterbar (siehe router.js).
@@ -25,6 +26,13 @@ export const DEFAULT_COST_MODEL = Object.freeze({
     ramp: 1.1,
     parking: 1.22,
     underground: 1.18,
+  }),
+  // Hierarchiegewaichtung (Phase 2C-3 WP1): Zeit bleibt die dominante Groesse.
+  hierarchyFactors: Object.freeze({
+    main: 1.0,
+    collector: 1.05,
+    local: 1.15,
+    access: 1.35,
   }),
   laneTypeFactors: Object.freeze({
     straight: 1.0,
@@ -62,6 +70,15 @@ export class RoutingGraph {
     if (!network) throw new Error('RoutingGraph: Netzwerk erforderlich')
     this.network = network
     this.options = { ...options }
+    const widthMode = options.widthMode ?? network.widthMode ?? 'legacy'
+    if (widthMode !== 'legacy' && widthMode !== 'strict') {
+      throw new TypeError('RoutingGraph: unbekannter widthMode "' + String(widthMode) + '"')
+    }
+    this.widthMode = widthMode
+    this.widthModel = options.widthModel || createWidthModel(network, { mode: widthMode })
+    if (this.widthModel.mode !== widthMode) {
+      throw new Error('RoutingGraph: widthMode und widthModel.mode widersprechen sich')
+    }
     this.laneInfos = new Map()
     this.laneById = new Map()
     this.laneEnds = new Map()
@@ -132,6 +149,7 @@ export class RoutingGraph {
         fromRoadId: fromLane.roadId,
         toRoadId: toLane.roadId,
         toRoadType: toLane.isInternal ? null : (road ? road.type : null),
+        toRoadHierarchy: toLane.isInternal ? null : (road && road.hierarchy != null ? road.hierarchy : null),
         toLaneType: toLane.type,
         toLayer: toLane.layer,
         toIntersectionId: toLane.intersectionId || null,
@@ -139,7 +157,7 @@ export class RoutingGraph {
         fromIsInternal: fromLane.isInternal,
         length: conn.kind === 'laneChange' ? 0 : this.laneInfos.get(toLane.id).length,
         distance: conn.kind === 'laneChange'
-          ? ((road ? road.laneWidth : 3.25) * (fromLane.isInternal ? 1.5 : 1))
+          ? this._laneChangeBaseDistance(fromLane, toLane) * (fromLane.isInternal ? 1.5 : 1)
           : this.laneInfos.get(toLane.id).length,
         targetSpeedLimit: toLane.speedLimit,
       }
@@ -155,6 +173,20 @@ export class RoutingGraph {
     }
 
     this._computeSpawnAndReachability()
+  }
+
+  // G1-A2b: Basisabstand zwischen benachbarten Spuren aus dem WidthModel.
+  // Der interne Faktor 1,5 und die Mindestlaenge 30 m bleiben Routingregeln,
+  // keine Breiten. Aussere Nachbarn nutzen getAdjacentLaneSpacing; interne
+  // Spurwechsel (z. B. Ring) nutzen die Profilbreiten der beiden Spuren.
+  _laneChangeBaseDistance(fromLane, toLane) {
+    if (!fromLane.isInternal && !toLane.isInternal) {
+      return getAdjacentLaneSpacing(this.widthModel, fromLane.id, toLane.id)
+    }
+    const a = getLaneSurface(this.widthModel, fromLane.id)
+    const b = getLaneSurface(this.widthModel, toLane.id)
+    if (!a || !b) throw new Error('RoutingGraph: WidthModel liefert keine Spurbreite fuer Spurwechsel ' + fromLane.id + ' -> ' + toLane.id)
+    return Math.max(a.maxWidthM, b.maxWidthM)
   }
 
   _buildLaneIndex() {
@@ -260,6 +292,11 @@ export class RoutingGraph {
     const lane = this.laneById.get(laneId)
     if (!lane) return null
     return this.roadById.get(lane.roadId)?.type ?? null
+  }
+  roadHierarchy(laneId) {
+    const lane = this.laneById.get(laneId)
+    if (!lane || lane.isInternal) return null
+    return this.roadById.get(lane.roadId)?.hierarchy ?? null
   }
   roadPriority(laneId) {
     const lane = this.laneById.get(laneId)

@@ -22,6 +22,7 @@ const COLOR_PALETTES = {
   industrial: ['#fdba74', '#fb923c', '#d6d3d1', '#a8a29e', '#f59e0b', '#cbd5e1', '#e7e5e4'],
 }
 
+const SHAPE_DIVERSITY_ORDER = ['ushape', 'round', 'tower', 'lshape', 'hall', 'gable', 'stepped', 'rect']
 const TYPE_SHAPES = {
   house: ['gable', 'rect', 'lshape'],
   townhouse: ['gable', 'rect', 'lshape'],
@@ -43,6 +44,30 @@ const TYPE_HEIGHT_MOD = {
   apartment: 1.0,
   office: 1.18, departmentStore: 0.95, hotel: 1.1, mixedUse: 1.04, retail: 0.86,
   warehouse: 0.72, factory: 0.78, logistics: 0.68, workshop: 0.7,
+}
+
+// 2B-2: Dichteneigung der Gebaeudetypen innerhalb des eigenen Viertelprofils.
+// Positive Werte reagieren auf hoehere lokale Dichte, negative auf lockerere
+// Nachbarschaft; die Gebaeudetypen bleiben im Profil des Viertels.
+const TYPE_DENSITY_PREF = {
+  residential: { apartment: 0.8, townhouse: 0.25, duplex: -0.5, house: -0.9 },
+  commercial: { office: 0.7, hotel: 0.5, departmentStore: 0.2, mixedUse: 0.15, retail: 0.3, apartment: -0.7 },
+  downtown: { office: 0.6, departmentStore: 0.3, hotel: 0.6, mixedUse: 0.1, apartment: -0.6 },
+  industrial: { logistics: 0.4, warehouse: 0.2, factory: 0.1, workshop: -0.5 },
+}
+
+function transitionBuildingWeights(profile, localDensity) {
+  const base = profile && profile.buildingTypes ? profile.buildingTypes : {}
+  if (!Number.isFinite(localDensity) || !Number.isFinite(profile?.density)) return base
+  const delta = clamp(localDensity - profile.density, -0.3, 0.3)
+  if (Math.abs(delta) < 0.015) return base
+  const prefs = TYPE_DENSITY_PREF[profile.type] || {}
+  const weights = {}
+  for (const [type, weight] of Object.entries(base)) {
+    const pref = prefs[type] ?? 0
+    weights[type] = weight * Math.exp(delta * 1.9 * pref)
+  }
+  return weights
 }
 
 
@@ -87,9 +112,9 @@ function makePart(plot, u, v, width, depth, baseY, height, shape, color) {
 function shapeAllowed(shape, plot) {
   const minDim = Math.min(plot.width, plot.depth)
   switch (shape) {
-    case 'ushape': return plot.width >= 19 && plot.depth >= 14
+    case 'ushape': return plot.width >= 17 && plot.depth >= 13
     case 'tower': return plot.area >= 120 && plot.width >= 11 && plot.depth >= 11
-    case 'round': return minDim >= 13
+    case 'round': return minDim >= 9
     case 'lshape': return plot.width >= 12 && plot.depth >= 12
     case 'gable': return minDim >= 9
     case 'hall': return plot.width >= 16 && plot.depth >= 13
@@ -97,7 +122,7 @@ function shapeAllowed(shape, plot) {
   }
 }
 
-function chooseShape(type, profile, plot, rng) {
+function chooseShape(type, profile, plot, rng, usedShapes) {
   const allowedByType = TYPE_SHAPES[type] || ['rect']
   const weights = {}
   for (const shape of allowedByType) {
@@ -106,6 +131,14 @@ function chooseShape(type, profile, plot, rng) {
   }
   if (!Object.keys(weights).length) {
     return plot.width >= 12 && plot.depth >= 12 && rng() < 0.35 ? 'lshape' : 'rect'
+  }
+  // Formenvielfalt erhalten: Eine im Stadtbild noch fehlende, fuer Typ und
+  // Grundstueck zulaessige Form wird an der ersten Gelegenheit aufgenommen.
+  // Die Strassenhierarchie veraendert Grundstueckszuschnitte, ohne dass die
+  // vorhandenen Formen zufaellig aus dem Stadtbild verschwinden sollen.
+  if (usedShapes) {
+    const missing = SHAPE_DIVERSITY_ORDER.find(shape => weights[shape] > 0 && !usedShapes.has(shape))
+    if (missing) return missing
   }
   return pickWeighted(weights, rng) || 'rect'
 }
@@ -258,13 +291,16 @@ export function placeBuildings(ctx) {
     const plots = plotsByBlock.get(block.id) || []
     for (const plot of plots) {
       if (plot.reservedFor) continue
-      const densityWeight = profile.density
+      if (plot.area < 16 || Math.min(plot.width, plot.depth) < 4.5) continue
+      // 2B-2: lokale Dichte aus dem Uebergangsfeld statt harter Viertelstufe.
+      const localDensity = block.transitionLocal?.density ?? district.density ?? profile.density
+      const densityWeight = Math.pow(clamp(localDensity, 0.05, 1.2), 1.55)
       const sizeFactor = 0.8 + 0.4 * clamp(plot.area / 230, 0, 1.6)
       const kindFactor = plot.kind === 'largePlot' ? 1.22 : plot.kind === 'corner' ? 1.04 : 1
       const weight = Math.max(0.05, densityWeight * sizeFactor * kindFactor)
       const u = rng()
       const key = -Math.log(Math.max(1e-9, 1 - u * 0.999999)) / weight
-      candidates.push({ block, district, profile, plot, key })
+      candidates.push({ block, district, profile, plot, key, localDensity })
     }
   }
   candidates.sort((a, b) => (a.key - b.key) ||
@@ -295,17 +331,49 @@ export function placeBuildings(ctx) {
       selectedByDistrict.set(districtId, 1)
     }
   }
+  // 2B-2: jeder urbane Block mit bebaubaren Grundstuecken erhaelt mindestens
+  // ein Gebaeude; ueberzaehlige Gebaeude werden aus stark besetzten Bloecken
+  // abgezogen. So bleiben keine ungenutzten Baubloecke im Stadtgefuege.
+  const selectedByBlock = new Map()
+  for (const entry of selected) {
+    selectedByBlock.set(entry.block.id, (selectedByBlock.get(entry.block.id) || 0) + 1)
+  }
+  const bestByBlock = new Map()
+  for (const cand of candidates) {
+    if (!bestByBlock.has(cand.block.id)) bestByBlock.set(cand.block.id, cand)
+  }
+  for (const [blockId, best] of bestByBlock) {
+    if (selectedByBlock.get(blockId)) continue
+    if (selected.length < requested) {
+      selected.push(best)
+      selectedByBlock.set(blockId, 1)
+      continue
+    }
+    let replaceIdx = -1
+    for (let i = selected.length - 1; i >= 0; i--) {
+      const oldBlockId = selected[i].block.id
+      if ((selectedByBlock.get(oldBlockId) || 0) > 1) { replaceIdx = i; break }
+    }
+    if (replaceIdx < 0) break
+    const old = selected[replaceIdx]
+    selectedByBlock.set(old.block.id, selectedByBlock.get(old.block.id) - 1)
+    selected[replaceIdx] = best
+    selectedByBlock.set(blockId, 1)
+  }
   // Raeumliche Reihenfolge fuer stabile IDs.
   selected.sort((a, b) => (a.block.index - b.block.index) || (a.plot.index - b.plot.index))
 
+  const usedShapes = new Set()
   const drafts = selected.map(entry => {
     const { block, district, profile, plot } = entry
-    const type = pickWeighted(profile.buildingTypes, rng) || 'apartment'
-    const shape = chooseShape(type, profile, plot, rng)
+    const type = pickWeighted(transitionBuildingWeights(profile, entry.localDensity), rng) || 'apartment'
+    const shape = chooseShape(type, profile, plot, rng, usedShapes)
+    usedShapes.add(shape)
     const baseVar = 0.55 + rng() * 0.95
     const shapeMod = shape === 'tower' ? 1.14 : shape === 'hall' ? 0.7 : shape === 'gable' ? 0.88 : 1
     const largeMod = plot.kind === 'largePlot' ? 1.08 : 1
-    const rawHeight = Math.max(3.5, params.averageBuildingHeight * profile.heightMultiplier * (TYPE_HEIGHT_MOD[type] || 1) * shapeMod * largeMod * baseVar)
+    const heightMultiplier = block.transitionLocal?.heightMultiplier ?? profile.heightMultiplier
+    const rawHeight = Math.max(3.5, params.averageBuildingHeight * heightMultiplier * (TYPE_HEIGHT_MOD[type] || 1) * shapeMod * largeMod * baseVar)
     const palette = COLOR_PALETTES[district.type] || COLOR_PALETTES.residential
     const color = palette[Math.floor(rng() * palette.length) % palette.length]
     return { block, district, profile, plot, type, shape, rawHeight, color }

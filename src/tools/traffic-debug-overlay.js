@@ -336,7 +336,7 @@ export class DebugOverlayRenderer {
     this.lineCounts.lanes = pts.length
   }
 
-  _buildIntersections(group, intersections, laneLookup) {
+  _buildIntersections(group, intersections, laneLookup, widthMode = 'legacy') {
     const pts = []
     const cols = []
     for (const ix of intersections) {
@@ -372,10 +372,21 @@ export class DebugOverlayRenderer {
       // Haltepositionen gelb.
       for (const sp of ix.stopPositions || []) {
         const sc = colorOf('#fde047')
-        const dir = laneLookup.get(sp.laneId)?.direction || { x: 1, z: 0 }
+        const laneSnap = laneLookup.get(sp.laneId)
+        const dir = laneSnap?.direction || { x: 1, z: 0 }
         const px = -dir.z
         const pz = dir.x
-        const w = 2.2
+        // G1-A2b: Strict nutzt die tatsaechliche Spurbreite aus dem Snapshot;
+        // Legacy behaelt die markierte Altoptik-Halbbreite 2,2 m.
+        let w
+        if (widthMode === 'strict') {
+          if (!laneSnap || !Number.isFinite(laneSnap.width) || laneSnap.width <= 0) {
+            throw new Error('DebugOverlay: Strict-Snapshot liefert keine Spurbreite fuer Haltelinie "' + sp.laneId + '"')
+          }
+          w = laneSnap.width / 2
+        } else {
+          w = 2.2
+        }
         pts.push({ x: sp.x - px * w, y: y + 0.15, z: sp.z - pz * w }, { x: sp.x + px * w, y: y + 0.15, z: sp.z + pz * w })
         cols.push(sc, sc)
       }
@@ -676,7 +687,7 @@ export class DebugOverlayRenderer {
     // Statische Liniengeometrie nur neu bauen, wenn sich der Snapshot-Ref aendert.
     this._ensureStatic('roads', layers.roads, this.groups.roads, g => this._buildRoads(g, layers.roads || []))
     this._ensureStatic('lanes', layers.lanes, this.groups.lanes, g => this._buildLanes(g, layers.lanes || []))
-    this._ensureStatic('intersections', layers.intersections, this.groups.intersections, g => this._buildIntersections(g, layers.intersections || [], laneLookup))
+    this._ensureStatic('intersections', layers.intersections, this.groups.intersections, g => this._buildIntersections(g, layers.intersections || [], laneLookup, snapshot.widthMode || 'legacy'))
     this._clearGroup(this.groups.traffic, true)
     this._buildTraffic(this.groups.traffic, layers.traffic || [], ctx)
     this._clearGroup(this.groups.signals, true)

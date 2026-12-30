@@ -113,7 +113,7 @@ export const DISTRICT_PROFILES = Object.freeze({
   }),
 })
 
-const NAME_POOLS = {
+export const NAME_POOLS = {
   downtown: ['Altstadt', 'Innenstadt', 'Stadtmitte', 'Zentrum', 'Kernstadt'],
   commercial: ['Kontorviertel', 'Handelsviertel', 'Bueroquartier', 'Geschaeftsviertel', 'Einkaufsmeile', 'Messeviertel'],
   residential: [
@@ -128,7 +128,7 @@ const NAME_POOLS = {
   park: ['Stadtpark', 'Volkspark', 'Ruhrauen', 'Suedflur', 'Tiergarten', 'Luisengarten', 'Auenland'],
 }
 
-function shuffle(list, rng) {
+export function shuffle(list, rng) {
   const out = [...list]
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
@@ -139,7 +139,7 @@ function shuffle(list, rng) {
   return out
 }
 
-function uniqueNames(pool, count, rng, fallbackPrefix) {
+export function uniqueNames(pool, count, rng, fallbackPrefix) {
   const shuffled = shuffle(pool, rng)
   const out = []
   for (let i = 0; i < count; i++) {

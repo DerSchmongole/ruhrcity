@@ -12,6 +12,7 @@ import {
   TRAFFIC_STATE_LABELS,
 } from './traffic-types.js'
 import { layerElevation } from '../map/network-types.js'
+import { createWidthModel, getLaneStrip } from '../map/width-model.js'
 import {
   LAYER_VIEW_MODE,
   layerLabel,
@@ -38,9 +39,24 @@ import {
   buildMenuReturnUrl,
   describeMapSelection,
   buildOrganicPreviewFromCity,
+  buildOrganicGenerationInput,
   createMapSession,
 } from '../maps/map-manager.js'
 import { drawMapPreview } from '../maps/map-preview.js'
+import {
+  DRIVE_TUNING,
+  createDriveState,
+  stepDriveState,
+  createDriveColliderIndex,
+  resolveDriveMove,
+  driveCameraPose,
+  findDriveSpawn,
+} from './drive-model.js'
+import {
+  CITY_GENERATION_ID,
+  CITY_GENERATION_VERSION,
+  CITY_GENERATION_RELEASED_AT,
+} from '../releases/city-release.js'
 
 const VEHICLE_CAPACITY = 500
 const VEHICLE_COUNT_OPTIONS = [10, 50, 100, 250, 500]
@@ -151,17 +167,54 @@ function laneColor(lane) {
 // Strassen- und Spurribbons aus den echten Lane-Polylinien, getrennt nach
 // Ebenen. Die Hoehe folgt startY/endY der Spur, sodass Rampen kontinuierlich
 // geneigt dargestellt werden (keine Teleports, keine flachen Rampen).
-function buildLaneMeshes(network) {
+export function buildLaneMeshes(network) {
   const byLayer = new Map()
   const getBuilder = layer => {
     if (!byLayer.has(layer)) byLayer.set(layer, new MeshBuilder())
     return byLayer.get(layer)
   }
+  const widthMode = network?.widthMode === 'strict' ? 'strict' : 'legacy'
+  const widthModel = widthMode === 'strict'
+    ? (typeof network.getWidthModel === 'function' ? network.getWidthModel() : createWidthModel(network, { mode: 'strict' }))
+    : null
   for (const lane of network.getAllLanes()) {
     const road = network.roads && network.roads.get ? network.roads.get(lane.roadId) : null
     const pts = Array.isArray(lane.polyline) && lane.polyline.length >= 2
       ? lane.polyline
       : [lane.start, lane.end]
+    // G1-A2b: Strict liefert die Ribbon-Kanten direkt aus getLaneStrip (inkl.
+    // Taper/Profil, ohne Clamp). Legacy behaelt die markierte Altoptik.
+    if (widthMode === 'strict') {
+      const strip = getLaneStrip(widthModel, lane.id, { stepM: 2 })
+      const n = strip.left.length
+      const baseY = lane.layer === 0 ? 0.03 : 0.06
+      const startY = Number.isFinite(lane.startY) ? lane.startY : layerElevation(lane.layer)
+      const endY = Number.isFinite(lane.endY) ? lane.endY : layerElevation(lane.layer)
+      const layer = lane.layer ?? 0
+      const mb = getBuilder(layer)
+      const color = laneColor(lane)
+      const cum = [0]
+      for (let i = 1; i < n; i++) {
+        const ax = (strip.left[i - 1].x + strip.right[i - 1].x) / 2
+        const az = (strip.left[i - 1].z + strip.right[i - 1].z) / 2
+        const bx = (strip.left[i].x + strip.right[i].x) / 2
+        const bz = (strip.left[i].z + strip.right[i].z) / 2
+        cum.push(cum[i - 1] + Math.hypot(bx - ax, bz - az))
+      }
+      const total = cum[cum.length - 1] || 1
+      const ys = cum.map(c => startY + (endY - startY) * (c / total) + baseY + (lane.isInternal ? 0.015 : 0))
+      for (let i = 0; i < n - 1; i++) {
+        mb.addQuad(
+          { x: strip.left[i].x, y: ys[i], z: strip.left[i].z },
+          { x: strip.right[i].x, y: ys[i], z: strip.right[i].z },
+          { x: strip.right[i + 1].x, y: ys[i + 1], z: strip.right[i + 1].z },
+          { x: strip.left[i + 1].x, y: ys[i + 1], z: strip.left[i + 1].z },
+          color,
+        )
+      }
+      continue
+    }
+    // Legacy-Altoptik (dokumentiert): Clamp 2,2..4,2, intern min(breite, 3,0).
     const laneWidth = clamp((road?.width || 7) / Math.max(1, road?.laneCount || 2), 2.2, 4.2)
     const width = lane.isInternal ? Math.min(laneWidth, 3.0) : laneWidth
     const baseY = lane.layer === 0 ? 0.03 : 0.06
@@ -506,7 +559,14 @@ export function buildSignalVisuals(signalSystem) {
     const stop = head.stopPosition || { x: 0, z: 0 }
     const baseY = layerElevation(head.layer ?? 0) + 0.06
     // Rechts neben der Spur an der Haltelinie (Rechtsvektor = (-dz, dx)).
-    const offset = (head.laneWidth || 3.25) / 2 + 0.9
+    let headLaneWidth = head.laneWidth
+    if (!Number.isFinite(headLaneWidth)) {
+      if (signalSystem && signalSystem.widthMode === 'strict') {
+        throw new Error('SignalVisuals: Strict-Ampelkopf "' + head.id + '" hat keine Spurbreite')
+      }
+      headLaneWidth = 3.25 // markierte Legacy-Altoptik
+    }
+    const offset = headLaneWidth / 2 + 0.9
     const px = stop.x + (-dir.z) * offset - dir.x * 0.4
     const pz = stop.z + dir.x * offset - dir.z * 0.4
     const heading = head.heading ?? Math.atan2(dir.x, dir.z)
@@ -652,9 +712,93 @@ function createCameraRig(canvas, camera) {
   return { view, apply, reset, setCity }
 }
 
+// Ziel-URL des Links "Zum Startmenü": haelt die aktuelle Kartenauswahl fest,
+// damit das Startmenue mit derselben Karte wieder oeffnet.
+function buildViewerMenuUrl(root, selection, playMode) {
+  const href = root.defaultView?.location?.href || 'http://localhost/'
+  try {
+    const url = new URL(buildMenuReturnUrl(href))
+    if (selection) applyMapSelectionToParams(url.searchParams, selection)
+    if (playMode) url.searchParams.delete('play')
+    return url.toString()
+  } catch {
+    return buildMenuReturnUrl(href)
+  }
+}
+
+// Spielerfahrzeug fuer den Fahrmodus: kompakte, goldene Karosserie im Stil der
+// uebrigen Stadtansicht (Box-Geometrien, Grundmaterial). Lokale +Z-Richtung
+// ist vorn; die Gruppe wird mit rotation.y = heading ausgerichtet.
+function buildPlayerCar() {
+  const car = new THREE.Group()
+  const mat = color => new THREE.MeshBasicMaterial({ color })
+  const add = (geo, material, x, y, z, rx = 0, ry = 0, rz = 0, parent = car) => {
+    const mesh = new THREE.Mesh(geo, material)
+    mesh.position.set(x, y, z)
+    mesh.rotation.set(rx, ry, rz)
+    parent.add(mesh)
+    return mesh
+  }
+  add(new THREE.BoxGeometry(2.05, 0.5, 4.5), mat(0xffcb32), 0, 0.62, 0)
+  add(new THREE.BoxGeometry(1.72, 0.5, 2.05), mat(0x18202c), 0, 1.08, -0.25)
+  add(new THREE.BoxGeometry(1.6, 0.1, 1.75), mat(0xffcb32), 0, 1.36, -0.3)
+  add(new THREE.BoxGeometry(2.06, 0.16, 0.24), mat(0x14181f), 0, 0.42, 2.2)
+  add(new THREE.BoxGeometry(2.06, 0.16, 0.24), mat(0x14181f), 0, 0.42, -2.2)
+  const lampMat = mat(0xfff3b0)
+  const tailMat = mat(0xff3b3b)
+  add(new THREE.BoxGeometry(0.42, 0.14, 0.08), lampMat, 0.62, 0.68, 2.27)
+  add(new THREE.BoxGeometry(0.42, 0.14, 0.08), lampMat, -0.62, 0.68, 2.27)
+  add(new THREE.BoxGeometry(0.46, 0.14, 0.08), tailMat, 0.6, 0.7, -2.27)
+  add(new THREE.BoxGeometry(0.46, 0.14, 0.08), tailMat, -0.6, 0.7, -2.27)
+  const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16)
+  wheelGeo.rotateZ(Math.PI / 2)
+  const hubGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.3, 10)
+  hubGeo.rotateZ(Math.PI / 2)
+  const wheelMat = mat(0x0f1318)
+  const hubMat = mat(0xd7dde6)
+  const wheels = []
+  const frontWheels = []
+  for (const [wx, wz, front] of [[-0.95, 1.42, true], [0.95, 1.42, true], [-0.95, -1.45, false], [0.95, -1.45, false]]) {
+    const holder = new THREE.Group()
+    holder.position.set(wx, 0.38, wz)
+    const wheel = new THREE.Mesh(wheelGeo, wheelMat)
+    wheel.add(new THREE.Mesh(hubGeo, hubMat))
+    holder.add(wheel)
+    car.add(holder)
+    wheels.push(wheel)
+    if (front) frontWheels.push(holder)
+  }
+  // Goldener Pfeil ueber dem Fahrzeug: markiert das Spielerauto in der Stadt.
+  add(new THREE.ConeGeometry(0.55, 1.0, 4), mat(0xffcb32), 0, 4.1, 0, Math.PI, Math.PI / 4, 0)
+  car.userData.wheels = wheels
+  car.userData.frontWheels = frontWheels
+  return car
+}
+
 // ---------------------------------------------------------------------------
 // HUD
 // ---------------------------------------------------------------------------
+// HUD des Fahrmodus ("Selbst fahren"): Titel, Tempo, Gang, Steuerungshinweis.
+// Liegt im Body, damit es unabhaengig vom Panel-Layout sichtbar bleibt.
+function buildDriveHud(root) {
+  const make = (tagName, className, text) => {
+    const el = root.createElement(tagName)
+    el.className = className
+    if (text !== undefined) el.textContent = text
+    return el
+  }
+  const hud = make('div', 'drive-hud')
+  hud.hidden = true
+  const titleEl = make('div', 'drive-title', 'Selbst fahren')
+  const speedEl = make('b', 'drive-speed', '0')
+  const unitEl = make('span', 'drive-unit', 'km/h')
+  const gearEl = make('span', 'drive-gear', 'D')
+  const hintEl = make('div', 'drive-hint', 'W/S Gas & Bremse · A/D lenken · Leertaste Handbremse · R zurücksetzen · Esc beendet den Fahrmodus')
+  hud.append(titleEl, speedEl, unitEl, gearEl, hintEl)
+  root.body?.append(hud)
+  return { hud, titleEl, speedEl, gearEl }
+}
+
 function buildPanel(root, state) {
   const panel = root.getElementById('panel')
   if (!panel) return { refresh() {} }
@@ -672,8 +816,8 @@ function buildPanel(root, state) {
     return { cell, value }
   }
 
-  panel.append(el('h1', '', 'Ruhr City · Verkehrs-KI & Karte (Phase 8)'))
-  panel.append(el('p', 'sub', 'Debug-Overlays · Diagnose · Deadlock-Analyse · Performance · Parkhaus & Ebenen'))
+  panel.append(el('h1', '', 'Ruhr City · Stadtansicht'))
+  panel.append(el('p', 'sub', 'Organisch generierte Stadt · Stadtversion ' + CITY_GENERATION_VERSION + ' · 3D-Ansicht mit Live-Verkehr, Parkhäusern und Ebenen'))
   const info = el('p', 'params', '')
   panel.append(info)
 
@@ -685,7 +829,7 @@ function buildPanel(root, state) {
   mapPreviewCanvas.width = 480
   mapPreviewCanvas.height = 240
   mapPreviewCanvas.setAttribute('aria-label', 'Kartenvorschau')
-  mapBox.append(mapStatus, mapPreviewCanvas)
+  mapBox.append(mapStatus, el('p', 'note', 'Stadtversion ' + CITY_GENERATION_VERSION + ' · Release ' + CITY_GENERATION_ID + ' · Vorschau und 3D-Ansicht nutzen denselben Generator.'), mapPreviewCanvas)
 
   const mapVariantRow = el('div', 'seed-row')
   mapVariantRow.append(el('span', 'btn-label', 'Variante'))
@@ -849,6 +993,16 @@ function buildPanel(root, state) {
   const layerInfo = el('p', 'note', '')
   layerBox.append(layerInfo)
   const focusRow = el('div', 'btn-row')
+  const driveBtn = el('button', 'ctrl-btn primary drive-btn', 'Selbst fahren')
+  driveBtn.type = 'button'
+  driveBtn.title = 'Selbst mit W/A/S/D durch die Stadt fahren'
+  driveBtn.addEventListener('click', () => state.onTogglePlay())
+  focusRow.append(driveBtn)
+  const overviewBtn = el('button', 'ctrl-btn', 'Stadtübersicht')
+  overviewBtn.type = 'button'
+  overviewBtn.title = 'Ganze Stadt von oben anzeigen'
+  overviewBtn.addEventListener('click', () => state.onShowOverview())
+  focusRow.append(overviewBtn)
   const followLabel = el('label', 'toggle follow-toggle')
   const followCheck = el('input')
   followCheck.type = 'checkbox'
@@ -978,8 +1132,9 @@ function buildPanel(root, state) {
 
   const help = el('div', 'controls')
   help.append(el('h2', '', 'Steuerung'))
-  help.append(el('p', '', 'Linke Maustaste ziehen = drehen · Mausrad = zoomen · Shift+Ziehen oder rechte Maustaste = verschieben · Doppelklick = zurücksetzen'))
-  help.append(el('p', 'note', 'Grundlage sind der organische Stadtgenerator (Phase 3), das Road-/Lane-System (Phase 2), die Verkehrs-KI (Phase 4/5), Parkhaus, Tiefgarage und Ebenensystem (Phase 6) sowie Debug-System, Diagnose, Deadlock-Analyse und Performance-Monitor (Phase 7). Bei hoher Last werden Fahrzeuge per Sichtbarkeitspruefung und LOD vereinfacht dargestellt; Debug-Snapshots und Labels sind gedrosselt.'))
+  help.append(el('p', '', 'Linke Maustaste ziehen = drehen · Mausrad = zoomen · Shift+Ziehen oder rechte Maustaste = verschieben · Doppelklick = zurücksetzen · „Stadtübersicht“ = ganze Stadt von oben · „Fokus wechseln“ wählt ein anderes Fahrzeug'))
+  help.append(el('p', '', '„Selbst fahren“: mit W/S (oder Pfeil hoch/runter) Gas und Bremse, mit A/D (oder Pfeil links/rechts) lenken, Leertaste = Handbremse, R = an den Startpunkt zurücksetzen, Esc = Fahrmodus beenden. Gebäude, Parkhäuser und Fahrzeuge sind feste Hindernisse.'))
+  help.append(el('p', 'note', 'Stadtversion ' + CITY_GENERATION_VERSION + ' · Grundlage sind der organische Stadtgenerator, das Road-/Lane-System, die Verkehrs-KI, Parkhaus, Tiefgarage und Ebenensystem sowie Debug-System, Diagnose, Deadlock-Analyse und Performance-Monitor. Bei hoher Last werden Fahrzeuge per Sichtbarkeitspruefung und LOD vereinfacht dargestellt; Debug-Snapshots und Labels sind gedrosselt.'))
   panel.append(help)
 
   const renderInfo = el('p', 'render-info', 'Draw Calls: … · Dreiecke: …')
@@ -990,7 +1145,7 @@ function buildPanel(root, state) {
       const summary = sim.getSummary()
       const st = sim.stats
       const perf = sim.getStats().performance
-      info.textContent = (state.mapSelection ? state.mapSelection.name + ' · ' : '') + 'Seed ' + sim.seed + ' · ' + formatTime(summary.time) + ' · ' + sim.graph.laneById.size +
+      info.textContent = 'Stadtversion ' + CITY_GENERATION_VERSION + ' · ' + (state.mapSelection ? state.mapSelection.name + ' · ' : '') + 'Seed ' + sim.seed + ' · ' + formatTime(summary.time) + ' · ' + sim.graph.laneById.size +
         ' Spuren · ' + sim.graph.getStats().edges + ' Graphkanten · FPS ' + fps.toFixed(0)
       seedInput.value = String(sim.seed)
       for (const b of countButtons) b.btn.classList.toggle('active', b.n === state.targetCount)
@@ -1020,7 +1175,9 @@ function buildPanel(root, state) {
       const layerInfoNow = state.lastLayerInfo || { activeLayer: 0, label: 'EG', lighting: null, layers: [] }
       fields.activeLayer.value.textContent = layerInfoNow.label + ' (' + (layerInfoNow.activeLayer > 0 ? '+' : '') + layerInfoNow.activeLayer + ')'
       layerNow.textContent = 'Aktive Ebene: ' + layerInfoNow.label + ' · Höhe ' + (layerInfoNow.elevation ?? 0).toFixed(1) + ' m' +
-        (layerInfoNow.lighting?.underground ? ' · Untergeschoss (Kunstlicht)' : '')
+        (layerInfoNow.lighting?.underground ? ' · Untergeschoss (Kunstlicht)' : '') +
+        (state.overviewCamera ? ' · Stadtübersicht' : '') +
+        (state.playMode ? ' · Selbst fahren' : '')
       if (parking) {
         fields.parkingFree.value.textContent = parking.free + ' / ' + parking.total
         fields.parkingOccupied.value.textContent = String(parking.occupied)
@@ -1038,15 +1195,23 @@ function buildPanel(root, state) {
         b.btn.classList.toggle('active', active)
       }
       followCheck.checked = !!state.followCamera
+      overviewBtn.classList.toggle('active', !!state.overviewCamera)
+      driveBtn.classList.toggle('active', !!state.playMode)
+      driveBtn.textContent = state.playMode ? 'Fahren beenden' : 'Selbst fahren'
+      mapLink.href = buildViewerMenuUrl(root, state.mapSelection, state.playMode)
       const upper = (layerInfoNow.layers || []).filter(l => l.relative === 'above').map(l => l.label)
       const lower = (layerInfoNow.layers || []).filter(l => l.relative === 'below').map(l => l.label)
       layerInfo.textContent = 'Sichtbar: ' + layerInfoNow.label + ' voll' +
         (lower.length ? ' · darunter gedimmt: ' + lower.join(', ') : '') +
         (upper.length ? ' · darüber ausgeblendet: ' + upper.join(', ') : '') +
         (layerInfoNow.lighting?.underground ? ' · Untergeschoss-Beleuchtung aktiv' : '')
-      focusText.textContent = state.activeFocusId
-        ? 'Fokusfahrzeug: ' + state.activeFocusId + ' (Ebene ' + layerLabel(layerInfoNow.focusLayer ?? 0) + ')'
-        : 'Kein Fokusfahrzeug aktiv'
+      focusText.textContent = state.playMode
+        ? 'Selbst fahren aktiv · Spielerfahrzeug' + (state.playerInfo ? ' · Start auf ' + state.playerInfo : '') + ' · Esc beendet den Fahrmodus'
+        : (state.overviewCamera
+          ? 'Stadtübersicht aktiv · Fokus: ' + (state.activeFocusId || '–')
+          : (state.activeFocusId
+            ? 'Fokusfahrzeug: ' + state.activeFocusId + ' (Ebene ' + layerLabel(layerInfoNow.focusLayer ?? 0) + ')'
+            : 'Kein Fokusfahrzeug aktiv'))
       fields.stepMs.value.textContent = perf.avgStepMs.toFixed(2) + ' ms'
       for (const s of TRAFFIC_STATE_LIST) stateFields[s].textContent = String(summary.states[s] || 0)
       state.lastSummary = summary
@@ -1078,6 +1243,7 @@ function buildPanel(root, state) {
       if (!selection) return
       state.mapSelection = selection
       fillMapControls(selection)
+      mapLink.href = buildViewerMenuUrl(root, selection, state.playMode)
       const preview = loadedCity ? buildOrganicPreviewFromCity(loadedCity, selection) : null
       drawMapPreview(mapPreviewCanvas, preview, { width: 480, height: 240 })
       let text = describeMapSelection(selection)
@@ -1129,6 +1295,7 @@ export function startTrafficViewer(root) {
   const rig = createCameraRig(canvas, camera)
 
   const params = new URLSearchParams(root.defaultView?.location?.search || '')
+  const widthMode = params.get('widthMode') === 'strict' ? 'strict' : 'legacy'
   const initialSeed = initialSelection.seed
   const rawVehicles = Number(params.get('vehicles'))
   const initialCount = VEHICLE_COUNT_OPTIONS.includes(rawVehicles) ? Math.min(rawVehicles, VEHICLE_CAPACITY) : 10
@@ -1154,6 +1321,7 @@ export function startTrafficViewer(root) {
   const initialManualLayer = Number.isInteger(layerParam) ? layerParam : 0
   const state = {
     seed: initialSeed,
+    widthMode,
     mapSelection: initialSelection,
     targetCount: initialCount,
     paused: params.get('paused') === '1',
@@ -1162,6 +1330,9 @@ export function startTrafficViewer(root) {
     layerMode: rawLayerParam !== null && rawLayerParam !== 'auto' && Number.isInteger(layerParam) ? LAYER_VIEW_MODE.MANUAL : LAYER_VIEW_MODE.AUTO,
     manualLayer: initialManualLayer,
     followCamera: params.get('follow') !== '0',
+    overviewCamera: false,
+    playMode: false,
+    playerInfo: null,
     focusId: params.get('focus') || (debugSystem.focus?.kind === 'vehicle' ? debugSystem.focus.id : null),
     debugEnabled: debugSystem.enabled,
     debugLayers: { ...debugSystem.layers },
@@ -1181,7 +1352,9 @@ export function startTrafficViewer(root) {
     onToggleHighlight() {},
     onSetLayerMode() {},
     onFocusNext() {},
+    onShowOverview() {},
     onToggleFollow() {},
+    onTogglePlay() {},
     onToggleDebug() {},
     onToggleDebugLayer() {},
     onSetDebugLayerFilter() {},
@@ -1346,6 +1519,233 @@ export function startTrafficViewer(root) {
   }
   root.defaultView?.addEventListener?.('resize', resize)
 
+  // -------------------------------------------------------------------------
+  // Spielbarer Fahrmodus ("Selbst fahren"): eigenes Fahrzeug in der Stadt
+  // -------------------------------------------------------------------------
+  const driveKeys = { forward: false, back: false, left: false, right: false, handbrake: false }
+  let driveCar = null
+  const driveCarGroup = buildPlayerCar()
+  driveCarGroup.visible = false
+  scene.add(driveCarGroup)
+  const { hud: driveHud, titleEl: driveTitleEl, speedEl: driveSpeedEl, gearEl: driveGearEl } = buildDriveHud(root)
+  let driveHudLast = { speed: -1, gear: '' }
+
+  const isDriving = () => !!(state.playMode && driveCar)
+
+  const syncDriveUi = () => {
+    if (driveHud) driveHud.hidden = !state.playMode
+    if (driveCarGroup) driveCarGroup.visible = !!state.playMode
+    if (root.body?.classList) root.body.classList.toggle('driving', !!state.playMode)
+  }
+
+  const placeDriveCar = () => {
+    if (!driveCar || !driveCarGroup) return
+    driveCarGroup.position.set(driveCar.state.x, 0.02, driveCar.state.z)
+    driveCarGroup.rotation.y = driveCar.state.heading
+  }
+
+  const resetDriveCar = () => {
+    if (!city) return null
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (!driveCar || driveCar.city !== city) {
+      const spawn = findDriveSpawn(city)
+      driveCar = {
+        city,
+        index: createDriveColliderIndex(city),
+        state: createDriveState(spawn),
+        camPos: new THREE.Vector3(),
+        camLook: new THREE.Vector3(),
+        camFov: 60,
+        startedAt: nowMs,
+      }
+    } else {
+      // R / Neustart: zurueck an den Startpunkt auf derselben Karte.
+      driveCar.state = createDriveState(driveCar.state.spawn)
+      driveCar.startedAt = nowMs
+    }
+    const pose = driveCameraPose(driveCar.state)
+    driveCar.camPos.set(pose.position.x, pose.position.y, pose.position.z)
+    driveCar.camLook.set(pose.target.x, pose.target.y, pose.target.z)
+    driveCar.camFov = pose.fov
+    const spawn = driveCar.state.spawn
+    state.playerInfo = spawn.roadName || spawn.laneId || null
+    driveTitleEl.textContent = 'Selbst fahren' + (spawn.roadName ? ' · ' + spawn.roadName : '') + ' · ' + (state.mapSelection?.name || 'Stadt')
+    driveHudLast = { speed: -1, gear: '' }
+    placeDriveCar()
+    return driveCar
+  }
+
+  const enterPlayMode = () => {
+    if (!city || !sim) return false
+    state.playMode = true
+    state.overviewCamera = false
+    state.followCamera = true
+    state.layerMode = LAYER_VIEW_MODE.AUTO
+    state.manualLayer = 0
+    state.focusId = null
+    driveKeys.forward = driveKeys.back = driveKeys.left = driveKeys.right = driveKeys.handbrake = false
+    camView = null
+    lastVisualLayer = null
+    resetDriveCar()
+    syncDriveUi()
+    // Tastaturfokus loesen, damit Leertaste die Handbremse und nicht einen
+    // zuletzt geklickten Knopf ausloest.
+    try { root.activeElement?.blur?.() } catch {}
+    syncUrl()
+    refreshHud(true)
+    return true
+  }
+
+  const exitPlayMode = () => {
+    if (!state.playMode) return false
+    state.playMode = false
+    driveKeys.forward = driveKeys.back = driveKeys.left = driveKeys.right = driveKeys.handbrake = false
+    syncDriveUi()
+    camera.fov = 48
+    camera.updateProjectionMatrix()
+    if (driveCar) {
+      const ds = driveCar.state
+      rig.view.target.set(ds.x, 0.8, ds.z)
+      rig.view.distance = 95
+      rig.view.polar = 0.95
+      rig.view.azimuth = ds.heading + Math.PI
+    }
+    camView = null
+    lastVisualLayer = null
+    state.cameraTransitionUntil = 0
+    syncUrl()
+    refreshHud(true)
+    return true
+  }
+
+  // Ein Schritt des Spielerfahrzeugs: Arcade-Physik, Kollision mit Gebaeuden
+  // und Parkhaeusern (drive-model), sanfte Kollision mit dem KI-Verkehr und
+  // Verfolgerkamera.
+  const updateDrive = dt => {
+    if (!isDriving()) return
+    const ds = driveCar.state
+    const input = {
+      throttle: driveKeys.forward ? 1 : 0,
+      brake: driveKeys.back ? 1 : 0,
+      steer: (driveKeys.right ? 1 : 0) - (driveKeys.left ? 1 : 0),
+      handbrake: driveKeys.handbrake,
+    }
+    const stepDt = Math.min(0.1, Math.max(0.001, dt))
+    // Bei niedriger Bildrate in kleinen Teilschritten rechnen, damit sich das
+    // Fahrzeug in Echtzeit bewegt (auch mit Software-Renderer).
+    let remaining = stepDt
+    while (remaining > 1e-4) {
+      const h = Math.min(0.034, remaining)
+      remaining -= h
+      const prev = { x: ds.x, z: ds.z }
+      stepDriveState(ds, input, h, DRIVE_TUNING)
+      resolveDriveMove(driveCar.index, prev, { x: ds.x, z: ds.z }, ds, DRIVE_TUNING)
+      if (sim && sim.agents.length) {
+        const minDist = 3.2
+        let pushX = 0
+        let pushZ = 0
+        let hitAgent = false
+        for (const agent of sim.agents) {
+          if (!agent || !agent.position || (agent.layer ?? 0) !== 0) continue
+          const dx = ds.x - agent.position.x
+          const dz = ds.z - agent.position.z
+          const d2 = dx * dx + dz * dz
+          if (d2 >= minDist * minDist) continue
+          const d = Math.sqrt(d2)
+          if (d < 0.001) { pushZ += minDist; hitAgent = true; continue }
+          pushX += (dx / d) * (minDist - d) * 0.6
+          pushZ += (dz / d) * (minDist - d) * 0.6
+          hitAgent = true
+        }
+        if (hitAgent) {
+          resolveDriveMove(driveCar.index, { x: ds.x, z: ds.z }, { x: ds.x + pushX, z: ds.z + pushZ }, ds, DRIVE_TUNING)
+          ds.collisions++
+          ds.vx *= 0.3
+          ds.vz *= 0.3
+          ds.speed = ds.vx * Math.sin(ds.heading) + ds.vz * Math.cos(ds.heading)
+          ds.lateral = ds.vx * Math.cos(ds.heading) - ds.vz * Math.sin(ds.heading)
+        }
+      }
+    }
+    placeDriveCar()
+    if (driveCarGroup) {
+      const spin = ds.odometer / 0.38
+      for (const w of driveCarGroup.userData.wheels) w.rotation.x = spin
+      for (const h of driveCarGroup.userData.frontWheels) h.rotation.y = -ds.steer * 0.9
+    }
+    // Verfolgerkamera: weich nachziehen, Blick leicht voraus, FOV nach Tempo.
+    const pose = driveCameraPose(ds)
+    const k = 1 - Math.exp(-stepDt * 7)
+    driveCar.camPos.x += (pose.position.x - driveCar.camPos.x) * k
+    driveCar.camPos.y += (pose.position.y - driveCar.camPos.y) * k
+    driveCar.camPos.z += (pose.position.z - driveCar.camPos.z) * k
+    driveCar.camLook.x += (pose.target.x - driveCar.camLook.x) * k
+    driveCar.camLook.y += (pose.target.y - driveCar.camLook.y) * k
+    driveCar.camLook.z += (pose.target.z - driveCar.camLook.z) * k
+    camera.position.copy(driveCar.camPos)
+    camera.lookAt(driveCar.camLook)
+    driveCar.camFov += (pose.fov - driveCar.camFov) * Math.min(1, stepDt * 5)
+    if (Math.abs(camera.fov - driveCar.camFov) > 0.01) {
+      camera.fov = driveCar.camFov
+      camera.updateProjectionMatrix()
+    }
+    // LOD und Sichtbarkeitspruefung der KI-Fahrzeuge beziehen sich auf den Spieler.
+    rig.view.target.set(ds.x, 0, ds.z)
+    const kmh = Math.abs(ds.speed) * 3.6
+    const gear = ds.speed < -0.4 ? 'R' : 'D'
+    if (Math.abs(kmh - driveHudLast.speed) >= 0.5 || gear !== driveHudLast.gear) {
+      driveHudLast.speed = kmh
+      driveHudLast.gear = gear
+      driveSpeedEl.textContent = String(Math.round(kmh))
+      driveGearEl.textContent = gear
+    }
+  }
+
+  const driveKeyMap = {
+    KeyW: 'forward', ArrowUp: 'forward',
+    KeyS: 'back', ArrowDown: 'back',
+    KeyA: 'left', ArrowLeft: 'left',
+    KeyD: 'right', ArrowRight: 'right',
+    Space: 'handbrake',
+  }
+  const isFieldEvent = ev => {
+    const tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : ''
+    return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA'
+  }
+  const onDriveKey = (ev, down) => {
+    if (!state.playMode) return
+    const key = driveKeyMap[ev.code]
+    // Loslassen immer verarbeiten: wechselt der Fokus waehrend des Haltens in
+    // ein Eingabefeld, bleibt sonst Gas oder Lenkung dauerhaft gedrueckt.
+    if (key && !down) {
+      driveKeys[key] = false
+      ev.preventDefault()
+      return
+    }
+    if (isFieldEvent(ev)) return
+    if (down && ev.code === 'KeyR') {
+      resetDriveCar()
+      ev.preventDefault()
+      return
+    }
+    if (down && ev.code === 'Escape') { exitPlayMode(); return }
+    if (key) {
+      driveKeys[key] = true
+      ev.preventDefault()
+    }
+  }
+  const onDriveKeyDown = ev => onDriveKey(ev, true)
+  const onDriveKeyUp = ev => onDriveKey(ev, false)
+  const onDriveBlur = () => {
+    driveKeys.forward = driveKeys.back = driveKeys.left = driveKeys.right = driveKeys.handbrake = false
+  }
+  // Fokus in ein Eingabefeld (z. B. Seed): gedrueckte Fahrtasten loesen.
+  const onDriveFocusIn = ev => { if (isFieldEvent(ev)) onDriveBlur() }
+  root.defaultView?.addEventListener?.('keydown', onDriveKeyDown)
+  root.defaultView?.addEventListener?.('keyup', onDriveKeyUp)
+  root.defaultView?.addEventListener?.('blur', onDriveBlur)
+  root.addEventListener?.('focusin', onDriveFocusIn)
+
   const disposeWorld = () => {
     if (!world) return
     scene.remove(world.group)
@@ -1447,7 +1847,7 @@ export function startTrafficViewer(root) {
   const loadCity = selection => {
     state.seed = selection.params.seed
     // Erst die neue Stadt erzeugen; erst danach die alte Welt freigeben.
-    const nextCity = generateCity({ ...selection.params })
+    const nextCity = generateCity(buildOrganicGenerationInput(selection, { widthMode: state.widthMode }))
     disposeWorld()
     city = nextCity
     world = buildWorld(city)
@@ -1471,6 +1871,7 @@ export function startTrafficViewer(root) {
     state.targetCount = count
     sim = new TrafficSimulation(city, { seed: state.seed, initialVehicles: count, city })
     state.focusId = null
+    state.overviewCamera = false
     state.activeLayer = 0
     state.activeFocusId = null
     state.lastLayerInfo = null
@@ -1510,6 +1911,7 @@ export function startTrafficViewer(root) {
     lastSignalVisualUpdate = typeof performance !== 'undefined' ? performance.now() : Date.now()
     accumulator = 0
     lastTime = 0
+    if (state.playMode) resetDriveCar()
     getExpert(true)
     return sim
   }
@@ -1595,9 +1997,13 @@ export function startTrafficViewer(root) {
       url.searchParams.set('vehicles', String(state.targetCount))
       if (state.paused) url.searchParams.set('paused', '1')
       else url.searchParams.delete('paused')
+      if (state.widthMode === 'strict') url.searchParams.set('widthMode', 'strict')
+      else url.searchParams.delete('widthMode')
       if (state.layerMode === LAYER_VIEW_MODE.MANUAL) url.searchParams.set('layer', String(state.manualLayer))
       else url.searchParams.set('layer', 'auto')
       url.searchParams.set('follow', state.followCamera ? '1' : '0')
+      if (state.playMode) url.searchParams.set('play', '1')
+      else url.searchParams.delete('play')
       if (debugSystem.enabled) {
         url.searchParams.set('debug', '1')
         url.searchParams.set('debugLayers', debugSystem.getActiveLayers().join(','))
@@ -1652,10 +2058,16 @@ export function startTrafficViewer(root) {
   state.onToggleHighlight = checked => {
     state.highlightStates = checked
   }
+  state.onTogglePlay = () => {
+    if (state.playMode) exitPlayMode()
+    else enterPlayMode()
+  }
   state.onSetLayerMode = (mode, layer) => {
+    if (state.playMode) exitPlayMode()
     if (mode === LAYER_VIEW_MODE.MANUAL && Number.isInteger(layer)) {
       state.layerMode = LAYER_VIEW_MODE.MANUAL
       state.manualLayer = layer
+      state.overviewCamera = false
     } else {
       state.layerMode = LAYER_VIEW_MODE.AUTO
     }
@@ -1664,17 +2076,38 @@ export function startTrafficViewer(root) {
     refreshHud(true)
   }
   state.onFocusNext = () => {
+    if (state.playMode) exitPlayMode()
     if (!sim || !sim.agents.length) return
     const idx = sim.agents.findIndex(a => a.id === state.focusId)
     const next = sim.agents[(idx + 1) % sim.agents.length]
     state.focusId = next ? next.id : null
+    if (state.overviewCamera) {
+      state.overviewCamera = false
+      state.followCamera = true
+      syncUrl()
+    }
     state.layerMode = LAYER_VIEW_MODE.AUTO
     state.cameraTransitionUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1400
     refreshHud(true)
   }
+  state.onShowOverview = () => {
+    if (state.playMode) exitPlayMode()
+    state.overviewCamera = true
+    state.followCamera = false
+    state.layerMode = LAYER_VIEW_MODE.AUTO
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (camView) camView.transitioning = true
+    state.cameraTransitionUntil = now + 1400
+    syncUrl()
+    refreshHud(true)
+  }
   state.onToggleFollow = checked => {
+    if (state.playMode) exitPlayMode()
     state.followCamera = checked
-    if (checked) state.layerMode = LAYER_VIEW_MODE.AUTO
+    if (checked) {
+      state.overviewCamera = false
+      state.layerMode = LAYER_VIEW_MODE.AUTO
+    }
     state.cameraTransitionUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1200
     syncUrl()
     refreshHud(true)
@@ -1871,6 +2304,9 @@ export function startTrafficViewer(root) {
           signature: city?.signature || null,
           generation: mapSession.getGeneration(),
           switches: mapSession.getSwitchCount(),
+          cityVersion: CITY_GENERATION_VERSION,
+          cityReleaseId: CITY_GENERATION_ID,
+          cityReleaseDate: CITY_GENERATION_RELEASED_AT,
         },
         seed: sim.seed,
         time: summary.time,
@@ -1903,6 +2339,21 @@ export function startTrafficViewer(root) {
         layerMode: state.layerMode,
         manualLayer: state.manualLayer,
         followCamera: state.followCamera,
+        playMode: !!state.playMode,
+        player: driveCar ? {
+          x: driveCar.state.x,
+          z: driveCar.state.z,
+          heading: driveCar.state.heading,
+          speedKmh: Math.abs(driveCar.state.speed) * 3.6,
+          speed: driveCar.state.speed,
+          steer: driveCar.state.steer,
+          odometer: driveCar.state.odometer,
+          collisions: driveCar.state.collisions,
+          laneId: driveCar.state.spawn.laneId,
+          roadName: driveCar.state.spawn.roadName,
+          spawn: { ...driveCar.state.spawn },
+          camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z, fov: camera.fov },
+        } : null,
         focusVehicleId: state.activeFocusId,
         focusLayer: state.lastLayerInfo?.focusLayer ?? null,
         layerSwitchCount: state.layerSwitchCount,
@@ -2039,12 +2490,13 @@ export function startTrafficViewer(root) {
       }
     }
     if (sim && city && world) {
+      const playing = !!(state.playMode && driveCar)
       if (state.focusId && !sim.agents.some(a => a.id === state.focusId)) state.focusId = null
-      const focus = pickFocusAgent(sim.agents, state.focusId)
-      const focusLayer = focus ? (focus.layer ?? 0) : 0
+      const focus = playing ? null : pickFocusAgent(sim.agents, state.focusId)
+      const focusLayer = playing ? 0 : (focus ? (focus.layer ?? 0) : 0)
       const availableLayers = new Set([0])
       for (const g of city.parkingGarages || []) for (const l of g.levels || []) availableLayers.add(l)
-      const activeLayer = resolveActiveLayer({
+      const activeLayer = playing ? 0 : resolveActiveLayer({
         mode: state.layerMode,
         manualLayer: state.manualLayer,
         focusLayer,
@@ -2056,7 +2508,8 @@ export function startTrafficViewer(root) {
         z: focus.position.z,
         layer: focus.layer ?? 0,
       } : null
-      const desired = cameraTargetForLayer({
+      // Im Fahrmodus setzt updateDrive Kamera und Blickziel selbst.
+      const desired = !playing && cameraTargetForLayer({
         activeLayer,
         focusPosition,
         layerMode: state.layerMode,
@@ -2064,29 +2517,34 @@ export function startTrafficViewer(root) {
         mapSize: city.params.mapSize,
         center: city.layout.center,
         followCamera: state.followCamera,
+        overviewCamera: state.overviewCamera,
       })
-      if (!camView) {
-        camView = createCameraViewState({ activeLayer, target: desired, distance: rig.view.distance, polar: rig.view.polar })
-        camView.layer = activeLayer
-        state.cameraTransitionUntil = now + 1200
+      if (desired) {
+        if (!camView) {
+          camView = createCameraViewState({ activeLayer, target: desired, distance: rig.view.distance, polar: rig.view.polar })
+          camView.layer = activeLayer
+          state.cameraTransitionUntil = now + 1200
+        }
+        const beforeLayer = camView.layer
+        const dtCam = realDt > 0 ? realDt : 0.016
+        const stepped = stepCameraView(camView, desired, dtCam, { time: sim.time })
+        if (stepped.layerChanged || beforeLayer !== activeLayer) {
+          state.layerSwitchCount++
+          state.cameraTransitionUntil = now + Math.max(1300, 900 / Math.max(0.5, state.speed))
+        }
+        camView = { ...stepped, layer: activeLayer }
+        // Kamera-Ziel folgt Fokusfahrzeug bzw. gewaehlter Parkhausebene.
+        rig.view.target.set(camView.target.x, camView.target.y, camView.target.z)
+        if (now < state.cameraTransitionUntil) {
+          rig.view.distance = camView.distance
+          rig.view.polar = camView.polar
+        }
+        rig.apply()
+      } else {
+        camView = null
       }
-      const beforeLayer = camView.layer
-      const dtCam = realDt > 0 ? realDt : 0.016
-      const stepped = stepCameraView(camView, desired, dtCam, { time: sim.time })
-      if (stepped.layerChanged || beforeLayer !== activeLayer) {
-        state.layerSwitchCount++
-        state.cameraTransitionUntil = now + Math.max(1300, 900 / Math.max(0.5, state.speed))
-      }
-      camView = { ...stepped, layer: activeLayer }
-      // Kamera-Ziel folgt Fokusfahrzeug bzw. gewaehlter Parkhausebene.
-      rig.view.target.set(camView.target.x, camView.target.y, camView.target.z)
-      if (now < state.cameraTransitionUntil) {
-        rig.view.distance = camView.distance
-        rig.view.polar = camView.polar
-      }
-      rig.apply()
       state.activeLayer = activeLayer
-      state.activeFocusId = focus ? focus.id : null
+      state.activeFocusId = playing ? 'player' : (focus ? focus.id : null)
       const layerInfo = describeLayerState(activeLayer, city.parkingGarages || [])
       layerInfo.focusLayer = focusLayer
       state.lastLayerInfo = layerInfo
@@ -2119,6 +2577,9 @@ export function startTrafficViewer(root) {
       }
     }
     updateVehicles(now)
+    if (state.playMode && driveCar && sim && city && world) {
+      updateDrive(realDt > 0 ? realDt : 0.016)
+    }
     renderer.render(scene, camera)
     frames++
     viewerPerf.frame(now, {
@@ -2146,12 +2607,15 @@ export function startTrafficViewer(root) {
 
   try {
     loadMapSelection(initialSelection, { initial: true, count: initialCount })
+    // Direkt im Fahrmodus starten (z. B. aus dem Startmenue mit play=1).
+    if (initialParams.get('play') === '1') enterPlayMode()
     loop()
     const api = {
       getCity: () => city,
       getSimulation: () => sim,
       getMapSelection: () => mapSelection,
-      getMapInfo: () => ({ selection: mapSelection, name: mapSelection.name, variant: mapSelection.variant, mapSize: mapSelection.mapSize, seed: mapSelection.seed, signature: city?.signature || null, mapGeneration: mapSession.getGeneration(), mapSwitches: mapSession.getSwitchCount() }),
+      getMapInfo: () => ({ selection: mapSelection, name: mapSelection.name, variant: mapSelection.variant, mapSize: mapSelection.mapSize, seed: mapSelection.seed, widthMode: state.widthMode, signature: city?.signature || null, mapGeneration: mapSession.getGeneration(), mapSwitches: mapSession.getSwitchCount(), cityVersion: CITY_GENERATION_VERSION, cityReleaseId: CITY_GENERATION_ID, cityReleaseDate: CITY_GENERATION_RELEASED_AT }),
+      getWidthMode: () => state.widthMode,
       getMapSession: () => mapSession,
       loadMap: input => state.onLoadMap(input),
       returnToMenu: () => {
@@ -2162,8 +2626,46 @@ export function startTrafficViewer(root) {
       setLayer: (mode, layer) => state.onSetLayerMode(mode, layer),
       focusNextVehicle: () => state.onFocusNext(),
       setFollow: checked => state.onToggleFollow(!!checked),
+      showOverview: () => state.onShowOverview(),
+      isOverviewCamera: () => state.overviewCamera,
+      toggleDriving: () => state.onTogglePlay(),
+      startDriving: () => enterPlayMode(),
+      stopDriving: () => exitPlayMode(),
+      isDriving: () => !!state.playMode,
+      resetPlayerCar: () => {
+        const car = resetDriveCar()
+        return car ? { ...car.state.spawn } : null
+      },
+      getPlayerState: () => driveCar ? {
+        playing: !!state.playMode,
+        x: driveCar.state.x,
+        z: driveCar.state.z,
+        heading: driveCar.state.heading,
+        speed: driveCar.state.speed,
+        speedKmh: Math.abs(driveCar.state.speed) * 3.6,
+        steer: driveCar.state.steer,
+        odometer: driveCar.state.odometer,
+        collisions: driveCar.state.collisions,
+        spawn: { ...driveCar.state.spawn },
+        camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z, fov: camera.fov },
+      } : null,
       getLayerState: () => state.lastLayerInfo,
-      getCameraState: () => camView,
+      getCameraState: () => {
+        if (state.playMode && driveCar) {
+          const ds = driveCar.state
+          const dx = driveCar.camPos.x - ds.x
+          const dy = driveCar.camPos.y
+          const dz = driveCar.camPos.z - ds.z
+          return {
+            playMode: true, chase: true, overviewCamera: false, layer: 0, transitioning: false, cutaway: false,
+            target: { x: driveCar.camLook.x, y: driveCar.camLook.y, z: driveCar.camLook.z },
+            distance: Math.hypot(dx, dy, dz),
+            polar: Math.atan2(Math.hypot(dx, dz), Math.max(0.001, dy)),
+            fov: camera.fov,
+          }
+        }
+        return camView ? { ...camView, overviewCamera: state.overviewCamera, playMode: false } : camView
+      },
       getLighting: () => state.lighting,
       getDebugSystem: () => debugSystem,
       setDebugEnabled: enabled => {

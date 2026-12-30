@@ -73,34 +73,134 @@ export class MinHeap {
   }
 }
 
-// Standard-Kostenfunktion. ctx: { model, graph, lanePenalties, blocked, extraCost }
-export function computeEdgeCost(edge, ctx) {
-  const { model, graph, lanePenalties, extraCost } = ctx
-  let cost
+// Gemeinsamer skalarer Kostenkern fuer computeEdgeCost, explainEdgeCost und
+// den A*-Schnellpfad. Liefert die Basisterme je Kante ohne Strafen/Zusatzkosten.
+function computeBaseCostParts(edge, model) {
   if (edge.kind === 'laneChange') {
-    cost = model.laneChangePenalty
-  } else {
-    const speedMps = Math.max(0.5, (edge.targetSpeedLimit / 3.6) * model.speedFactor)
-    const time = edge.length / speedMps
-    const roadFactor = edge.toRoadType ? (model.roadTypeFactors[edge.toRoadType] ?? 1) : 1
-    const laneFactor = model.laneTypeFactors[edge.toLaneType] ?? 1
-    cost = time * roadFactor * laneFactor
-    if (edge.kind === 'successor' && edge.targetIsInternal && !edge.fromIsInternal) {
-      cost += model.turnPenalties[edge.maneuver] ?? 0.25
+    return {
+      travelTimeCost: 0,
+      turnPenalty: 0,
+      layerPenalty: 0,
+      laneChangePenalty: model.laneChangePenalty,
+      baseTimeSeconds: null,
+      speedMps: null,
+      roadTypeFactor: null,
+      hierarchyFactor: null,
+      laneTypeFactor: null,
     }
-    if (edge.kind === 'layerTransition') cost += model.layerPenalty
   }
+  const speedMps = Math.max(0.5, (edge.targetSpeedLimit / 3.6) * model.speedFactor)
+  const baseTimeSeconds = edge.length / speedMps
+  const roadTypeFactor = edge.toRoadType ? (model.roadTypeFactors[edge.toRoadType] ?? 1) : 1
+  const hierarchyFactor = edge.toRoadHierarchy ? (model.hierarchyFactors?.[edge.toRoadHierarchy] ?? 1) : 1
+  const laneTypeFactor = model.laneTypeFactors[edge.toLaneType] ?? 1
+  const travelTimeCost = baseTimeSeconds * roadTypeFactor * hierarchyFactor * laneTypeFactor
+  let turnPenalty = 0
+  if (edge.kind === 'successor' && edge.targetIsInternal && !edge.fromIsInternal) {
+    turnPenalty = model.turnPenalties[edge.maneuver] ?? 0.25
+  }
+  let layerPenalty = 0
+  if (edge.kind === 'layerTransition') layerPenalty = model.layerPenalty
+  return {
+    travelTimeCost,
+    turnPenalty,
+    layerPenalty,
+    laneChangePenalty: 0,
+    baseTimeSeconds,
+    speedMps,
+    roadTypeFactor,
+    hierarchyFactor,
+    laneTypeFactor,
+  }
+}
+
+// Reine Kostenzerlegung. total ist exakt der Rueckgabewert von computeEdgeCost.
+// Reihenfolge: travelTimeCost -> turnPenalty -> layerPenalty ->
+// laneChangePenalty -> lanePenalty -> extraCost, danach Klemmen auf 0.
+// extraCost-Infinity/false hat Vorrang vor der Endlichkeitspruefung der Basis.
+export function explainEdgeCost(edge, ctx = {}) {
+  const { model, lanePenalties, extraCost } = ctx || {}
+  const parts = computeBaseCostParts(edge, model)
+  let lanePenalty = 0
   if (lanePenalties && lanePenalties.size) {
     const p = lanePenalties.get(edge.toLaneId)
-    if (p) cost += p
+    if (p) lanePenalty = p
   }
+  const rawBaseSum = parts.travelTimeCost + parts.turnPenalty + parts.layerPenalty +
+    parts.laneChangePenalty + lanePenalty
+  const baseFinite = Number.isFinite(rawBaseSum)
+  let extra = 0
+  let infiniteByExtra = false
   if (typeof extraCost === 'function') {
-    const extra = extraCost(edge, ctx)
-    if (extra === Infinity || extra === false) return Infinity
-    if (typeof extra === 'number' && Number.isFinite(extra)) cost += extra
+    const value = extraCost(edge, ctx)
+    if (value === Infinity || value === false) infiniteByExtra = true
+    else if (typeof value === 'number' && Number.isFinite(value)) extra = value === 0 ? 0 : value // -0 auf +0 normalisieren
   }
-  if (!Number.isFinite(cost)) return Infinity
-  return Math.max(0, cost)
+  if (infiniteByExtra) {
+    if (!baseFinite) {
+      return { total: Infinity, finite: false, infiniteSource: 'extraCost', components: null, factors: null }
+    }
+    return {
+      total: Infinity,
+      finite: false,
+      infiniteSource: 'extraCost',
+      components: {
+        travelTimeCost: parts.travelTimeCost,
+        turnPenalty: parts.turnPenalty,
+        layerPenalty: parts.layerPenalty,
+        laneChangePenalty: parts.laneChangePenalty,
+        lanePenalty,
+        extraCost: Infinity,
+        clampAdjustment: 0,
+      },
+      factors: {
+        baseTimeSeconds: parts.baseTimeSeconds,
+        speedMps: parts.speedMps,
+        roadTypeFactor: parts.roadTypeFactor,
+        hierarchyFactor: parts.hierarchyFactor,
+        laneTypeFactor: parts.laneTypeFactor,
+        rawSum: Infinity,
+        clamped: false,
+      },
+    }
+  }
+  if (!baseFinite) {
+    return { total: Infinity, finite: false, infiniteSource: 'nonFiniteBase', components: null, factors: null }
+  }
+  const rawSum = rawBaseSum + extra
+  if (!Number.isFinite(rawSum)) {
+    return { total: Infinity, finite: false, infiniteSource: 'nonFiniteBase', components: null, factors: null }
+  }
+  const total = Math.max(0, rawSum)
+  const clampAdjustment = total - rawSum
+  return {
+    total,
+    finite: true,
+    infiniteSource: null,
+    components: {
+      travelTimeCost: parts.travelTimeCost,
+      turnPenalty: parts.turnPenalty,
+      layerPenalty: parts.layerPenalty,
+      laneChangePenalty: parts.laneChangePenalty,
+      lanePenalty,
+      extraCost: extra,
+      clampAdjustment,
+    },
+    factors: {
+      baseTimeSeconds: parts.baseTimeSeconds,
+      speedMps: parts.speedMps,
+      roadTypeFactor: parts.roadTypeFactor,
+      hierarchyFactor: parts.hierarchyFactor,
+      laneTypeFactor: parts.laneTypeFactor,
+      rawSum,
+      clamped: clampAdjustment > 0,
+    },
+  }
+}
+
+// Standard-Kostenfunktion. ctx: { model, graph, lanePenalties, blocked, extraCost }
+export function computeEdgeCost(edge, ctx) {
+  return explainEdgeCost(edge, ctx).total
 }
 
 function setSignature(prefix, value) {
@@ -113,12 +213,14 @@ function setSignature(prefix, value) {
 function modelSignature(model) {
   const rf = model.roadTypeFactors
   const lf = model.laneTypeFactors
+  const hf = model.hierarchyFactors || {}
   return 'm:' + model.speedFactor + '/' + model.heuristicScale + '/' + model.laneChangePenalty + '/' +
     model.layerPenalty + '/' + model.turnPenalties.left + '/' + model.turnPenalties.right + '/' +
     model.turnPenalties.straight + '/' + model.minLaneChangeLength + '/' +
     model.allowLaneChanges + '/' + model.allowLayerTransitions + '/' + model.maxExpansions +
     '|rf:' + Object.keys(rf).sort().map(k => k + '=' + rf[k]).join(',') +
-    '|lf:' + Object.keys(lf).sort().map(k => k + '=' + lf[k]).join(',')
+    '|lf:' + Object.keys(lf).sort().map(k => k + '=' + lf[k]).join(',') +
+    '|hf:' + Object.keys(hf).sort().map(k => k + '=' + hf[k]).join(',')
 }
 
 function makeSignature(startLaneId, goalLaneId, options, model, modelSig) {
@@ -142,22 +244,12 @@ function makeSignature(startLaneId, goalLaneId, options, model, modelSig) {
 }
 
 // Kantenkosten ohne Strafen/Zusatzkosten; pro Modell einmal je Kante gecacht.
+// Nutzt denselben skalaren Kostenkern wie explainEdgeCost/computeEdgeCost.
 function edgeBaseCost(edge, model, cache) {
   let cost = cache ? cache.get(edge) : undefined
   if (cost !== undefined) return cost
-  if (edge.kind === 'laneChange') {
-    cost = model.laneChangePenalty
-  } else {
-    const speedMps = Math.max(0.5, (edge.targetSpeedLimit / 3.6) * model.speedFactor)
-    const time = edge.length / speedMps
-    const roadFactor = edge.toRoadType ? (model.roadTypeFactors[edge.toRoadType] ?? 1) : 1
-    const laneFactor = model.laneTypeFactors[edge.toLaneType] ?? 1
-    cost = time * roadFactor * laneFactor
-    if (edge.kind === 'successor' && edge.targetIsInternal && !edge.fromIsInternal) {
-      cost += model.turnPenalties[edge.maneuver] ?? 0.25
-    }
-    if (edge.kind === 'layerTransition') cost += model.layerPenalty
-  }
+  const parts = computeBaseCostParts(edge, model)
+  cost = parts.travelTimeCost + parts.turnPenalty + parts.layerPenalty + parts.laneChangePenalty
   if (!Number.isFinite(cost)) cost = Infinity
   if (cache) cache.set(edge, cost)
   return cost
@@ -228,7 +320,8 @@ export class TrafficRouter {
     const turnPenalties = { ...this.baseModel.turnPenalties, ...(options.model.turnPenalties || {}) }
     const roadTypeFactors = { ...this.baseModel.roadTypeFactors, ...(options.model.roadTypeFactors || {}) }
     const laneTypeFactors = { ...this.baseModel.laneTypeFactors, ...(options.model.laneTypeFactors || {}) }
-    return { ...this.baseModel, ...options.model, turnPenalties, roadTypeFactors, laneTypeFactors }
+    const hierarchyFactors = { ...this.baseModel.hierarchyFactors, ...(options.model.hierarchyFactors || {}) }
+    return { ...this.baseModel, ...options.model, turnPenalties, roadTypeFactors, laneTypeFactors, hierarchyFactors }
   }
 
   _resolveOptions(options = {}) {
@@ -399,6 +492,7 @@ export class TrafficRouter {
             const p = lanePenalties.get(toId)
             if (p) step += p
           }
+          if (Number.isFinite(step)) step = Math.max(0, step)
         } else {
           step = computeEdgeCost(edge, { model, graph, lanePenalties, extraCost })
         }
@@ -480,7 +574,8 @@ function mergeCostModel(partial) {
   const turnPenalties = { ...base.turnPenalties, ...(partial.turnPenalties || {}) }
   const roadTypeFactors = { ...base.roadTypeFactors, ...(partial.roadTypeFactors || {}) }
   const laneTypeFactors = { ...base.laneTypeFactors, ...(partial.laneTypeFactors || {}) }
-  return { ...base, ...partial, turnPenalties, roadTypeFactors, laneTypeFactors }
+  const hierarchyFactors = { ...base.hierarchyFactors, ...(partial.hierarchyFactors || {}) }
+  return { ...base, ...partial, turnPenalties, roadTypeFactors, laneTypeFactors, hierarchyFactors }
 }
 
 function computeMaxSpeed(graph) {

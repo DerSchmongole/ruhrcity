@@ -11,7 +11,11 @@ import { DebugSystem } from '../traffic/debug-system.js'
 export const BENCHMARK_SCENARIOS = Object.freeze({
   small: {
     label: 'Kleine Stadt',
-    seed: 101,
+    // Seed 112: liefert nach Phase 2C-3 WP1 bei 900 m 401 Startspuren
+    // (der fruehere Seed 109 erreicht durch die funktional schmaleren
+    // Hauptstrassen ohne Template-Verbreiterung nur 289 Startspuren und
+    // 347 aktive Fahrzeuge). Die Lastschwelle bleibt unveraendert.
+    seed: 112,
     params: { mapSize: 900, mainRoads: 4, sideRoads: 12, districtCount: 6, buildingCount: 180, averageBuildingHeight: 16, roadDensity: 0.7, openSpaceShare: 0.2, infrastructureShare: 0.1 },
   },
   medium: {

@@ -1,7 +1,11 @@
 // Automatische Fehlererkennung / Diagnose (Phase 7).
 // Reine Kernlogik ohne DOM/Three/Spielmodule. Speist sich aus Netzwerk,
 // Validator, RoutingGraph, Fahrzeugen, Kreuzungscontrollern und ParkingManager.
-import { validateNetwork, VALIDATION_CODES as VALIDATION_CODE } from '../map/network-validator.js'
+import {
+  validateNetwork,
+  VALIDATION_CODES as VALIDATION_CODE,
+  GEOMETRY_DIAGNOSTIC_CODES,
+} from '../map/network-validator.js'
 
 export const DIAGNOSTIC_CODES = Object.freeze({
   INVALID_LANE_CONNECTION: 'INVALID_LANE_CONNECTION',
@@ -14,7 +18,38 @@ export const DIAGNOSTIC_CODES = Object.freeze({
   RAMP_BLOCKADE: 'RAMP_BLOCKADE',
   INVALID_LAYER_ASSIGNMENT: 'INVALID_LAYER_ASSIGNMENT',
   INVALID_PARKING_RESERVATION: 'INVALID_PARKING_RESERVATION',
+  ...GEOMETRY_DIAGNOSTIC_CODES,
 })
+
+const GEOMETRY_CATEGORIES = Object.freeze({
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_AREAS_OVERLAP]: 'intersection-spacing',
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_SPACING_SHORT]: 'intersection-spacing',
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_STAGGERED_PAIR]: 'intersection-spacing',
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_ARMS_SHARP]: 'intersection-arms',
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_ARMS_NEAR_PARALLEL]: 'intersection-arms',
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_FORK_CLUSTERED]: 'intersection-arms',
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_AREA_INTRUSION]: 'intersection-spacing',
+  [GEOMETRY_DIAGNOSTIC_CODES.JUNCTION_CLOSE_NONCONNECTED]: 'intersection-spacing',
+  [GEOMETRY_DIAGNOSTIC_CODES.ROAD_TRIM_CAPPED]: 'intersection-trim',
+  [GEOMETRY_DIAGNOSTIC_CODES.LANE_ENDPOINT_INSIDE_JUNCTION]: 'intersection-trim',
+  [GEOMETRY_DIAGNOSTIC_CODES.TURN_LANE_EXTREMELY_SHORT]: 'turn-lane',
+  [GEOMETRY_DIAGNOSTIC_CODES.TURN_LANE_TIGHT_CURVE]: 'turn-lane',
+  [GEOMETRY_DIAGNOSTIC_CODES.TURN_LANE_MANEUVER_MISMATCH]: 'turn-lane',
+  [GEOMETRY_DIAGNOSTIC_CODES.ORPHAN_TURN_LANE_2POINT]: 'orphan-connection',
+  [GEOMETRY_DIAGNOSTIC_CODES.ORPHAN_STRAIGHT_MISCLASSIFIED]: 'orphan-connection',
+  [GEOMETRY_DIAGNOSTIC_CODES.ROUNDABOUT_RING_SEGMENT_SHORT]: 'roundabout',
+  [GEOMETRY_DIAGNOSTIC_CODES.ROUNDABOUT_PORTAL_SPACING_SMALL]: 'roundabout',
+  [GEOMETRY_DIAGNOSTIC_CODES.ROUNDABOUT_PORTAL_TOO_NARROW]: 'roundabout',
+  [GEOMETRY_DIAGNOSTIC_CODES.ROUNDABOUT_OUTGOING_UNREACHABLE]: 'roundabout',
+  [GEOMETRY_DIAGNOSTIC_CODES.LAYER_TRANSITION_GAP]: 'ramp',
+  [GEOMETRY_DIAGNOSTIC_CODES.LAYER_TRANSITION_HEIGHT_JUMP]: 'ramp',
+  [GEOMETRY_DIAGNOSTIC_CODES.RAMP_SLOPE_TOO_STEEP]: 'ramp',
+  [GEOMETRY_DIAGNOSTIC_CODES.LAYER_TRANSITION_UNREACHABLE]: 'ramp',
+  [GEOMETRY_DIAGNOSTIC_CODES.LAYER_TRANSITION_NO_RETURN_PATH]: 'ramp',
+  [GEOMETRY_DIAGNOSTIC_CODES.RAMP_DEAD_END]: 'ramp',
+})
+
+const GEOMETRY_CODE_SET = new Set(Object.values(GEOMETRY_DIAGNOSTIC_CODES))
 
 export const DIAGNOSTIC_CATEGORIES = Object.freeze({
   [DIAGNOSTIC_CODES.INVALID_LANE_CONNECTION]: 'lane-connection',
@@ -27,10 +62,12 @@ export const DIAGNOSTIC_CATEGORIES = Object.freeze({
   [DIAGNOSTIC_CODES.RAMP_BLOCKADE]: 'ramp',
   [DIAGNOSTIC_CODES.INVALID_LAYER_ASSIGNMENT]: 'layer',
   [DIAGNOSTIC_CODES.INVALID_PARKING_RESERVATION]: 'parking',
+  ...GEOMETRY_CATEGORIES,
 })
 
 // Explizite, vollstaendige Zuordnung aller Validator-Codes auf Diagnose-Codes.
-// Kein Validator-Befund darf still verschwinden.
+// Kein Validator-Befund darf still verschwinden. Die Phase-2C-1-Codes sind
+// eigene diagnostische Codes und werden 1:1 abgebildet.
 export const VALIDATOR_TO_DIAGNOSTIC = Object.freeze({
   [VALIDATION_CODE.DUPLICATE_ID]: DIAGNOSTIC_CODES.INVALID_LANE_CONNECTION,
   [VALIDATION_CODE.MISSING_FIELD]: DIAGNOSTIC_CODES.INVALID_LANE_CONNECTION,
@@ -50,6 +87,7 @@ export const VALIDATOR_TO_DIAGNOSTIC = Object.freeze({
   [VALIDATION_CODE.UNREACHABLE_LANE]: DIAGNOSTIC_CODES.UNREACHABLE_ROAD,
   [VALIDATION_CODE.UNREACHABLE_INTERSECTION]: DIAGNOSTIC_CODES.UNREACHABLE_ROAD,
   [VALIDATION_CODE.INTERSECTION_CONFIGURATION]: DIAGNOSTIC_CODES.INVALID_LANE_CONNECTION,
+  ...Object.fromEntries([...GEOMETRY_CODE_SET].map(code => [code, code])),
 })
 
 function classifyValidationEntry(code) {
@@ -199,13 +237,23 @@ function collectNetworkIssues(issues, sim, options, ctx) {
         }
       }
       const diagCode = classifyValidationEntry(code)
-      const severity = diagCode === DIAGNOSTIC_CODES.UNREACHABLE_ROAD
-        ? (entry.severity === 'error' ? 'error' : 'warning')
-        : (entry.severity === 'warning' ? 'warning' : 'error')
+      let severity
+      if (GEOMETRY_CODE_SET.has(diagCode)) {
+        severity = entry.severity === 'info' || entry.severity === 'warning' || entry.severity === 'error'
+          ? entry.severity
+          : 'warning'
+      } else {
+        severity = diagCode === DIAGNOSTIC_CODES.UNREACHABLE_ROAD
+          ? (entry.severity === 'error' ? 'error' : 'warning')
+          : (entry.severity === 'warning' ? 'warning' : 'error')
+      }
       issues.push(makeIssue(diagCode, severity, {
         message: msg, laneId, roadId, nodeId, intersectionId, position, layer,
         reason: raw.reason || code || 'validator',
-        details: { validationCode: code, entityType, entityId, raw },
+        details: {
+          validationCode: code, entityType, entityId, raw,
+          ...(raw.details && typeof raw.details === 'object' ? raw.details : {}),
+        },
       }))
     }
   }
@@ -901,7 +949,7 @@ function collectSystemIssues(issues, sim, options, ctx) {
 }
 
 export function runNetworkDiagnostics(network, options = {}) {
-  const validation = options.validation || validateNetwork(network)
+  const validation = options.validation || validateNetwork(network, { geometryDiagnostics: options.geometryDiagnostics === true })
   const issues = []
   const laneById = new Map()
   const roadById = new Map()
@@ -922,7 +970,9 @@ export function runNetworkDiagnostics(network, options = {}) {
 export function runDiagnostics(sim, options = {}) {
   const network = getNetwork(sim, options)
   const graph = options.graph || sim?.graph || null
-  const validation = options.validation || getValidation(sim, network)
+  const validation = options.validation || (options.geometryDiagnostics === true
+    ? validateNetwork(network, { geometryDiagnostics: true })
+    : getValidation(sim, network))
   const laneById = buildLaneLookup(network, graph)
   const roadById = buildRoadLookup(network, graph)
   const nodeById = buildNodeLookup(network)
@@ -962,7 +1012,7 @@ export function runDiagnostics(sim, options = {}) {
     time,
     healthy: !issues.some(i => i.severity === 'error'),
     issues,
-    summary: { total: issues.length, errors: bySeverity.error || 0, warnings: bySeverity.warning || 0, byCode, byCategory, bySeverity },
+    summary: { total: issues.length, errors: bySeverity.error || 0, warnings: bySeverity.warning || 0, infos: bySeverity.info || 0, byCode, byCategory, bySeverity },
   }
 }
 
@@ -970,7 +1020,9 @@ export function formatDiagnosticsReport(diagnostics) {
   if (!diagnostics) return 'Keine Diagnose vorhanden.'
   const s = diagnostics.summary || {}
   const lines = ['Diagnose t=' + (diagnostics.time ?? 0).toFixed(1) + ' s: ' + (s.total || 0) + ' Befunde (' +
-    (s.errors || 0) + ' Fehler, ' + (s.warnings || 0) + ' Warnungen) - ' + (diagnostics.healthy ? 'Netz gesund' : 'Fehler gefunden') + '.']
+    (s.errors || 0) + ' Fehler, ' + (s.warnings || 0) + ' Warnungen' +
+    ((s.infos || 0) > 0 ? ', ' + s.infos + ' Hinweise' : '') + ') - ' +
+    (diagnostics.healthy ? 'Netz gesund' : 'Fehler gefunden') + '.']
   for (const issue of (diagnostics.issues || []).slice(0, 80)) {
     let loc = ''
     if (issue.vehicleId) loc += ' [Fahrzeug ' + issue.vehicleId + ']'

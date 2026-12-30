@@ -1,6 +1,7 @@
 // Zentrales Debug-System (Phase 7): ein-/ausschaltbare Overlays fuer Strassen,
 // Fahrspuren, Kreuzungen, Verkehrs-KI, Ampeln und Parkhaus.
 // Reine Datenlogik ohne Three.js/DOM/Spielmodule; Snapshot ist JSON-faehig.
+import { createWidthModel, getLaneSurface, getRoadCrossSection } from '../map/width-model.js'
 
 export const DEBUG_OVERLAYS = Object.freeze([
   { id: 'roads', label: 'Strassen', description: 'Verlauf, Typ, Spuranzahl, Fahrtrichtung' },
@@ -25,6 +26,43 @@ function pointOf(p, y = 0) {
 
 function getNetwork(sim) {
   return sim?.network || sim?.city?.network || sim?.city || null
+}
+
+// G1-A2b fail-closed: Netz- und Graphmodus werden geprueft, bevor ein Modell
+// gewaehlt wird. Ein Graph darf den Netzwerkmodus nicht still ueberschreiben
+// (kein Legacy-Downgrade eines Strict-Netzes, kein Strict/legacy-Mischzustand).
+function widthModeFor(sim, network) {
+  const graph = sim?.graph
+  const sources = [
+    ['network.widthMode', network?.widthMode],
+    ['graph.widthMode', graph?.widthMode],
+    ['graph.widthModel.mode', graph?.widthModel?.mode],
+  ]
+  for (const [label, value] of sources) {
+    if (value !== undefined && value !== 'legacy' && value !== 'strict') {
+      throw new TypeError('DebugSystem: unbekannter widthMode "' + String(value) + '" (' + label + ')')
+    }
+  }
+  const modes = sources.map(([, value]) => value).filter(value => value !== undefined)
+  if (new Set(modes).size > 1) {
+    const detail = sources.filter(([, value]) => value !== undefined).map(([label, value]) => label + '=' + value).join(', ')
+    throw new Error('DebugSystem: widthMode-Quellen widersprechen sich (' + detail + ')')
+  }
+  return modes[0] ?? 'legacy'
+}
+
+function widthModelFor(sim, network) {
+  const mode = widthModeFor(sim, network)
+  const graph = sim?.graph
+  if (graph?.widthModel) return graph.widthModel
+  if (typeof network?.getWidthModel === 'function') {
+    const model = network.getWidthModel()
+    if (model.mode !== mode) {
+      throw new Error('DebugSystem: network.getWidthModel() liefert Modus "' + model.mode + '" statt "' + mode + '"')
+    }
+    return model
+  }
+  return createWidthModel(network, { mode })
 }
 
 function getRoads(network) {
@@ -187,6 +225,7 @@ function describeMovementLanes(laneById, internalLanes) {
 
 function snapshotRoads(sim, layerFilter, focus) {
   const network = getNetwork(sim)
+  const widthModel = widthModelFor(sim, network)
   const out = []
   for (const road of getRoads(network)) {
     if (!road || !passesLayer(road, layerFilter)) continue
@@ -196,6 +235,8 @@ function snapshotRoads(sim, layerFilter, focus) {
     const direction = road.direction || { x: end.x - start.x, z: end.z - start.z }
     const len = Math.hypot(direction.x, direction.z) || 1
     const dir = { x: direction.x / len, z: direction.z / len }
+    const cross = getRoadCrossSection(widthModel, road.id)
+    if (!cross) throw new Error('DebugSystem: WidthModel liefert keinen Querschnitt fuer "' + road.id + '"')
     out.push({
       id: road.id,
       kind: 'road',
@@ -206,7 +247,18 @@ function snapshotRoads(sim, layerFilter, focus) {
       reverseLaneCount: road.reverseLaneCount ?? null,
       oneWay: !!road.oneWay,
       layer: road.layer ?? 0,
-      width: road.width ?? 0,
+      width: cross.referenceWidthM,
+      widthMode: widthModel.mode,
+      crossSection: {
+        version: cross.version,
+        referenceWidthM: cross.referenceWidthM,
+        carriagewayWidthM: cross.carriagewayWidthM,
+        totalPavedWidthM: cross.totalPavedWidthM,
+        median: { widthM: cross.median.widthM, type: cross.median.type },
+        shoulders: { leftM: cross.shoulders.leftM, rightM: cross.shoulders.rightM },
+        laneCount: cross.lanes.length,
+        source: cross.source,
+      },
       length: road.length ?? Math.hypot(end.x - start.x, end.z - start.z),
       speedLimit: road.speedLimit ?? null,
       startNodeId: road.startNodeId || null,
@@ -224,6 +276,7 @@ function snapshotRoads(sim, layerFilter, focus) {
 
 function snapshotLanes(sim, layerFilter, focus) {
   const network = getNetwork(sim)
+  const widthModel = widthModelFor(sim, network)
   const out = []
   for (const lane of getLanes(network)) {
     if (!lane || !passesLayer(lane, layerFilter)) continue
@@ -233,6 +286,8 @@ function snapshotLanes(sim, layerFilter, focus) {
     const direction = lane.direction || { x: end.x - start.x, z: end.z - start.z }
     const len = Math.hypot(direction.x, direction.z) || 1
     const dir = { x: direction.x / len, z: direction.z / len }
+    const surface = getLaneSurface(widthModel, lane.id)
+    if (!surface) throw new Error('DebugSystem: WidthModel liefert keine Spuroberflaeche fuer "' + lane.id + '"')
     out.push({
       id: lane.id,
       kind: 'lane',
@@ -251,7 +306,19 @@ function snapshotLanes(sim, layerFilter, focus) {
       start, end,
       startY: lane.startY ?? 0,
       endY: lane.endY ?? 0,
-      width: lane.width ?? null,
+      width: surface.maxWidthM,
+      widthM: surface.maxWidthM,
+      widthMinM: surface.minWidthM,
+      widthMaxM: surface.maxWidthM,
+      widthResolved: surface.resolved,
+      widthMode: widthModel.mode,
+      widthProvenance: surface.provenance,
+      widthProfile: surface.stations.map(st => ({
+        s: st.s,
+        leftHalfWidthM: st.leftHalfWidthM,
+        rightHalfWidthM: st.rightHalfWidthM,
+        widthM: st.leftHalfWidthM + st.rightHalfWidthM,
+      })),
       stopPosition: pointOf(lane.stopPosition, lane.endY ?? 0),
       maneuvers: Array.isArray(lane.maneuvers) ? [...lane.maneuvers] : [],
       isInternal: !!lane.isInternal,
@@ -727,6 +794,7 @@ export function buildDebugSnapshot(sim, options = {}) {
   const layerFilter = options.layerFilter ?? null
   const focus = options.focus || null
   const layerList = layerFilter === null || layerFilter === undefined ? null : Number(layerFilter)
+  const networkForMode = getNetwork(sim)
   const result = {
     time,
     enabled: options.enabled ?? true,
@@ -735,6 +803,7 @@ export function buildDebugSnapshot(sim, options = {}) {
     focus: focus ? { ...focus } : null,
     selected: null,
     layers: { roads: [], lanes: [], intersections: [], traffic: [], signals: [], parking: null },
+    widthMode: widthModeFor(sim, networkForMode),
     counts: { roads: 0, lanes: 0, intersections: 0, traffic: 0, signals: 0, parkingSpots: 0, parkingVehicles: 0, parkingGarages: 0, parkingRamps: 0 },
   }
   if (!result.enabled) return result

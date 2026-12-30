@@ -245,3 +245,42 @@ kbd:last-of-type{margin-right:.45em}
 #mapStats{font-size:11.5px;line-height:1.45;color:#a9b9cd;white-space:pre-line}
 .mapError{margin-top:4px;padding:7px 9px;border-radius:7px;border:1px solid #b91c1c;background:#3b1216;color:#fecaca;font-size:12px}
 @media(max-width:640px){#mapChoices{grid-template-columns:1fr}#menu{padding-left:4vw;padding-right:4vw}#mapSelect{width:calc(100vw - 8vw)}}
+
+/* Startbildschirm: Hauptmenue (Singleplayer / Multiplayer / Einstellungen), Einrichtung und Einstellungen */
+#startHome{display:flex;flex-direction:column;gap:10px;width:min(470px,92vw);text-shadow:none}
+.homeVersion{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d9bf7c}
+.homeBtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 16px 13px;border-radius:12px;border:1px solid #ffffff33;background:#0d1015dc;color:#f1f5f9;box-shadow:0 8px 24px #0007;transition:.15s;cursor:pointer}
+.homeBtn b{font:normal clamp(21px,1.8vw,28px)/1.05 var(--display);letter-spacing:.05em}
+.homeBtn small{font-size:12.5px;line-height:1.3;color:#a9b6c8}
+.homeBtn:hover,.homeBtn:focus-visible{border-color:var(--gold);transform:translateX(4px);outline:none}
+.homeBtn.primary{background:linear-gradient(150deg,#ffcb32,#e0a91f);border-color:#ffcb32;color:#17130a}
+.homeBtn.primary small{color:#3d3214}
+.setupTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.backBtn{border:1px solid #ffffff44;background:#15181ec9;color:#e7ecf3;border-radius:20px;padding:.45em .95em;font-size:13px;font-weight:600;transition:.15s;text-shadow:none}
+.backBtn:hover,.backBtn:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+.setupTitle{font:normal clamp(16px,1.35vw,21px)/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+#startSetup{display:flex;flex-direction:column;gap:10px;width:min(872px,92vw);text-shadow:none}
+.setupGrid{display:grid;grid-template-columns:minmax(0,520px) minmax(250px,330px);gap:14px 18px;align-items:start}
+#startSetup #mapPreview{width:auto;max-width:100%;max-height:190px;margin:0 auto}
+#startSetup #mapSelect{width:auto}
+.setupSide{display:flex;flex-direction:column;gap:10px;min-width:0}
+#startSetup #start{width:100%;justify-content:space-between;gap:12px;font-size:clamp(19px,1.65vw,26px);padding:.56em .9em .56em .8em}
+#startSetup #mode,#startSetup #net{text-shadow:none}
+#startSetup #mpPanel{max-width:none;width:100%}
+.setupNote{margin:0;padding:8px 10px;border-radius:9px;background:#0d1524cc;border:1px solid #22324a;font-size:12.5px;line-height:1.4;color:#b9c6d8}
+.setupNote.err{border-color:#b91c1c;background:#3b1216;color:#fecaca}
+.keyHelp{font-size:12.5px;color:#cbd5e1}
+.keyHelp summary{cursor:pointer;font-weight:700;color:#cbd5e1;padding:3px 0}
+.keyHelp #keys{grid-template-columns:1fr;gap:6px;font-size:13px;margin-top:6px;text-shadow:none}
+#startSettings{display:flex;flex-direction:column;gap:12px;width:min(560px,92vw);background:#0b0e13d9;border:1px solid #ffffff2e;border-radius:14px;padding:14px 16px;box-shadow:0 10px 34px #0007;text-shadow:none}
+.setRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:clamp(13px,1vw,16px);color:#d8d5cd}
+.setLabel{font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-right:4px;opacity:.8;min-width:128px}
+.setOpts{display:flex;gap:7px;flex-wrap:wrap}
+.setOpt{border:1px solid #ffffff52;background:#151515bd;border-radius:22px;padding:.62em 1.15em;font-weight:600;transition:.15s;white-space:nowrap}
+.setOpt:hover,.setOpt:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+.setOpt.active{background:var(--gold);border-color:var(--gold);color:#13130e}
+.setHint{margin:0;font-size:12px;line-height:1.4;color:#93a7c1}
+#menu[data-step="setup"],#menu[data-step="settings"]{gap:clamp(12px,2vh,24px);padding-top:3.5vh;padding-bottom:5vh;justify-content:flex-start}
+#menu[data-step="home"]{gap:clamp(18px,3.2vh,42px)}
+#menu[data-step="setup"] h1,#menu[data-step="settings"] h1{font-size:min(8.6vw,13vh)}
+@media(max-width:980px){.setupGrid{grid-template-columns:1fr}#startSetup{width:min(560px,92vw)}}
