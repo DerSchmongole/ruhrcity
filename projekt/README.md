@@ -14,7 +14,7 @@ Weitere Seiten:
 - **Selbst fahren:** **ORGANISCHE STADT SPIELEN** öffnet die 3D-Stadtansicht (`traffic-sim.html`, `play=1`) direkt im Fahrmodus: W/S Gas und Bremse, A/D lenken, Leertaste Handbremse, R zurücksetzen, Esc beendet den Fahrmodus. Dazu HUD (km/h, Gang) und Verfolgerkamera, Kollision mit Gebäuden, Parkhäusern und KI-Fahrzeugen.
 - **Stadtansicht:** Button **Stadtübersicht** (ganze Stadt von schräg oben), Variante wechseln mit **Karte laden**, **Fokus wechseln** / **Folgen**, Button **Selbst fahren / Fahren beenden**.
 - **Legacy-Grid:** bleibt im Startmenü unverändert auswählbar und spielbar; Multiplayer ist nur mit dem Legacy-Grid verfügbar (Hinweis im Startmenü).
-- Version: `ruhrcity-citygen-1.0.0`; Manifest: `releases/citygen-v1.0.0.json` (Website) bzw. `projekt/RuhrCity/releases/citygen-v1.0.0.json`.
+- Version: `ruhrcity-citygen-1.0.0`; Manifest: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.0.0.json (im Projekt `RuhrCity/releases/citygen-v1.0.0.json`).
 - Release-Notizen: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.0.0
 - Berichte und Screenshots: `projekt/docs/reports/phase-start-fahrmodus.md`, `projekt/docs/reports/phase-start-fahrmodus/`, `projekt/docs/reports/phase-citygen-v1.0.0-veroeffentlichung.md`, `projekt/docs/reports/phase-citygen-v1.0.0/`
 - Eigenständige Prüfung: `node tests/city-release.test.mjs` und `node tests/drive-model.test.mjs` (im Ordner `projekt/`)
@@ -24,9 +24,8 @@ Weitere Seiten:
 - `index.html` – leitet auf `RuhrCity.html` weiter.
 - `RuhrCity.html`, `src/`, `styles/`, `assets/`, `vendor/` – aktueller Spielstand als native ES-Module (kein Build).
 - `traffic-sim.html`, `network-testmap.html`, `organic-city.html` – Zusatzansichten.
-- `releases/` – versionierte Stadtgenerierungs-Versionen (Manifest, Kurzbeschreibung).
 - `PROJECT_DOCUMENTATION.md` – zentrale Gesamtdokumentation (Kopie aus `projekt/`).
-- `projekt/` – vollständiges Projekt mit `RuhrCity/`, `PROJECT_DOCUMENTATION.md`, `docs/`, `tests/`, `tools/`, `server.mjs` und `site/`. Tests werden relativ zu diesem Ordner ausgeführt. Persönliche Pfade in historischen Arbeitsplänen sind im öffentlichen Archiv durch Platzhalter (`<Projektordner>`, `<Benutzerprofil>`) ersetzt.
+- `projekt/` – vollständiges Projekt mit `RuhrCity/` (inkl. `RuhrCity/releases/` mit Manifest und Kurzbeschreibung der Stadtgenerierung), `PROJECT_DOCUMENTATION.md`, `docs/`, `tests/`, `tools/`, `server.mjs` und `site/`. Tests werden relativ zu diesem Ordner ausgeführt. Persönliche Pfade in historischen Arbeitsplänen sind im öffentlichen Archiv durch Platzhalter (`<Projektordner>`, `<Benutzerprofil>`) ersetzt.
 - Zum vollständigen Archiv gehören bewusst auch ältere Bestände: die Monolithen `RuhrCity.html_Panzer.html` und `RuhrCity-Fahrzeugpaket.html` sowie `tools/cloudflared.exe` für den Legacy-Multiplayer-Tunnel.
 - `.github/workflows/sync.yml` – einziger Upload-Workflow für vollständige Projekt-ZIPs; aktualisiert Website und `projekt/` gemeinsam.
 

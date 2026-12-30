@@ -87,11 +87,17 @@ Zusätzlich geprüft: Nach dem Wechsel von der Übersicht in eine neue Karte ist
 - Repository: `DerSchmongole/ruhrcity`, Branch `main`; Website: https://derschmongole.github.io/ruhrcity/
 - Veröffentlichung über den vorhandenen Projekt-Workflow „RuhrCity hochladen“ (`.github/workflows/sync.yml`): Archiv mit dem vollständigen bisherigen Projektbestand plus den Änderungen dieser Version; der Workflow prüft Pflichtdateien, HTML-Referenzen und Modulgraphen aller vier Seiten, übernimmt die Website in den Repo-Stamm und das Projekt nach `projekt/`.
 - Release: `citygen-v1.0.0` (GitHub-Release mit Release-Notizen; Tag auf `main`).
-- Nachweise (Commit, Workflow-Lauf, Live-Prüfung) werden nach Abschluss der Veröffentlichung in Abschnitt 7 ergänzt.
+- Nachweise (Commit, Workflow-Lauf, Live-Prüfung): Abschnitt 7.
 
-## 7. Nachweise der Veröffentlichung
+## 7. Nachweise der Veröffentlichung (Stand 30.12.2026, UTC)
 
-_(wird nach Workflow-Lauf, Release-Erstellung und Live-Prüfung ergänzt)_
+- **Upload Stadtversion 1.0.0:** Workflow „RuhrCity hochladen“ per `workflow_dispatch`, Lauf **#25** (22:15:38Z–22:16:17Z, **success**), Commit **`a22a6341019d1a98613611e517e3668053f7ca2b`** (22:16:13Z, 122 Dateien). Dieser Commit enthält die Stadtgenerierung 1.0.0 (Generator, Fassade/Viewer, Manifest, `city-release.js`, Bericht, Screenshots) und zugleich den inzwischen ergänzten dreistufigen Startbildschirm sowie den Fahrmodus „Selbst fahren“ (siehe `docs/reports/phase-start-fahrmodus.md`, Abschnitt 33 der Projektdokumentation). Frühere Läufe #22–#24 waren an abgelaufenen Download-Tunneln gescheitert.
+- **GitHub Pages:** Build **#31** für `a22a6341`, abgeschlossen 22:17:10Z, **success** (früherer Build #30: 21:23:09Z, success für `c817f4b1`).
+- **README (Repo-Stamm):** Commit `afece6379e0e655807fbfc328f658f1579ad454b` (22:22:18Z) ergänzt den Abschnitt „Stadtgenerierung 1.0.0 und Fahrmodus“; der Abschnitt „Stadtgenerierung 1.0.0“ stammt aus Commit `c817f4b12078d0040bb4cd2fdbae0cc71e954c89` (18:28:07Z).
+- **Release:** `citygen-v1.0.0`, angelegt 30.12.2026 22:22:18Z (ID 504588693, Tag auf `a22a6341`) mit Release-Notizen (Start, Fahrmodus, Legacy-Grid, Manifest-Link). Der Release-Trigger startete Lauf #26, der das Release-Asset `ruhrcity.zip` erwartet und ohne Asset fehlschlägt; das Projekt wurde über Lauf #25 hochgeladen.
+- **Live-Prüfung (HTTPS-Abruf nach Pages-Build #31):** https://derschmongole.github.io/ruhrcity/ liefert `traffic-sim.html` (SHA-256 `05f48f36…`), `src/maps/map-menu-ui.js` (`2e3b1ea4…`), `src/traffic/drive-model.js` (`3e18f59f…`), `src/traffic/traffic-viewer.js` (`48bbb1e0…`), `styles/main.css` (`e24251cc…`) und `projekt/RuhrCity/releases/citygen-v1.0.0.json` (`ff806d8d…`) mit HTTP 200 und bytegleich zum lokalen Stand; `RuhrCity.html` blieb unverändert (`34b7a49f…`). Headless Chrome auf der Live-Startseite zeigt den neuen Startbildschirm (`data-step="home"`, Singleplayer/Multiplayer/Einstellungen, „ORGANISCHE STADT SPIELEN“). Die visuelle Prüfung der 3D-Ansicht und der Stadtübersicht erfolgte vor der Veröffentlichung lokal (Abschnitt 5) auf demselben Dateistand.
+- **Doku-Nachtrag:** Diese Nachweise wurden nach Upload 1 ergänzt und in einem zweiten `workflow_dispatch`-Lauf desselben Workflows veröffentlicht (die Angaben zu Lauf #25, Commit `a22a6341` und Pages #31 bleiben gültig).
+- Manifest-Link auf der Website: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.0.0.json (im Repo `projekt/RuhrCity/releases/citygen-v1.0.0.json`; ein Root-Ordner `releases/` wird vom Workflow nicht angelegt).
 
 ## 8. Grenzen und Hinweise
 
