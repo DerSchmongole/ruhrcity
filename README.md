@@ -8,22 +8,24 @@ Weitere Seiten:
 - Netzwerktestkarte: https://derschmongole.github.io/ruhrcity/network-testmap.html
 - Organische Stadt: https://derschmongole.github.io/ruhrcity/organic-city.html
 
-## Stadtgenerierung 1.0.0 (30.12.2026)
+## Stadtgenerierung 1.0.0 und Fahrmodus (30.12.2026)
 
-- Versionierte organische Stadt: `ruhrcity-citygen-1.0.0`. Im Startmenü **Organische Großstadt** wählen und **ORGANISCHE STADT STARTEN**; die 3D-Stadtansicht (`traffic-sim.html`) hat den Button **Stadtübersicht**, um die ganze Stadt von schräg oben zu sehen. Die Legacy-Grid-Stadt bleibt auswählbar.
+- **Start:** Dreistufiger Startbildschirm – Hauptmenü (**Singleplayer**, **Multiplayer**, **Einstellungen**) → **Stadt wählen** → **Spiel starten**. Die organische Stadt 1.0.0 (Ruhr-Metropole) ist beim frischen Start vorgewählt.
+- **Selbst fahren:** **ORGANISCHE STADT SPIELEN** öffnet die 3D-Stadtansicht (`traffic-sim.html`, `play=1`) direkt im Fahrmodus: W/S Gas und Bremse, A/D lenken, Leertaste Handbremse, R zurücksetzen, Esc beendet den Fahrmodus. Dazu HUD (km/h, Gang) und Verfolgerkamera, Kollision mit Gebäuden, Parkhäusern und KI-Fahrzeugen.
+- **Stadtansicht:** Button **Stadtübersicht** (ganze Stadt von schräg oben), Variante wechseln mit **Karte laden**, **Fokus wechseln** / **Folgen**, Button **Selbst fahren / Fahren beenden**.
+- **Legacy-Grid:** bleibt im Startmenü unverändert auswählbar und spielbar; Multiplayer ist nur mit dem Legacy-Grid verfügbar (Hinweis im Startmenü).
+- Version: `ruhrcity-citygen-1.0.0`; Manifest: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.0.0.json (im Projekt `RuhrCity/releases/citygen-v1.0.0.json`).
 - Release-Notizen: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.0.0
-- Manifest: `releases/citygen-v1.0.0.json` (Website) bzw. `projekt/RuhrCity/releases/citygen-v1.0.0.json`
-- Bericht und Screenshots: `projekt/docs/reports/phase-citygen-v1.0.0-veroeffentlichung.md`, `projekt/docs/reports/phase-citygen-v1.0.0/`
-- Eigenständige Prüfung: `node tests/city-release.test.mjs` (im Ordner `projekt/`)
+- Berichte und Screenshots: `projekt/docs/reports/phase-start-fahrmodus.md`, `projekt/docs/reports/phase-start-fahrmodus/`, `projekt/docs/reports/phase-citygen-v1.0.0-veroeffentlichung.md`, `projekt/docs/reports/phase-citygen-v1.0.0/`
+- Eigenständige Prüfung: `node tests/city-release.test.mjs` und `node tests/drive-model.test.mjs` (im Ordner `projekt/`)
 
 ## Aufbau
 
 - `index.html` – leitet auf `RuhrCity.html` weiter.
 - `RuhrCity.html`, `src/`, `styles/`, `assets/`, `vendor/` – aktueller Spielstand als native ES-Module (kein Build).
 - `traffic-sim.html`, `network-testmap.html`, `organic-city.html` – Zusatzansichten.
-- `releases/` – versionierte Stadtgenerierungs-Versionen (Manifest, Kurzbeschreibung).
 - `PROJECT_DOCUMENTATION.md` – zentrale Gesamtdokumentation (Kopie aus `projekt/`).
-- `projekt/` – vollständiges Projekt mit `RuhrCity/`, `PROJECT_DOCUMENTATION.md`, `docs/`, `tests/`, `tools/`, `server.mjs` und `site/`. Tests werden relativ zu diesem Ordner ausgeführt. Persönliche Pfade in historischen Arbeitsplänen sind im öffentlichen Archiv durch Platzhalter (`<Projektordner>`, `<Benutzerprofil>`) ersetzt.
+- `projekt/` – vollständiges Projekt mit `RuhrCity/` (inkl. `RuhrCity/releases/` mit Manifest und Kurzbeschreibung der Stadtgenerierung), `PROJECT_DOCUMENTATION.md`, `docs/`, `tests/`, `tools/`, `server.mjs` und `site/`. Tests werden relativ zu diesem Ordner ausgeführt. Persönliche Pfade in historischen Arbeitsplänen sind im öffentlichen Archiv durch Platzhalter (`<Projektordner>`, `<Benutzerprofil>`) ersetzt.
 - Zum vollständigen Archiv gehören bewusst auch ältere Bestände: die Monolithen `RuhrCity.html_Panzer.html` und `RuhrCity-Fahrzeugpaket.html` sowie `tools/cloudflared.exe` für den Legacy-Multiplayer-Tunnel.
 - `.github/workflows/sync.yml` – einziger Upload-Workflow für vollständige Projekt-ZIPs; aktualisiert Website und `projekt/` gemeinsam.
 
@@ -41,9 +43,9 @@ Alternativ ein GitHub-Release mit dem Asset `ruhrcity.zip` veröffentlichen; der
 Im Ordner `projekt/`:
 
 - `node tests/phase8-run.mjs` – 184 Node-Tests, Browser-Smoke und Reproduzierbarkeitslauf (Bericht: `docs/reports/phase8-testreport.json`).
-- `CHROME=/pfad/zu/chrome node tests/phase8-run.mjs` – Chrome/Chromium für den Browser-Smoke explizit setzen. Der Smoke steuert Chrome direkt über das DevTools-Protokoll (kein Playwright). Ohne `CHROME` nutzt das Skript den Windows-Standardpfad bzw. einen lokalen Pfad aus der Entwicklungsumgebung.
+- `node tests/city-release.test.mjs` und `node tests/drive-model.test.mjs` – Prüfungen der Stadtgenerierung 1.0.0 (Version, Manifest-Hashes, Sollwerte, Startbildschirm, Fahrmodus).
+- `CHROME=/pfad/zu/chrome node tests/phase8-run.mjs` – Chrome/Chromium für den Browser-Smoke explizit setzen. Der Smoke steuert Chrome direkt über das DevTools-Protokoll (kein Playwright). Ohne `CHROME` nutzt das Skript den Windows-Standardpfad bzw. einen lokalen Linux-Pfad aus der Entwicklungsumgebung.
 - `node tests/phase8-benchmark.mjs` – Benchmark mit 50–500 Fahrzeugen und 120-s-Langzeitlauf.
-- `node tests/city-release.test.mjs` – Prüfung der Stadtgenerierungs-Version 1.0.0 (Version, Manifest-Hashes, Sollwerte, Vorschau, Legacy, Stadtübersicht).
 - `node tests/<name>.test.mjs` – einzelne Testdatei.
 
 Voraussetzung: Node.js; für den Browser-Smoke zusätzlich Chrome oder Chromium.
