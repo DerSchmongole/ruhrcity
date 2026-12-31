@@ -214,7 +214,17 @@ Beobachtungen: Die platzierten Gebäude erscheinen in allen vier Varianten mit k
 
 ## 9. Veröffentlichung und Nachweise
 
-Wird nach der Veröffentlichung ausgefüllt.
+Veröffentlicht am 31.12.2026 über den bestehenden GitHub-Workflow „RuhrCity hochladen“ (`.github/workflows/sync.yml`, `workflow_dispatch`) im Repository `DerSchmongole/ruhrcity`.
+
+- **Archiv:** 217 Dateien, 78.985.682 Bytes (ZIP), SHA-256 `fce3ff99e0d50924da31672fcaa3e171a738e109f7bcea4d6224380766ade433`; kurzzeitig über einen Cloudflare-Quick-Tunnel bereitgestellt (Tunnel-URL nicht dauerhaft). Enthalten: Projektdateien gemäß Repository-Bestand `projekt/` plus neue Dateien dieser Version (`RuhrCity/src/buildings/building-generator.js`, `RuhrCity/releases/citygen-v1.2.0.json`, `tests/building-plan.test.mjs`, Bericht und 14 Screenshots); ausgeschlossen: `RuhrCity/src/houses`, `tests/fixtures`, `.github`. `README.md` im Archiv war der um CityGen 1.2 ergänzte Stand.
+- **Workflow-Lauf:** Lauf **#31** (ID `52957396420`), gestartet 11:35:28 UTC, Download 11:35:43–11:37:35 UTC, Schritt „Projektvollstaendigkeit und Website pruefen“ 11:37:35–11:37:36 UTC, Schritt „Projekt und Website uebernehmen“ 11:37:36–11:37:39 UTC, Job `163961645498` Erfolg 11:37:40 UTC, Lauf Erfolg 11:37:41 UTC; alle Schritte `success`.
+- **Inhalts-Commit:** `3a02a41ef26e33333e1ae58fc4c6d4326c737714` (31.12.2026 11:37:37 UTC), Nachricht „CityGen 1.2: Organische Gebaeudeplatzierung und Stadtbebauung (Building-Plan 1.2)“.
+- **GitHub Pages:** Build-Lauf **#37** (`pages build and deployment`) für `3a02a41ef26e`, Erfolg 11:38:34 UTC.
+- **Live-Prüfung (GitHub Pages, 11:38–11:39 UTC):** HTTP 200 und identische SHA-256 gegenüber der lokalen Fassung für: Manifest (`projekt/RuhrCity/releases/citygen-v1.2.0.json`, `fb8a8612f976…`), Generator (`projekt/RuhrCity/src/buildings/building-generator.js`, `596c5ac93214…`), Viewer (`projekt/RuhrCity/src/traffic/traffic-viewer.js`, `6110b23899b5…`), `projekt/RuhrCity/src/city/city-generator.js` (`2cd739cfb0ad…`, unverändert), `traffic-sim.html` in beiden Kopien (`bcdbaeb05328…`), Bericht (`930a7a8f8771…`), Screenshot `01-metropole-gebaeude-ansicht.png` (`43819c1a3c8c…`), `PROJECT_DOCUMENTATION.md` in beiden Kopien (`d956cba311aa…`).
+- **Website:** https://derschmongole.github.io/ruhrcity/ · **Manifest:** https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.2.0.json
+- **README:** Root-`README.md` um Abschnitt „CityGen 1.2 – Organische Gebäudeplatzierung und Stadtbebauung (31.12.2026)“ ergänzt; Commit `779f726668bbe5eafea3262c4dc4b57667796c90` (11:39:48 UTC).
+- **Release:** Tag `citygen-v1.2.0`, Name „CityGen 1.2.0 – Organische Gebäudeplatzierung und Stadtbebauung“, ID `505287602`, veröffentlicht 31.12.2026 11:40:01 UTC: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.2.0. Das Release enthält kein Asset `ruhrcity.zip` (Größenlimit); der Release-Trigger des Upload-Workflows kann daher keinen Upload ausführen. Die Veröffentlichung erfolgte über Lauf #31 und GitHub Pages.
+- **Nachträgliche Dokumentation:** Die endgültige Fassung von Bericht, `PROJECT_DOCUMENTATION.md` und README wird über denselben Workflow („RuhrCity hochladen“) in `main` und `projekt/` veröffentlicht; der abschließende Commit-SHA wird im Abschlussbericht genannt.
 
 ## 10. Hinweise und Einschränkungen
 
