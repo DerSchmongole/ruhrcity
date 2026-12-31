@@ -333,7 +333,9 @@ test('Zielkatalog: Parkhaus, Tiefgarage und Ebenenziele sind erreichbar', () => 
   const stats = catalog.getStats()
   assert.equal(stats.parkingSpots, 46)
   assert.equal(stats.parkingGarages, 2)
-  assert.ok(stats.garageTargets >= 38)
+  // Ein Parkhaus-Gebaeudeziel plus 36 Parkhausplaetze; weitere optionale
+  // Parkhaus-Gebaeude haengen von der Viertelverteilung ab (organische Stadt).
+  assert.ok(stats.garageTargets >= 37)
   assert.ok(stats.undergroundTargets >= 11)
   const garageDest = catalog.pick(createRng(4), { types: ['parking'], kind: 'parkingGarage', layer: 1 })
   assert.ok(garageDest)

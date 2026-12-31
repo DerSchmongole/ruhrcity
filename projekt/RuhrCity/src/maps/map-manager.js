@@ -4,6 +4,7 @@
 // Logik verwenden.
 import { generateCity } from '../city/city-generator.js'
 import { attachParcelPlan } from '../parcels/parcel-generator.js'
+import { attachBuildingPlan } from '../buildings/building-generator.js'
 import {
   CITY_GENERATION_ID,
   CITY_GENERATION_VERSION,
@@ -385,6 +386,24 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
     byKind: { ...parcelPlan.stats.parcelsByKind },
     facilityCounts: { ...parcelPlan.stats.facilityCounts },
   } : null
+  // Gebaeudeplan (CityGen 1.2): additive Schicht auf Stadt + Grundstuecken.
+  const buildingPlan = city.buildingPlan || null
+  const buildingStats = buildingPlan ? {
+    version: buildingPlan.version,
+    signature: buildingPlan.signature,
+    buildings: buildingPlan.stats.buildings,
+    builtParcels: buildingPlan.stats.builtParcels,
+    buildableParcels: buildingPlan.stats.buildableParcels,
+    unplacedBuildable: buildingPlan.stats.unplacedBuildable,
+    publicBuildings: { ...buildingPlan.stats.publicBuildings },
+    byType: { ...buildingPlan.stats.byType },
+    byShape: { ...buildingPlan.stats.byShape },
+    builtArea: buildingPlan.stats.builtArea,
+    gfa: buildingPlan.stats.gfa,
+    withParking: buildingPlan.stats.withParking,
+    withDriveway: buildingPlan.stats.withDriveway,
+    withCourtyard: buildingPlan.stats.withCourtyard,
+  } : null
   return {
     kind: MAP_KINDS.ORGANIC,
     key: getSelectionCacheKey(selected),
@@ -395,6 +414,7 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
     variant: selected.variant,
     signature: city.signature || null,
     parcelStats,
+    buildingStats,
     roads,
     garages,
     stats: {
@@ -414,6 +434,7 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
       (stats.intersections ?? 0) + ' Kreuzungen',
       garages.length + ' Parkhaeuser/Tiefgaragen',
       parcelStats ? parcelStats.parcels + ' Grundstuecke (' + parcelStats.facilities + ' reservierte Einrichtungen)' : 'Keine Grundstuecksplanung',
+      buildingStats ? buildingStats.buildings + ' Gebaeude (CityGen 1.2)' : 'Keine Gebaeudeplanung',
     ],
   }
 }
@@ -428,6 +449,7 @@ export function getMapPreview(selection, options = {}) {
   if (!options.force && previewCache.has(key)) return previewCache.get(key)
   const city = generateCity(buildOrganicGenerationInput(resolved))
   attachParcelPlan(city)
+  attachBuildingPlan(city)
   const preview = buildOrganicPreviewFromCity(city, resolved)
   previewCache.set(key, preview)
   if (previewCache.size > PREVIEW_CACHE_LIMIT) {

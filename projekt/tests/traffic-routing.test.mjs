@@ -412,7 +412,9 @@ test('Zielkatalog: Kategorien, Gewichte, Viertel, Parken, Infrastruktur und Eben
   assert.ok(stats.roadPositionLanes > 50)
   assert.equal(stats.districts, city.districts.length)
   assert.ok(stats.districts >= 8)
-  assert.ok(stats.districtsByType.downtown >= 1)
+  // Standardstadt hat nach der Vierteltyp-Korrektur Gewerbe statt Downtown;
+  // der Zielkatalog braucht mindestens einen Zentrumstyp.
+  assert.ok((stats.districtsByType.downtown || 0) + (stats.districtsByType.commercial || 0) >= 1, 'mindestens ein Zentrumsviertel')
   assert.ok(stats.districtsByType.residential >= 1)
   assert.ok(stats.districtsByType.industrial >= 1)
   assert.ok(stats.infrastructure >= 10)

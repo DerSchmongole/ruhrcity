@@ -272,6 +272,7 @@ try {
       selection:{kind:sel.kind,name:sel.name,variant:sel.variant,mapSize:sel.mapSize,seed:sel.seed,params:sel.params},
       preview:{roads:p&&p.roads.length,garages:p&&p.garages.length,stats:p&&p.stats,signature:p&&p.signature},
       parcelStats:p&&p.parcelStats?{version:p.parcelStats.version,signature:p.parcelStats.signature,parcels:p.parcelStats.parcels,blocksWithParcels:p.parcelStats.blocksWithParcels,blocks:p.parcelStats.blocks,facilities:p.parcelStats.facilities,totalArea:p.parcelStats.totalArea}:null,
+      buildingStats:p&&p.buildingStats?{version:p.buildingStats.version,signature:p.buildingStats.signature,buildings:p.buildingStats.buildings,builtParcels:p.buildingStats.builtParcels,buildableParcels:p.buildingStats.buildableParcels,unplaced:p.buildingStats.unplaced,publicBuildings:p.buildingStats.publicBuildings}:null,
       previewData:c.toDataURL('image/png').length,
       summary:document.getElementById('mapSummary').textContent,
       statsText:document.getElementById('mapStats').textContent,
@@ -292,7 +293,7 @@ try {
     end=performance.now()+12000;
     while(performance.now()<end && !(m.getPreview() && m.getPreview().variant==='gardenCity' && m.getPreview().seed===4242)) await sleep(50);
     const sel2=m.getSelection();
-    out.afterVariant={variant:sel2.variant,seed:sel2.seed,mapSize:sel2.mapSize,seedValue:document.getElementById('mapSeed').value,sizeValue:document.getElementById('mapSize').value,search:location.search,previewKey:m.getPreview()&&m.getPreview().key,parcelSig:(()=>{const t=document.getElementById('mapStats').textContent;const i=t.indexOf('Grundstuecksplan ');if(i<0)return null;const r=t.slice(i+16);const lp=r.indexOf('(');const rp=r.indexOf(')',lp);return lp>=0&&rp>lp?r.slice(lp+1,rp):null})()};
+    out.afterVariant={variant:sel2.variant,seed:sel2.seed,mapSize:sel2.mapSize,seedValue:document.getElementById('mapSeed').value,sizeValue:document.getElementById('mapSize').value,search:location.search,previewKey:m.getPreview()&&m.getPreview().key,parcelSig:(()=>{const t=document.getElementById('mapStats').textContent;const i=t.indexOf('Grundstuecksplan ');if(i<0)return null;const r=t.slice(i+16);const lp=r.indexOf('(');const rp=r.indexOf(')',lp);return lp>=0&&rp>lp?r.slice(lp+1,rp):null})(),buildingSig:(()=>{const t=document.getElementById('mapStats').textContent;const i=t.indexOf('Gebaeudeplan ');if(i<0)return null;const r=t.slice(i+13);const lp=r.indexOf('(');const rp=r.indexOf(')',lp);return lp>=0&&rp>lp?r.slice(lp+1,rp):null})()};
     // Fuer den Start wieder die Metropole waehlen
     m.setSelection({kind:'organic',variant:'metropolis',seed:71023});
     end=performance.now()+12000;
@@ -307,8 +308,13 @@ try {
   }
   // CityGen 1.1: Grundstueckskennzahlen in der 2D-Vorschau des Startmenues.
   const mps = organicMenu.parcelStats
-  if (!mps || mps.version !== 'parcel-plan-1.1' || !/^parcel-[0-9a-f]{8}$/.test(mps.signature) || !(mps.parcels > 0) || !(mps.facilities > 0) || mps.blocksWithParcels > mps.blocks || !organicMenu.statsText.includes('Grundstuecke auf') || !organicMenu.statsText.includes('reservierte Einrichtungsgrundstuecke') || !organicMenu.statsText.includes(mps.signature) || !organicMenu.previewNote.includes('Stadtversion 1.1.0') || !organicMenu.previewNote.includes(mps.parcels + ' Grundstuecke') || !organicMenu.setupNote.includes('1.1.0') || !organicMenu.afterVariant.parcelSig || organicMenu.afterVariant.parcelSig === mps.signature) {
+  if (!mps || mps.version !== 'parcel-plan-1.1' || !/^parcel-[0-9a-f]{8}$/.test(mps.signature) || !(mps.parcels > 0) || !(mps.facilities > 0) || mps.blocksWithParcels > mps.blocks || !organicMenu.statsText.includes('Grundstuecke auf') || !organicMenu.statsText.includes('reservierte Einrichtungsgrundstuecke') || !organicMenu.statsText.includes(mps.signature) || !organicMenu.previewNote.includes('Stadtversion 1.2.0') || !organicMenu.previewNote.includes(mps.parcels + ' Grundstuecke') || !organicMenu.setupNote.includes('1.2.0') || !organicMenu.afterVariant.parcelSig || organicMenu.afterVariant.parcelSig === mps.signature) {
     throw new Error('Grundstueckskennzahlen im Startmenue ungueltig: ' + JSON.stringify({ parcelStats: mps, statsText: organicMenu.statsText, previewNote: organicMenu.previewNote, afterVariant: organicMenu.afterVariant }))
+  }
+  // CityGen 1.2: Gebaeudekennzahlen in der 2D-Vorschau des Startmenues.
+  const mbs = organicMenu.buildingStats
+  if (!mbs || mbs.version !== 'building-plan-1.2' || !/^build-[0-9a-f]{8}$/.test(mbs.signature) || !(mbs.buildings > 0) || mbs.builtParcels !== mbs.buildings || mbs.builtParcels + mbs.unplaced > mbs.buildableParcels || !(mbs.publicBuildings && mbs.publicBuildings.university >= 1) || !organicMenu.statsText.includes('Gebaeude auf') || !organicMenu.statsText.includes('bebaubaren Grundstuecken') || !organicMenu.statsText.includes('building-plan-1.2') || !organicMenu.statsText.includes(mbs.signature) || !organicMenu.previewNote.includes(mbs.buildings + ' Gebaeude') || !organicMenu.afterVariant.buildingSig || organicMenu.afterVariant.buildingSig === mbs.signature) {
+    throw new Error('Gebaeudekennzahlen im Startmenue ungueltig: ' + JSON.stringify({ buildingStats: mbs, statsText: organicMenu.statsText, previewNote: organicMenu.previewNote, afterVariant: organicMenu.afterVariant }))
   }
 
   // Start -> organische Verkehrsansicht
@@ -634,7 +640,7 @@ try {
     await navigate(base + 'traffic-sim.html?vehicles=40&map=organic&variant=gardenCity&seed=42017&parcelView=1')
     await waitFor('!!(window.__RUHR_VIEWER__ && window.__RUHR_TRAFFIC__ && window.__RUHR_TRAFFIC__.ready && window.__RUHR_VIEWER__.getParcelState && window.__RUHR_VIEWER__.getParcelState().overview)', 90000, 'Grundstuecksuebersicht ueber URL')
     await sleep(1800)
-    const ov = await evaluate(`({p:window.__RUHR_VIEWER__.getParcelState(), cam:window.__RUHR_VIEWER__.getCameraState(), driving:window.__RUHR_VIEWER__.isDriving(), search:location.search, layerText:document.querySelector('.layer-now')?.textContent||'', ovActive:document.querySelector('.parcel-overview-btn')?.classList.contains('active')||false, legendRows:document.querySelectorAll('.parcel-legend-row').length, errors:window.__phase8Errors.slice()})`)
+    const ov = await evaluate(`({p:window.__RUHR_VIEWER__.getParcelState(), b:window.__RUHR_VIEWER__.getBuildingState ? window.__RUHR_VIEWER__.getBuildingState() : null, cam:window.__RUHR_VIEWER__.getCameraState(), driving:window.__RUHR_VIEWER__.isDriving(), search:location.search, layerText:document.querySelector('.layer-now')?.textContent||'', ovActive:document.querySelector('.parcel-overview-btn')?.classList.contains('active')||false, legendRows:document.querySelectorAll('.parcel-legend-row').length, errors:window.__phase8Errors.slice()})`)
     await navigate(base + 'traffic-sim.html?vehicles=40&map=organic&variant=gardenCity&seed=42017&parcelView=1&parcels=0')
     await waitFor('!!(window.__RUHR_VIEWER__ && window.__RUHR_TRAFFIC__ && window.__RUHR_TRAFFIC__.ready && window.__RUHR_VIEWER__.getParcelState && window.__RUHR_VIEWER__.getParcelState().rendered > 0)', 90000, 'Viewer mit parcels=0')
     await sleep(700)
@@ -642,6 +648,9 @@ try {
     return { ov, off }
   })()
   report.checks.urlParcelParams = urlParcelOverview
+  if (!urlParcelOverview.ov.b || urlParcelOverview.ov.b.visible !== false || urlParcelOverview.ov.b.buildingsHidden !== true || urlParcelOverview.ov.b.meshName !== 'placed-buildings' || !(urlParcelOverview.ov.b.triangles > 1000) || urlParcelOverview.ov.b.rendered < 1) {
+    throw new Error('Gebaeude in der Grundstuecksuebersicht nicht korrekt ausgeblendet: ' + JSON.stringify(urlParcelOverview.ov.b))
+  }
   if (urlParcelOverview.ov.p.overview !== true || urlParcelOverview.ov.p.buildingsHidden !== true || urlParcelOverview.ov.p.thickEdgesVisible !== true || urlParcelOverview.ov.driving !== false || !urlParcelOverview.ov.search.includes('parcelView=1') || urlParcelOverview.ov.search.includes('play=1') || !urlParcelOverview.ov.layerText.includes('Grundstücksübersicht') || urlParcelOverview.ov.ovActive !== true || !urlParcelOverview.ov.cam.parcelOverview || urlParcelOverview.ov.legendRows < 1 || urlParcelOverview.ov.errors.length) {
     throw new Error('Grundstuecksuebersicht ueber URL-Parameter fehlgeschlagen: ' + JSON.stringify(urlParcelOverview.ov))
   }
@@ -695,6 +704,13 @@ try {
     throw new Error('"Grundstuecke anzeigen" wieder einschalten fehlgeschlagen: ' + JSON.stringify(ot.onAgain))
   }
   if (ot.errors.length) throw new Error('Seitenfehler bei Uebersichtswechseln: ' + JSON.stringify(ot.errors))
+
+  // CityGen 1.2: Gebaeude-Mesh, Kennzahlen und Paneltext in der normalen Ansicht.
+  const buildingsCheck = await evaluate(`({b:window.__RUHR_VIEWER__.getBuildingState ? window.__RUHR_VIEWER__.getBuildingState() : null, info:window.__RUHR_VIEWER__.getMapInfo(), mapText:[...document.querySelectorAll('#panel .params')].map(e=>e.textContent).join(' '), errors:window.__phase8Errors.slice()})`)
+  report.checks.buildings = buildingsCheck
+  if (!buildingsCheck.b || buildingsCheck.b.version !== 'building-plan-1.2' || !/^build-[0-9a-f]{8}$/.test(buildingsCheck.b.signature) || buildingsCheck.b.rendered < 60 || buildingsCheck.b.rendered !== buildingsCheck.b.count || buildingsCheck.b.meshName !== 'placed-buildings' || buildingsCheck.b.visible !== true || buildingsCheck.b.buildingsHidden !== false || !(buildingsCheck.b.triangles > 2000) || !buildingsCheck.b.byType || Object.keys(buildingsCheck.b.byType).filter(k => buildingsCheck.b.byType[k] > 0).length < 6 || !(buildingsCheck.b.publicBuildings && buildingsCheck.b.publicBuildings.university >= 1) || buildingsCheck.b.withParking < 1 || buildingsCheck.b.withDriveway < 1 || !buildingsCheck.info.buildingPlan || buildingsCheck.info.buildingPlan.signature !== buildingsCheck.b.signature || buildingsCheck.info.cityVersion !== '1.2.0' || !buildingsCheck.mapText.includes('Gebäude (CityGen 1.2):') || !buildingsCheck.mapText.includes(buildingsCheck.b.signature) || !buildingsCheck.mapText.includes('Einfamilienhaus') || !buildingsCheck.mapText.includes('Gebäude: ' + buildingsCheck.b.rendered + ' auf') || !buildingsCheck.mapText.includes('building-plan-1.2') || buildingsCheck.errors.length) {
+    throw new Error('Gebaeudeansicht (CityGen 1.2) im Viewer fehlerhaft: ' + JSON.stringify(buildingsCheck))
+  }
 
   await collectErrors('url-parcel-params')
   const finalErrors = await evaluate('window.__phase8Errors.slice()')

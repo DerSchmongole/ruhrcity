@@ -62,6 +62,11 @@ import {
   PARCEL_KINDS,
   PARCEL_KIND_ORDER,
 } from '../parcels/parcel-generator.js'
+import {
+  attachBuildingPlan,
+  BUILDING_TYPES,
+  BUILDING_TYPE_ORDER,
+} from '../buildings/building-generator.js'
 
 const VEHICLE_CAPACITY = 500
 const VEHICLE_COUNT_OPTIONS = [10, 50, 100, 250, 500]
@@ -437,6 +442,94 @@ function buildGarageFixtureMeshes(city) {
   return { group, layers }
 }
 
+// CityGen 1.2: Gebaeude aus dem Gebaeudeplan (organische Platzierung).
+// Waende mit Sockelband, Fensterbaender je Geschoss (Hallen: Lichtband),
+// Giebeldach fuer Einfamilien-/Mehrfamilienhaeuser, sonst Flachdach.
+function buildPlacedBuildingMesh(plan) {
+  const mb = new MeshBuilder()
+  const buildings = (plan && plan.buildings) || []
+  for (const b of buildings) {
+    const wallHex = b.colors && b.colors.wall ? b.colors.wall : '#c9b79c'
+    const roofHex = b.colors && b.colors.roof ? b.colors.roof : '#55504b'
+    const glassHex = b.colors && b.colors.glass ? b.colors.glass : '#3d4d5c'
+    const wall = hexColor(wallHex)
+    const wallLow = hexColor(shadeHex(wallHex, 0.84))
+    const roofC = hexColor(roofHex)
+    const glass = hexColor(glassHex)
+    const H = Math.max(2.4, b.height || 6)
+    const storeys = Math.max(1, b.storeys || Math.floor(H / 3))
+    const sh = H / storeys
+    const hall = b.category === 'industrial' || b.category === 'logistics' || b.type === 'supermarket'
+    const bandH = Math.min(H, hall ? 2.8 : 3.3)
+    for (const part of b.parts || []) {
+      const n = part.length
+      if (n < 3) continue
+      let cx = 0
+      let cz = 0
+      for (const p of part) { cx += p.x; cz += p.z }
+      cx /= n
+      cz /= n
+      for (let i = 0; i < n; i++) {
+        const p = part[i]
+        const q = part[(i + 1) % n]
+        const len = Math.hypot(q.x - p.x, q.z - p.z)
+        if (len < 0.2) continue
+        mb.addQuad({ x: p.x, y: 0, z: p.z }, { x: q.x, y: 0, z: q.z }, { x: q.x, y: bandH, z: q.z }, { x: p.x, y: bandH, z: p.z }, wallLow)
+        if (H > bandH + 0.05) mb.addQuad({ x: p.x, y: bandH, z: p.z }, { x: q.x, y: bandH, z: q.z }, { x: q.x, y: H, z: q.z }, { x: p.x, y: H, z: p.z }, wall)
+        const ex = (q.x - p.x) / len
+        const ez = (q.z - p.z) / len
+        let nx = -ez
+        let nz = ex
+        const mx = (p.x + q.x) / 2
+        const mz = (p.z + q.z) / 2
+        if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz }
+        const off = 0.035
+        const inU = Math.min(0.9, len * 0.14)
+        if (len - 2 * inU < 1.0) continue
+        const ax = p.x + ex * inU + nx * off
+        const az = p.z + ez * inU + nz * off
+        const bx = q.x - ex * inU + nx * off
+        const bz = q.z - ez * inU + nz * off
+        if (hall) {
+          const y0 = Math.min(H - 1.3, Math.max(bandH + 0.4, H * 0.6))
+          mb.addQuad({ x: ax, y: y0, z: az }, { x: bx, y: y0, z: bz }, { x: bx, y: y0 + 1.0, z: bz }, { x: ax, y: y0 + 1.0, z: az }, glass)
+        } else {
+          for (let k = 1; k < storeys; k++) {
+            const y0 = k * sh + sh * 0.3
+            const wh = Math.min(1.25, sh * 0.42)
+            if (y0 + wh > H - 0.15) continue
+            mb.addQuad({ x: ax, y: y0, z: az }, { x: bx, y: y0, z: bz }, { x: bx, y: y0 + wh, z: bz }, { x: ax, y: y0 + wh, z: az }, glass)
+          }
+        }
+      }
+      const gable = b.roof && b.roof.type === 'gabled' && n === 4
+      if (gable) {
+        const d01 = Math.hypot(part[1].x - part[0].x, part[1].z - part[0].z)
+        const d12 = Math.hypot(part[2].x - part[1].x, part[2].z - part[1].z)
+        const l0a = d01 >= d12 ? part[0] : part[1]
+        const l0b = d01 >= d12 ? part[1] : part[2]
+        const l1a = d01 >= d12 ? part[3] : part[0]
+        const l1b = d01 >= d12 ? part[2] : part[3]
+        const rA = { x: (l0a.x + l1a.x) / 2, z: (l0a.z + l1a.z) / 2 }
+        const rB = { x: (l0b.x + l1b.x) / 2, z: (l0b.z + l1b.z) / 2 }
+        const rh = Math.min(3.4, Math.max(1.2, (b.roof && b.roof.height) || 2.2))
+        mb.addQuad({ x: l0a.x, y: H, z: l0a.z }, { x: l0b.x, y: H, z: l0b.z }, { x: rB.x, y: H + rh, z: rB.z }, { x: rA.x, y: H + rh, z: rA.z }, roofC)
+        mb.addQuad({ x: l1b.x, y: H, z: l1b.z }, { x: l1a.x, y: H, z: l1a.z }, { x: rA.x, y: H + rh, z: rA.z }, { x: rB.x, y: H + rh, z: rB.z }, roofC)
+        mb.addTriangle({ x: l0a.x, y: H, z: l0a.z }, { x: l1a.x, y: H, z: l1a.z }, { x: rA.x, y: H + rh, z: rA.z }, wall)
+        mb.addTriangle({ x: l1b.x, y: H, z: l1b.z }, { x: l0b.x, y: H, z: l0b.z }, { x: rB.x, y: H + rh, z: rB.z }, wall)
+      } else {
+        const ry = H + 0.03
+        for (let i = 0; i < n; i++) {
+          const p = part[i]
+          const q = part[(i + 1) % n]
+          mb.addTriangle({ x: cx, y: ry, z: cz }, { x: p.x, y: ry, z: p.z }, { x: q.x, y: ry, z: q.z }, roofC)
+        }
+      }
+    }
+  }
+  return mb.build()
+}
+
 // Gebaeude als einfache Huelle (Waende + Dach) aus den Fussabdruck-Polygonen.
 function buildBuildingMesh(city) {
   const mb = new MeshBuilder()
@@ -608,9 +701,13 @@ function buildWorld(city) {
   group.add(lanes.group)
 
   const buildingsMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 1 })
-  const buildingsGeo = buildBuildingMesh(city)
+  // CityGen 1.2: Der Gebaeudeplan ersetzt die sichtbare Gebaeudehuelle der
+  // Stadtgenerierung 1.0.0 (die Daten city.buildings bleiben unveraendert).
+  const buildingPlan = city && city.buildingPlan ? city.buildingPlan : null
+  const placedBuildings = !!(buildingPlan && Array.isArray(buildingPlan.buildings) && buildingPlan.buildings.length)
+  const buildingsGeo = placedBuildings ? buildPlacedBuildingMesh(buildingPlan) : buildBuildingMesh(city)
   const buildingsMesh = new THREE.Mesh(buildingsGeo, buildingsMaterial)
-  buildingsMesh.name = 'buildings'
+  buildingsMesh.name = placedBuildings ? 'placed-buildings' : 'buildings'
   group.add(buildingsMesh)
 
   // Grundstuecke liegen direkt auf dem Boden (unter den Gebaeuden).
@@ -1405,6 +1502,12 @@ function buildPanel(root, state) {
         text += '\n' + s.roads + ' Strassen · ' + s.lanes + ' Spuren · ' + s.intersections + ' Kreuzungen · ' + s.parkingGarages +
           ' Parkhaeuser/Tiefgaragen (' + s.parkingSpots + ' Plaetze) · Signatur ' + (preview.signature || '-')
       }
+      const mapBuildingPlan = loadedCity ? loadedCity.buildingPlan : null
+      if (mapBuildingPlan) {
+        const bs = mapBuildingPlan.stats
+        const typeSummary = BUILDING_TYPE_ORDER.filter(k => bs.byType[k] > 0).map(k => BUILDING_TYPES[k].label + ' ' + bs.byType[k]).join(', ')
+        text += '\nGebäude (CityGen 1.2): ' + bs.buildings + ' auf ' + bs.builtParcels + ' von ' + bs.buildableParcels + ' bebaubaren Grundstücken (' + bs.unplacedBuildable + ' ohne passende Form) · ' + typeSummary + ' · Signatur ' + mapBuildingPlan.signature + ' (' + mapBuildingPlan.version + ')'
+      }
       mapStatus.textContent = text
       const plan = loadedCity ? loadedCity.parcelPlan : null
       if (plan) {
@@ -1425,7 +1528,13 @@ function buildPanel(root, state) {
         }
         const names = (plan.facilities || []).map(f => f.name + ' (' + f.label + ', ' + Math.round(f.area).toLocaleString('de-DE') + ' m²)')
         parcelFacilities.textContent = names.length ? 'Reservierte Einrichtungen: ' + names.join(' · ') : 'Keine Einrichtungen reserviert.'
-      } else {
+      }
+      const bplanInfo = loadedCity ? loadedCity.buildingPlan : null
+      if (bplanInfo) {
+        parcelInfo.textContent += ' · Gebäude: ' + bplanInfo.stats.buildings + ' auf ' + bplanInfo.stats.builtParcels + ' bebaubaren Grundstücken · ' +
+          Math.round(bplanInfo.stats.builtArea).toLocaleString('de-DE') + ' m² Baufläche · Signatur ' + bplanInfo.signature + ' (' + bplanInfo.version + ')'
+      }
+      if (!plan) {
         parcelInfo.textContent = 'Kein Grundstücksplan geladen.'
         parcelLegend.innerHTML = ''
         parcelFacilities.textContent = ''
@@ -1730,9 +1839,21 @@ export function startTrafficViewer(root) {
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
     if (!driveCar || driveCar.city !== city) {
       const spawn = findDriveSpawn(city)
+      // Kollisionen im Fahrmodus: Bei CityGen 1.2 sind die Baukoerper des
+      // Gebaeudeplans die Hindernisse (Innenhoefe bleiben befahrbar); die
+      // Fahrphysik selbst (drive-model.js) bleibt unveraendert.
+      const colliderCity = city && city.buildingPlan && Array.isArray(city.buildingPlan.buildings) && city.buildingPlan.buildings.length
+        ? (() => {
+            const footprints = []
+            for (const b of city.buildingPlan.buildings) {
+              (b.parts || []).forEach((poly, i) => footprints.push({ id: b.id + ':' + i, footprint: poly }))
+            }
+            return { ...city, buildings: footprints }
+          })()
+        : city
       driveCar = {
         city,
-        index: createDriveColliderIndex(city),
+        index: createDriveColliderIndex(colliderCity),
         state: createDriveState(spawn),
         camPos: new THREE.Vector3(),
         camLook: new THREE.Vector3(),
@@ -2059,6 +2180,7 @@ export function startTrafficViewer(root) {
     // Erst die neue Stadt erzeugen; erst danach die alte Welt freigeben.
     const nextCity = generateCity(buildOrganicGenerationInput(selection, { widthMode: state.widthMode }))
     attachParcelPlan(nextCity)
+    attachBuildingPlan(nextCity)
     disposeWorld()
     city = nextCity
     world = buildWorld(city)
@@ -2593,6 +2715,7 @@ export function startTrafficViewer(root) {
         parcelsVisible: !!state.parcelsVisible,
         parcelOverview: !!state.parcelOverview,
         parcelPlan: city?.parcelPlan ? { version: city.parcelPlan.version, signature: city.parcelPlan.signature, parcels: city.parcelPlan.stats.parcels, blocksWithParcels: city.parcelPlan.stats.blocksWithParcels, facilities: city.parcelPlan.facilities.length } : null,
+        buildingPlan: city?.buildingPlan ? { version: city.buildingPlan.version, signature: city.buildingPlan.signature, buildings: city.buildingPlan.stats.buildings, builtParcels: city.buildingPlan.stats.builtParcels, buildableParcels: city.buildingPlan.stats.buildableParcels, unplacedBuildable: city.buildingPlan.stats.unplacedBuildable } : null,
         player: driveCar ? {
           x: driveCar.state.x,
           z: driveCar.state.z,
@@ -2869,7 +2992,7 @@ export function startTrafficViewer(root) {
       getCity: () => city,
       getSimulation: () => sim,
       getMapSelection: () => mapSelection,
-      getMapInfo: () => ({ selection: mapSelection, name: mapSelection.name, variant: mapSelection.variant, mapSize: mapSelection.mapSize, seed: mapSelection.seed, widthMode: state.widthMode, signature: city?.signature || null, mapGeneration: mapSession.getGeneration(), mapSwitches: mapSession.getSwitchCount(), cityVersion: CITY_GENERATION_VERSION, cityReleaseId: CITY_GENERATION_ID, cityReleaseDate: CITY_GENERATION_RELEASED_AT, parcelPlan: city?.parcelPlan ? { version: city.parcelPlan.version, signature: city.parcelPlan.signature, parcels: city.parcelPlan.stats.parcels, blocksWithParcels: city.parcelPlan.stats.blocksWithParcels, facilities: city.parcelPlan.facilities.length } : null }),
+      getMapInfo: () => ({ selection: mapSelection, name: mapSelection.name, variant: mapSelection.variant, mapSize: mapSelection.mapSize, seed: mapSelection.seed, widthMode: state.widthMode, signature: city?.signature || null, mapGeneration: mapSession.getGeneration(), mapSwitches: mapSession.getSwitchCount(), cityVersion: CITY_GENERATION_VERSION, cityReleaseId: CITY_GENERATION_ID, cityReleaseDate: CITY_GENERATION_RELEASED_AT, parcelPlan: city?.parcelPlan ? { version: city.parcelPlan.version, signature: city.parcelPlan.signature, parcels: city.parcelPlan.stats.parcels, blocksWithParcels: city.parcelPlan.stats.blocksWithParcels, facilities: city.parcelPlan.facilities.length } : null, buildingPlan: city?.buildingPlan ? { version: city.buildingPlan.version, signature: city.buildingPlan.signature, buildings: city.buildingPlan.stats.buildings, builtParcels: city.buildingPlan.stats.builtParcels, buildableParcels: city.buildingPlan.stats.buildableParcels, publicBuildings: city.buildingPlan.stats.publicBuildings, byType: { ...city.buildingPlan.stats.byType } } : null }),
       getWidthMode: () => state.widthMode,
       getMapSession: () => mapSession,
       loadMap: input => state.onLoadMap(input),
@@ -2913,6 +3036,34 @@ export function startTrafficViewer(root) {
           byKind: plan ? { ...plan.stats.parcelsByKind } : {},
           facilityCounts: plan ? { ...plan.stats.facilityCounts } : {},
           facilityNames: plan ? plan.facilities.map(f => f.name) : [],
+        }
+      },
+      getBuildingState: () => {
+        const bp = city && city.buildingPlan ? city.buildingPlan : null
+        const mesh = world && world.buildingsMesh ? world.buildingsMesh : null
+        return {
+          version: bp ? bp.version : null,
+          signature: bp ? bp.signature : null,
+          rendered: bp ? bp.stats.buildings : 0,
+          count: bp ? bp.stats.buildings : 0,
+          builtParcels: bp ? bp.stats.builtParcels : 0,
+          buildableParcels: bp ? bp.stats.buildableParcels : 0,
+          unplacedBuildable: bp ? bp.stats.unplacedBuildable : 0,
+          byType: bp ? { ...bp.stats.byType } : {},
+          byShape: bp ? { ...bp.stats.byShape } : {},
+          publicBuildings: bp ? { ...bp.stats.publicBuildings } : {},
+          builtArea: bp ? bp.stats.builtArea : 0,
+          gfa: bp ? bp.stats.gfa : 0,
+          withParking: bp ? bp.stats.withParking : 0,
+          withDriveway: bp ? bp.stats.withDriveway : 0,
+          withCourtyard: bp ? bp.stats.withCourtyard : 0,
+          parkingSpaces: bp ? bp.stats.parkingSpaces : 0,
+          gabledRoofs: bp ? bp.stats.gabledRoofs : 0,
+          nonRectangular: bp ? bp.stats.nonRectangular : 0,
+          meshName: mesh ? mesh.name : null,
+          visible: !!(mesh && mesh.visible),
+          buildingsHidden: !!(mesh && !mesh.visible),
+          triangles: mesh && mesh.geometry && mesh.geometry.index ? mesh.geometry.index.count / 3 : 0,
         }
       },
       toggleDriving: () => state.onTogglePlay(),

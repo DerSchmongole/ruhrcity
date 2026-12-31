@@ -1,16 +1,16 @@
 {
   "phase": 8,
-  "generatedAt": "2026-12-19T09:42:11.012Z",
-  "startedAt": "2026-12-19T09:40:30.736Z",
-  "finishedAt": "2026-12-19T09:42:11.012Z",
-  "ok": true,
-  "status": "passed",
+  "generatedAt": "2026-12-21T17:02:55.617Z",
+  "startedAt": "2026-12-21T16:57:21.647Z",
+  "finishedAt": "2026-12-21T17:02:55.617Z",
+  "ok": false,
+  "status": "failed",
   "environment": {
     "node": "v24.22.1",
     "platform": "linux x64",
-    "cpu": "AMD Ryzen 7 3800X 8-Core Processor",
-    "cpuCount": 2,
-    "totalMemoryMb": 3911
+    "cpu": "Intel(R) Xeon(R) E-2386G CPU @ 3.50GHz",
+    "cpuCount": 4,
+    "totalMemoryMb": 15988
   },
   "seeds": {
     "metropolis": 71023,
@@ -19,24 +19,34 @@
     "longRun": 424242
   },
   "duration": {
-    "totalMs": 100275.5,
-    "nodeSuiteMs": 51763.724673,
-    "nodeSuiteWallMs": 51817.9,
-    "reproducibilityRunMs": 10356.7,
-    "browserSmokeMs": 38085.1
+    "totalMs": 333970,
+    "nodeSuiteMs": 311388.440364,
+    "nodeSuiteWallMs": 311417.2,
+    "reproducibilityRunMs": 19513.5,
+    "browserSmokeMs": 0
   },
   "nodeSuite": {
-    "command": "node --test tests/city-generator.test.mjs tests/city-layout.test.mjs tests/map-collision.test.mjs tests/map-data.test.mjs tests/map-intersections.test.mjs tests/map-network.test.mjs tests/map-testmap.test.mjs tests/map-validator.test.mjs tests/phase8-integration.test.mjs tests/physics.test.mjs tests/ruhrcity-modules.test.mjs tests/ruhrcity-p2p.test.mjs tests/ruhrcity-physics.test.mjs tests/traffic-debug.test.mjs tests/traffic-parking.test.mjs tests/traffic-routing.test.mjs tests/traffic-signals.test.mjs tests/traffic-sim.test.mjs",
-    "fileCount": 18,
+    "command": "node --test --test-concurrency=4 tests/city-generator.test.mjs tests/city-layout.test.mjs tests/city-phase2a.test.mjs tests/city-phase2b.test.mjs tests/city-phase2b3.test.mjs tests/city-phase2c3-wp1.test.mjs tests/city-phase2c3-wp2-2b.test.mjs tests/city-phase2c3-wp2-2c.test.mjs tests/city-phase2c3-wp2-2d.test.mjs tests/city-phase2c3.test.mjs tests/map-collision.test.mjs tests/map-data.test.mjs tests/map-intersection-quality.test.mjs tests/map-intersections.test.mjs tests/map-network.test.mjs tests/map-testmap.test.mjs tests/map-validator.test.mjs tests/phase2c2-geometry.test.mjs tests/phase8-integration.test.mjs tests/physics.test.mjs tests/ruhrcity-modules.test.mjs tests/ruhrcity-p2p.test.mjs tests/ruhrcity-physics.test.mjs tests/traffic-debug.test.mjs tests/traffic-parking.test.mjs tests/traffic-routing.test.mjs tests/traffic-signals.test.mjs tests/traffic-sim.test.mjs",
+    "fileCount": 28,
     "files": [
       "tests/city-generator.test.mjs",
       "tests/city-layout.test.mjs",
+      "tests/city-phase2a.test.mjs",
+      "tests/city-phase2b.test.mjs",
+      "tests/city-phase2b3.test.mjs",
+      "tests/city-phase2c3-wp1.test.mjs",
+      "tests/city-phase2c3-wp2-2b.test.mjs",
+      "tests/city-phase2c3-wp2-2c.test.mjs",
+      "tests/city-phase2c3-wp2-2d.test.mjs",
+      "tests/city-phase2c3.test.mjs",
       "tests/map-collision.test.mjs",
       "tests/map-data.test.mjs",
+      "tests/map-intersection-quality.test.mjs",
       "tests/map-intersections.test.mjs",
       "tests/map-network.test.mjs",
       "tests/map-testmap.test.mjs",
       "tests/map-validator.test.mjs",
+      "tests/phase2c2-geometry.test.mjs",
       "tests/phase8-integration.test.mjs",
       "tests/physics.test.mjs",
       "tests/ruhrcity-modules.test.mjs",
@@ -49,10 +59,10 @@
       "tests/traffic-sim.test.mjs"
     ],
     "exitCode": 0,
-    "wallMs": 51817.9,
-    "durationMs": 51763.724673,
-    "total": 184,
-    "passed": 184,
+    "wallMs": 311417.2,
+    "durationMs": 311388.440364,
+    "total": 284,
+    "passed": 284,
     "failed": 0,
     "cancelled": 0,
     "skipped": 0,
@@ -65,949 +75,1449 @@
       {
         "status": "passed",
         "name": "Stadtparameter: Standardwerte, Grenzen, Varianten und Normalisierung",
-        "durationMs": 2.135135
+        "durationMs": 3.728203
       },
       {
         "status": "passed",
         "name": "Generierungsreihenfolge: zehn Schritte in fester Reihenfolge, Netz gueltig",
-        "durationMs": 73.823518
+        "durationMs": 124.589916
       },
       {
         "status": "passed",
         "name": "Reproduzierbarkeit: gleicher Seed + gleiche Parameter ergeben dieselbe Stadt, anderer Seed eine andere",
-        "durationMs": 859.761257
+        "durationMs": 8051.316322
       },
       {
         "status": "passed",
         "name": "Mindestens zwei Stadtvarianten nutzen denselben Generator und unterscheiden sich klar",
-        "durationMs": 1177.241807
+        "durationMs": 17181.644178
       },
       {
         "status": "passed",
         "name": "Parameter steuern die Stadt: Gebaeudezahl, Hoehe, Freiflaechen- und Infrastrukturanteil",
-        "durationMs": 532.260256
+        "durationMs": 8878.253412
       },
       {
         "status": "passed",
         "name": "Kernmodule bleiben frei von Three.js, DOM, Spielmodulen und 38-m-Raster",
-        "durationMs": 37.049014
+        "durationMs": 57.993761
       },
       {
         "status": "passed",
         "name": "Stadtseite ist eigenstaendig, nutzt nur den neuen Generator und laesst das Legacy-Spiel unberuehrt",
-        "durationMs": 27.139881
+        "durationMs": 45.65816
       },
       {
         "status": "passed",
         "name": "Strassennetz: organische Struktur, valide Kreuzungen und Stile passend zu den Lane-Daten",
-        "durationMs": 23.103732
+        "durationMs": 33.670264
       },
       {
         "status": "passed",
         "name": "Rampen: echte Ebenenverbindung, obere Strasse auf Ebene 1, Flaeche innerhalb der Karte",
-        "durationMs": 1.039222
+        "durationMs": 2.319866
       },
       {
         "status": "passed",
         "name": "Block-Generator: Face-Extraktion aus dem Netz, Formen und wiederverwendbare Grundstuecke",
-        "durationMs": 33.651367
+        "durationMs": 161.376629
       },
       {
         "status": "passed",
-        "name": "Stadtviertel: alle fuenf Typen, plausible Lage, Namen und Gebaeudetypen je Viertel",
-        "durationMs": 3.642308
+        "name": "Stadtviertel: erlaubte Typen, plausibles Zentrum, Namen und Gebaeudetypen je Viertel",
+        "durationMs": 9.647683
       },
       {
         "status": "passed",
         "name": "Gebaeude: innerhalb der Grundstuecke, Abstand zu Strassen/Kreuzungen, keine Ueberlappung, grosse Vielfalt",
-        "durationMs": 58.340762
+        "durationMs": 111.865529
       },
       {
         "status": "passed",
         "name": "Infrastruktur und Freiflaechen: reserviert vor Gebaeudeplatzierung, Pflichtarten, Fusswege, Dekoration",
-        "durationMs": 49.892993
+        "durationMs": 85.036532
       },
       {
         "status": "passed",
         "name": "Grosse Karte: performante Generierung, valide Daten und skalierende Kennzahlen",
-        "durationMs": 1111.327737
+        "durationMs": 7613.166899
       },
       {
         "status": "passed",
         "name": "Robustheit: Parameter-Grenzen, Rampen ohne Ueberschneidung, keine leeren urbanen Bloecke/Viertel",
-        "durationMs": 5705.016262
+        "durationMs": 92411.508795
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2A · Messgroessen: deterministische Kennzahlen, Fingerprints und Baseline-Reproduktion",
+        "durationMs": 23.505422
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2A · Charakterisierung: historische Grid-Topologie und strukturelle Vielfalt nach Phase 2B",
+        "durationMs": 7.63263
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2A · Legacy-Luecken: Qualitaetskriterien weisen Grid, fehlende Vielfalt und Scheinparken nach",
+        "durationMs": 16.244828
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2A · Qualitaetskriterien: Schema, Zusatzanforderungen und erfuellbare Zielwerte",
+        "durationMs": 6.678528
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2A · Legacy-Schutz: Fahrzeugphysik, 32 Spielmodule, Shell und Legacy-Grid bleiben unveraendert",
+        "durationMs": 21.419253
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2A · Abgrenzung: Generator unveraendert, Purity-Regeln intakt, Charakterisierungstests erhalten",
+        "durationMs": 8.772693
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · 20 Seeds: gueltige deterministische Staedte und sechs Makroformen",
+        "durationMs": 2.070469
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · Makroformen: Kerne, Wachstumszonen, Wachstumsrichtungen und unregelmaessige Grenzen",
+        "durationMs": 0.635334
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · Kontinuitaet: eine Stadtkontur, ueberlappende Zonen, zusammenhaengendes Viertel- und Blockgeflecht",
+        "durationMs": 11.356174
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · Viertel vor Strassenplanung: variierende Zusammensetzung und zusammenhaengende Regionen",
+        "durationMs": 10737.758273
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · Vierteltyp-Korrektur: gewichtete Auswahl, 20 Seeds je Variante und erhaltene Makroformen",
+        "durationMs": 204728.61792
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · Determinismus und strukturelle Unterschiede (nicht nur Koordinaten)",
+        "durationMs": 5464.663779
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · Qualitaetsfortschritt: Kontinuitaet erfuellt, offene Punkte klar begrenzt",
+        "durationMs": 10.222403
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-1 · Viertel-Eigenschaften steuern die Strassenplanung, Hilfsschnittstellen bleiben variantenkompatibel",
+        "durationMs": 1278.086802
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-2 · Organische Vierteluebergaenge, Gruenverbund und geschlossene Blockbelegung",
+        "durationMs": 6.756754
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-2 · Blockgroessen, Grundstuecksformen und Variantenvielfalt",
+        "durationMs": 31879.781735
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-3 · Querverbindungen sind echte Strassen mit Spuren, Kreuzungen und Routing",
+        "durationMs": 2411.989451
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-3 · Hauptnetz ist brueckenfrei, Kerne sind mehrfach unabhaengig verbunden",
+        "durationMs": 84.994755
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-3 · Jeder Stadtteil hat mehrere Anschluesse an das uebergeordnete Netz",
+        "durationMs": 203.208765
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-3 · Hierarchie, Laengen und organische Vielfalt sind nachvollziehbar",
+        "durationMs": 3.006419
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2B-3 · Varianten bleiben redundant und Phase-2B-2-Qualitaet bleibt erhalten",
+        "durationMs": 63337.047301
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Road.hierarchy wird validiert und serialisiert",
+        "durationMs": 1.92712
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · RoutingHierarchie: Default-Faktoren, Signatur und synthetischer Kostentest main < collector < local < access",
+        "durationMs": 5.243504
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Basis-Fixtures: separat versioniert, WP0/2C-2 unveraendert, 4x20 Seeds, 38.128 Kreuzungen und 8.128 OD-Relationen",
+        "durationMs": 1.557194
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Template-Unabhaengigkeit: A/B-Identitaet ueber 80 Seeds, 0 Template-Zwang, vollstaendige Funktionsherkunft",
+        "durationMs": 10.129473
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Stil-/Hierarchiekonsistenz, lokale Strassen und collector4 nur mit objektiver Funktion",
+        "durationMs": 3202.79193
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Kreuzungstypen: funktional aus Grad/Spurzahl, keine erzwungenen large/turn, fourWay natuerlich",
+        "durationMs": 0.372893
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Routing-Hierarchie, 0 unerreichbare Ebene-0-Spuren, Routing-Qualitaet und OD-Erreichbarkeit",
+        "durationMs": 735.647501
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Varianten behalten strukturelle Eigenstaendigkeit und Blockzahlen/Blockwachstum",
+        "durationMs": 1.413955
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Fork-Diagnose bleibt reine Messung: 7 Dimensionen, keine WP5-Reparatur",
+        "durationMs": 4.453309
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · SignalSystem-Vertrag auf synthetischem 6-Spur-Netz (large/turn) und Stadt",
+        "durationMs": 211.485163
+      },
+      {
+        "status": "passed",
+        "name": "WP1 · Schutz: geschuetzte Dateien, historische Baselines, Generator-Guards und Legacy-Grid",
+        "durationMs": 60.397034
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · Diagnoseadapter: regulaere T-Kreuzung",
+        "durationMs": 4.34737
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · T-Kreuzung mit Einbahnstich bleibt zulaessig klassifiziert",
+        "durationMs": 1.159127
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · echte fourWay-Kreuzung ist zulaessig",
+        "durationMs": 0.841644
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · fourWay mit Einbahnstich ist eine Fake-fourWay und wird einzeln ausgewiesen",
+        "durationMs": 4.825758
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · fourWay mit zweiseitigem Access-Arm ist zulaessig",
+        "durationMs": 0.610373
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · nicht zulaessige multiWay-Kreuzung (Hierarchie zu niedrig) und zulaessiger Gegenfall",
+        "durationMs": 0.942932
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · fehlende Hierarchieinformationen fuehren zu Ablehnung, nicht zu einer Exception",
+        "durationMs": 0.907916
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · externe Sondertypen (Roundabout) werden nicht als ungueltige kanonische Kreuzung gewertet",
+        "durationMs": 3.622276
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · Eingabeobjekte (Roads, Lanes, Approaches) bleiben unveraendert und duerfen eingefroren sein",
+        "durationMs": 6.136914
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · wiederholte Diagnoseaufrufe liefern identische Ergebnisse",
+        "durationMs": 1.926305
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2B · Generatorintegration: Schattenlauf ohne Verhaltensaenderung, Plan-vs-Bau-Abgleich",
+        "durationMs": 5239.151593
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · gueltige fourWay wird klassifiziert ausgewaehlt und baut Lane-Verbindungen",
+        "durationMs": 18.050553
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · ungueltige fourWay (ONE_WAY_ARM) bleibt fourWay und wird nicht in tJunction umbenannt",
+        "durationMs": 5.512139
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · T-Kreuzung mit und ohne Einbahnstich wird als tJunction ausgewaehlt",
+        "durationMs": 4.161768
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · ungueltige T-Kreuzung (zwei Einbahnarme) bleibt physisch als tJunction erhalten",
+        "durationMs": 1.411768
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · Roundabouts und externe Sondertypen bleiben externe Templates",
+        "durationMs": 4.141272
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · multiWay-Ausnahmen: gueltig, zu niedrige Hierarchie, fehlende Klassifizierung",
+        "durationMs": 11.1413
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · Klassifizierung aendert einen falschen Vorschlag nur auf ein kompatibles Template",
+        "durationMs": 1.161918
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · Diagnose: Entscheidung wiederholt identisch, Eingaben unveraendert, externe Typen nicht invalid",
+        "durationMs": 5.237965
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · Generatorintegration: 37 Fake-fourWay und n-v-539 bleiben strukturell erhalten",
+        "durationMs": 22994.336656
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · Determinismus: zwei unabhaengige Laeufe liefern identische Auswahl, Typen und Diagnose",
+        "durationMs": 7483.135856
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2C · ungueltige Eingabe/Klassifizierungsfehler erzeugt keinen Absturz und keine stille Umbenennung",
+        "durationMs": 1.471207
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Opt-in deaktiviert: identisches Verhalten und keine neuen Felder",
+        "durationMs": 58.402976
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Opt-in aktiviert: ungueltige fourWay werden erkannt, nicht repariert",
+        "durationMs": 17.146685
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Opt-in aktiviert: ungueltige multiWay wird erkannt, nicht repariert",
+        "durationMs": 9.873148
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Gueltige fourWay werden akzeptiert (Aufruf- und Manager-Opt-in)",
+        "durationMs": 13.208042
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · T-Kreuzungen werden korrekt behandelt",
+        "durationMs": 13.110602
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Roundabouts und externe Sondertypen erzeugen keine falschen Fehler",
+        "durationMs": 36.919997
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Fehlende oder unvollstaendige Daten werden sicher behandelt",
+        "durationMs": 17.313731
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Wiederholte Validierung bleibt deterministisch",
+        "durationMs": 10.674043
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Bestehende Map- und Template-Regeln bleiben gruen",
+        "durationMs": 21.484144
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Keine unbeabsichtigten Lane- oder Routing-Aenderungen",
+        "durationMs": 21.529728
+      },
+      {
+        "status": "passed",
+        "name": "WP2-2D · Aussagekraeftiger Seed-Test: Seed 4 und Metropolis 5 mit Opt-in",
+        "durationMs": 10530.021442
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Schwellen-Snapshot: phase2c1-v1 und Fork-/Armwinkel unveraendert",
+        "durationMs": 5.287193
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Fixtures versioniert, 4x20 Seeds und 2C-2-Werte vollstaendig reproduziert",
+        "durationMs": 2.992065
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Determinismus: Seed-Digests, Fork-Profile und Live-Reproduktion von Seed 1",
+        "durationMs": 5846.77699
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Template-Zwang, funktionale Herkunft und natuerliche 6-Spur-Knoten vermessen",
+        "durationMs": 0.49648
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Hierarchie-Konsistenz, collector4-Ausgangslage und Routing-Hierarchie erfasst",
+        "durationMs": 0.174377
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Fork-7-Dimensionen-Profil: 922 Cluster, vollstaendige Messung, Legacy-Kreisverkehre markiert",
+        "durationMs": 3.76232
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · OD-Erreichbarkeit: 8.000+ deterministische Relationen, 100 % erreichbar, repräsentative Abdeckung aller Varianten",
+        "durationMs": 0.428429
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · OD-Liveprüfung je Stadtvariante: zentrale/periphere Knoten, Stadtteile und alle drei Straßenklassen",
+        "durationMs": 11799.463103
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Variantenprofil eingefroren: 11 Kennzahlen, ±10%-Korridore, paarweise L1-Abstaende und Strukturwaechter",
+        "durationMs": 2.125384
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-3 WP0 · Schutz: geschuetzte Dateien, 2C-1-/2C-2-Baselines und Legacy-Grid unveraendert",
+        "durationMs": 30.316656
       },
       {
         "status": "passed",
         "name": "Kollisionsdaten werden getrennt je Ebene aufgebaut und abgefragt",
-        "durationMs": 11.211785
+        "durationMs": 21.200134
       },
       {
         "status": "passed",
         "name": "Kollisionsdaten trennen Kreuzungen und Ebenenverbindungen",
-        "durationMs": 5.300632
+        "durationMs": 5.079207
       },
       {
         "status": "passed",
         "name": "Kollisionsdaten liefern Einbahn- und Fahrtrichtungsregeln fuer das Fahrverhalten",
-        "durationMs": 6.008504
+        "durationMs": 6.270347
       },
       {
         "status": "passed",
         "name": "Kollisionsdaten sind aus dem Snapshot reproduzierbar und JSON-serialisierbar",
-        "durationMs": 4.49591
+        "durationMs": 8.965907
       },
       {
         "status": "passed",
         "name": "Ebene-Helfer: -2..2+ gueltig, kleinere Werte ungueltig",
-        "durationMs": 2.680606
+        "durationMs": 8.39655
       },
       {
         "status": "passed",
         "name": "Abbiegeklassifikation: geradeaus, rechts, links",
-        "durationMs": 0.319931
+        "durationMs": 0.530789
       },
       {
         "status": "passed",
         "name": "Road: Pflichtfelder, Ableitungen und Validierung",
-        "durationMs": 2.302365
+        "durationMs": 3.426242
       },
       {
         "status": "passed",
         "name": "Road unterstuetzt alle acht Strassentypen",
-        "durationMs": 0.496751
+        "durationMs": 0.807527
       },
       {
         "status": "passed",
         "name": "Lane: Geometrie, Manoever, Vorgaenger/Nachfolger und alle Spurtypen",
-        "durationMs": 1.568424
+        "durationMs": 2.111088
       },
       {
         "status": "passed",
         "name": "Node, Connection und Intersection: Daten und Validierung",
-        "durationMs": 2.834076
+        "durationMs": 4.548472
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · Katalog, Purity und opt-in-Validator sind konsistent",
+        "durationMs": 15.469347
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · A/C: Ueberlappung, kurze Abstaende, versetzte T-Paare, gekappter Trim und Haltelinien",
+        "durationMs": 11.200243
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · B: spitze Arme, nahezu parallele Arme und Gabelungen",
+        "durationMs": 3.699309
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · D/E: Kurvengeschwindigkeit, kurze/problemkurven, Manoeverabweichung und Orphans",
+        "durationMs": 1.771827
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · F: Kreisverkehr 1-ringig (Portale, Ringsegmente, Erreichbarkeit)",
+        "durationMs": 1.666434
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · F: 2-Ring-Kreisverkehr – unerreichbare Ausgangsspuren werden als Fehler erkannt",
+        "durationMs": 5.534315
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · G: Rampen-Verbindungen, Erreichbarkeit, Steigung, Hoehensprung und Sackgassen",
+        "durationMs": 1.41759
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Regression Seed 1: bekannte Analysewerte, Rampe, Kreisverkehr, Validator-Erhalt",
+        "durationMs": 1855.604609
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · Diagnose opt-in liefert neue Codes mit Entitaetsbezug und Erhalt des Defaults",
+        "durationMs": 2026.823272
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-1 · Determinismus und vier Seed-Gruppen (Standard, metropolis, gardenCity, industryHub)",
+        "durationMs": 28706.072069
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · 20-Standard-Seed-Referenzwerte der 2C-2-Auswertung sind vollstaendig bestaetigt",
+        "durationMs": 68354.562735
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Diagnose-Fixture und 80-Seed-Auswertung sind konsistent und reproduzierbar",
+        "durationMs": 34.893001
       },
       {
         "status": "passed",
         "name": "Template-Regeln: Abbiegeverteilung und Zielspurwahl",
-        "durationMs": 1.738714
+        "durationMs": 2.644612
       },
       {
         "status": "passed",
         "name": "4-Wege-Kreuzung an beliebiger Position: erzeugt Abbiegespuren, Verbindungen und Zielspuren",
-        "durationMs": 5.219692
+        "durationMs": 8.83861
       },
       {
         "status": "passed",
         "name": "T-Kreuzung mit einem Einbahn-Arm und drei Strassentypen",
-        "durationMs": 0.959912
+        "durationMs": 1.902077
       },
       {
         "status": "passed",
         "name": "Grosse mehrspurige Kreuzung und mehrspurige Abbiegekreuzung",
-        "durationMs": 3.968079
+        "durationMs": 8.233239
       },
       {
         "status": "passed",
         "name": "Kreisverkehr: Ring, Ein- und Ausfahrten, Umlaufrichtung und Routing",
-        "durationMs": 2.572476
+        "durationMs": 5.761245
       },
       {
         "status": "passed",
         "name": "Kreisverkehr mit zwei Ringspuren erzeugt Spurwechsel zwischen den Ringen",
-        "durationMs": 3.878879
+        "durationMs": 5.117829
       },
       {
         "status": "passed",
         "name": "Rampenkreuzung: Template verbindet Hauptstrasse, Rampe und Parkhausstrasse",
-        "durationMs": 0.620482
+        "durationMs": 0.92769
+      },
+      {
+        "status": "passed",
+        "name": "WP2-1 Klassifizierung: Dreiarm-T mit zweiseitigen und outgoing-only Einbahnarmen",
+        "durationMs": 1.707985
+      },
+      {
+        "status": "passed",
+        "name": "WP2-1 Klassifizierung: fourWay verlangt vier zweiseitige Arme; Access-Arme bleiben zulaessig",
+        "durationMs": 0.707686
+      },
+      {
+        "status": "passed",
+        "name": "WP2-1 Klassifizierung: Mehrarmknoten gelten nur ohne lokale Arme und mit gueltigen Winkeln als multiWay",
+        "durationMs": 1.411213
+      },
+      {
+        "status": "passed",
+        "name": "WP2-1 Klassifizierung: Armreihenfolge und Eingabeform aendern das Ergebnis nicht",
+        "durationMs": 1.69714
+      },
+      {
+        "status": "passed",
+        "name": "WP2-1 Klassifizierung: tatsaechliche Strassen- und Spurdaten aus dem RoadNetworkManager",
+        "durationMs": 2.32773
+      },
+      {
+        "status": "passed",
+        "name": "WP2-1 Klassifizierung: Randfaelle liefern einen eindeutigen Ablehnungsgrund",
+        "durationMs": 0.448771
       },
       {
         "status": "passed",
         "name": "LaneManager legt Spuren mit stabilen IDs, Offsets und Fahrtrichtungen an",
-        "durationMs": 3.310437
+        "durationMs": 5.080333
       },
       {
         "status": "passed",
         "name": "Spurwechsel nur vor der Kreuzung: nahe am Spurende gesperrt",
-        "durationMs": 0.520161
+        "durationMs": 0.780142
       },
       {
         "status": "passed",
         "name": "Einbahnstrasse: keine Gegenrichtung, Einbahn-Pruefung und Routing",
-        "durationMs": 5.939454
+        "durationMs": 4.233735
       },
       {
         "status": "passed",
         "name": "Einbahn in einer Kreuzung: Abbiegen nur in erlaubter Richtung, kein Rueckwaertsrouting",
-        "durationMs": 1.598283
+        "durationMs": 1.563559
       },
       {
         "status": "passed",
         "name": "explizite Ebenenverbindung: gueltig nur zwischen benachbarten Ebenen und nahen Spurenden",
-        "durationMs": 1.293362
+        "durationMs": 1.354435
       },
       {
         "status": "passed",
         "name": "removeIntersection setzt Manoever und Spurtypen der Zufahrten zurueck",
-        "durationMs": 7.266906
+        "durationMs": 8.645678
       },
       {
         "status": "passed",
         "name": "connectRoad rollt bei fehlgeschlagenem Kreuzungs-Neuaufbau vollstaendig zurueck",
-        "durationMs": 4.947171
+        "durationMs": 5.30185
       },
       {
         "status": "passed",
         "name": "Lane.toJSON enthaelt die Herkunfts-Metadaten interner Spuren",
-        "durationMs": 3.521048
+        "durationMs": 3.879792
       },
       {
         "status": "passed",
         "name": "Testmap deckt alle geforderten Merkmale ab und ist validator-gruen",
-        "durationMs": 14.851563
+        "durationMs": 27.681957
       },
       {
         "status": "passed",
         "name": "Einbahnstrasse der Testmap: nur Vorwaertsspuren, erlaubtes Routing, kein Rueckwaertsweg",
-        "durationMs": 4.502321
+        "durationMs": 4.507942
       },
       {
         "status": "passed",
         "name": "Ebenenverbindung der Testmap verbindet Rampe (0) mit oberer Strasse (1)",
-        "durationMs": 4.968811
+        "durationMs": 5.298584
       },
       {
         "status": "passed",
         "name": "Kreuzungen der Testmap nutzen die richtigen Templates und Arme",
-        "durationMs": 1.730994
+        "durationMs": 5.805242
       },
       {
         "status": "passed",
         "name": "Neue Kernmodule bleiben frei von 38-m-Raster, Three.js und Spielabhaengigkeiten",
-        "durationMs": 1.409653
+        "durationMs": 4.441719
       },
       {
         "status": "passed",
         "name": "Testmap-Seite und Viewer sind eigenstaendig und laden ohne das Legacy-Spiel",
-        "durationMs": 33.367976
+        "durationMs": 54.9983
       },
       {
         "status": "passed",
         "name": "Testmap ist vollstaendig und validator-gruen (Manager und Daten-Snapshot)",
-        "durationMs": 17.65107
+        "durationMs": 22.192057
       },
       {
         "status": "passed",
         "name": "Validator erkennt doppelte IDs innerhalb und ueber Entitaetstypen",
-        "durationMs": 4.793731
+        "durationMs": 9.49342
       },
       {
         "status": "passed",
         "name": "Validator erkennt ungueltige Verbindungen (fehlende Spur, Selbstbezug, Doppelung, Geometrie)",
-        "durationMs": 9.175291
+        "durationMs": 14.511386
       },
       {
         "status": "passed",
         "name": "Validator erkennt falsche Fahrtrichtungen und Einbahn-Verstoesse",
-        "durationMs": 15.130034
+        "durationMs": 40.830554
       },
       {
         "status": "passed",
         "name": "Validator erkennt fehlende Vorgaenger/Nachfolger und inkonsistente Spurenlisten",
-        "durationMs": 8.92151
+        "durationMs": 15.534691
       },
       {
         "status": "passed",
         "name": "Validator erkennt ungueltige Ebenen und Ebenenverbindungen",
-        "durationMs": 15.777796
+        "durationMs": 63.402752
       },
       {
         "status": "passed",
         "name": "Validator erkennt widerspruechliche Abbiegebewegungen",
-        "durationMs": 9.787562
+        "durationMs": 10.526958
       },
       {
         "status": "passed",
         "name": "Validator erkennt nicht erreichbare Spuren und Kreuzungen",
-        "durationMs": 4.227609
+        "durationMs": 10.157033
       },
       {
         "status": "passed",
         "name": "Validator erkennt Spuranzahl-Fehler und fehlerhafte Kreuzungsdaten",
-        "durationMs": 4.543791
+        "durationMs": 4.791816
       },
       {
         "status": "passed",
         "name": "Alle Kreuzungstemplates erzeugen validator-gruene Netze",
-        "durationMs": 7.572237
+        "durationMs": 10.666466
       },
       {
         "status": "passed",
         "name": "Fehlerbericht ist verstaendlich und enthaelt Code, Entitaet und Meldung",
-        "durationMs": 1.949505
+        "durationMs": 3.131856
       },
       {
         "status": "passed",
         "name": "Validator erkennt fehlende Felder, Geometriefehler, falsche Halteposition und ungueltige Spurwechsel",
-        "durationMs": 12.768649
+        "durationMs": 20.13145
       },
       {
         "status": "passed",
         "name": "Validator-Statistik und VALIDATION_CODES sind vollstaendig und konsistent",
-        "durationMs": 2.601876
+        "durationMs": 3.907277
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Abstaende: keine Ueberlappungen, kurze Links oder versetzten Zwischenstuecke",
+        "durationMs": 1.142254
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Trim und Haltelinien: keine gekappten Trims, keine Spurenden im Kreuzungsradius",
+        "durationMs": 0.303664
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Interne Abbiegespuren: Fillet-Geometrie, keine extrem kurzen oder engen Kurven",
+        "durationMs": 4.472696
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Orphan-Verbindungen: 2-Punkt-Notfallspuren und Fehlklassifikation sind beseitigt",
+        "durationMs": 763.99631
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Zielwerte und Vorher/Nachher gegenueber Phase 2C-1 (Standard 20)",
+        "durationMs": 1.186688
+      },
+      {
+        "status": "passed",
+        "name": "Phase 2C-2 · Organische Struktur, Bloecke und Gebaeude bleiben erhalten",
+        "durationMs": 27.983271
       },
       {
         "status": "passed",
         "name": "Phase 8 · Map-Manager: Varianten, URL-Roundtrip, Vorschau und Reset-Reihenfolge",
-        "durationMs": 1017.786075
+        "durationMs": 8542.436935
       },
       {
         "status": "passed",
         "name": "Phase 8 · Integration: Startmenue, Viewer-Schnittstellen, Legacy-Schutz und Purity",
-        "durationMs": 65.863459
+        "durationMs": 72.875323
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test A: Legacy-Grid bleibt als eigene Variante vollstaendig erhalten",
-        "durationMs": 0.385991
+        "durationMs": 0.749155
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test B: Organische Grossstadt – Strassen, Fahrzeuge, Navigation, Diagnose, Determinismus",
-        "durationMs": 1672.543239
+        "durationMs": 11141.961622
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test C: Einbahnstrassen – Fahrtrichtung und Routing",
-        "durationMs": 186.909373
+        "durationMs": 207.841125
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test D: Grosse Kreuzungen – Abbiegespuren, Ampelphasen, Raeumung",
-        "durationMs": 241.249836
+        "durationMs": 308.872706
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test E: Parkhaus – UG/OG, Ebenenwechsel, Parkplaetze, kontinuierliche Hoehe",
-        "durationMs": 608.97939
+        "durationMs": 1115.095407
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test F: Tiefgarage – Zufahrt, Parkplatz, Ausfahrt, Straßenanbindung",
-        "durationMs": 409.668798
+        "durationMs": 713.363914
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test G: Stausituationen – hoher Verkehr, Rueckstau, Deadlock-Erkennung, Blockierte",
-        "durationMs": 1548.413797
+        "durationMs": 2278.447019
       },
       {
         "status": "passed",
         "name": "Phase 8 · Test H: Langzeittest – 120 s, keine Dauerblockaden/Routenschleifen, Speicher/Performance",
-        "durationMs": 2265.335301
+        "durationMs": 3216.491013
       },
       {
         "status": "passed",
         "name": "Gas beschleunigt geradeaus",
-        "durationMs": 1.393013
+        "durationMs": 1.81629
       },
       {
         "status": "passed",
         "name": "Höchsttempo wird begrenzt",
-        "durationMs": 5.103881
+        "durationMs": 5.218448
       },
       {
         "status": "passed",
         "name": "Bremsen führt zum Rückwärtsfahren",
-        "durationMs": 0.953203
+        "durationMs": 1.548125
       },
       {
         "status": "passed",
         "name": "Lenken dreht nach rechts (heading sinkt) und links (heading steigt)",
-        "durationMs": 1.053452
+        "durationMs": 0.963469
       },
       {
         "status": "passed",
         "name": "Im Stand dreht das Auto nicht",
-        "durationMs": 0.276151
+        "durationMs": 0.611935
       },
       {
         "status": "passed",
         "name": "Handbremse erzeugt deutlich mehr Drift als normales Lenken",
-        "durationMs": 0.640992
+        "durationMs": 1.133407
       },
       {
         "status": "passed",
         "name": "Im Drift hält Gas den Winkel, Gas wegnehmen fängt das Auto wieder",
-        "durationMs": 2.718396
+        "durationMs": 4.328165
       },
       {
         "status": "passed",
         "name": "Starkes Lenken bei hohem Tempo dreht nicht unkontrolliert",
-        "durationMs": 0.602092
+        "durationMs": 0.824772
       },
       {
         "status": "passed",
         "name": "Steigung bremst bergauf und beschleunigt bergab",
-        "durationMs": 0.21316
+        "durationMs": 0.423392
       },
       {
         "status": "passed",
         "name": "clampToArena hält das Auto in der Fläche",
-        "durationMs": 0.269401
+        "durationMs": 0.329316
       },
       {
         "status": "passed",
         "name": "alle relativen Modul-Imports existieren",
-        "durationMs": 2.619416
+        "durationMs": 6.04678
       },
       {
         "status": "passed",
         "name": "Modulgraph ist zyklenfrei",
-        "durationMs": 0.817431
+        "durationMs": 2.902886
       },
       {
         "status": "passed",
         "name": "Kernmodule sind unabhaengig von Spielmodulen, Spielmodule importieren einander nicht direkt",
-        "durationMs": 1.876165
+        "durationMs": 4.062377
       },
       {
         "status": "passed",
         "name": "main.js installiert alle 32 Domaenenmodule in fester Reihenfolge",
-        "durationMs": 0.677311
+        "durationMs": 2.584228
       },
       {
         "status": "passed",
         "name": "HTML-Shell verweist auf externe Dateien und enthaelt kein Inline-Spielskript",
-        "durationMs": 34.145748
+        "durationMs": 52.282379
       },
       {
         "status": "passed",
         "name": "Protokoll: Nachrichtentypen und Wire-Format bleiben kompatibel",
-        "durationMs": 8.478579
+        "durationMs": 16.154215
       },
       {
         "status": "passed",
         "name": "MpConn nutzt Protokollkodierung und EventBus fuer DataChannel-Ereignisse",
-        "durationMs": 3.739589
+        "durationMs": 7.098633
       },
       {
         "status": "passed",
         "name": "EventBus isoliert Listener-Fehler und unterstuetzt off",
-        "durationMs": 0.834382
+        "durationMs": 4.033508
       },
       {
         "status": "passed",
         "name": "ObjectPool gibt Elemente je Schluessel in FIFO-Reihenfolge zurueck",
-        "durationMs": 2.267575
+        "durationMs": 4.510333
       },
       {
         "status": "passed",
         "name": "Storage-Helfer fallen bei Fehlern sicher zurueck",
-        "durationMs": 1.135703
+        "durationMs": 5.239998
       },
       {
         "status": "passed",
         "name": "MpHost und MpGuest bauen ueber Tracker eine Verbindung auf und tauschen Daten aus",
-        "durationMs": 47.390337
+        "durationMs": 81.871216
       },
       {
         "status": "passed",
         "name": "MpTracker verbindet sich nach einem Socket-Verlust automatisch neu",
-        "durationMs": 823.202175
+        "durationMs": 816.432708
       },
       {
         "status": "passed",
         "name": "Gas beschleunigt geradeaus entlang der Fahrzeugfront (-z)",
-        "durationMs": 2.086005
+        "durationMs": 4.81736
       },
       {
         "status": "passed",
         "name": "Rückwärtsgang und Bremsen funktionieren",
-        "durationMs": 2.520396
+        "durationMs": 6.104448
       },
       {
         "status": "passed",
         "name": "Lenkung dreht bei Fahrt links/rechts und nicht im Stand",
-        "durationMs": 1.730394
+        "durationMs": 2.931459
       },
       {
         "status": "passed",
         "name": "Normales Fahren bleibt stabil, Vollgas-Lenken driftet kontrolliert",
-        "durationMs": 3.133897
+        "durationMs": 4.937726
       },
       {
         "status": "passed",
         "name": "Handbremse bricht das Heck aus, Gas hält den Drift, Loslassen fängt das Auto",
-        "durationMs": 1.002582
+        "durationMs": 1.388532
       },
       {
         "status": "passed",
         "name": "Handbremse geradeaus bremst ohne Ausbrechen",
-        "durationMs": 2.126744
+        "durationMs": 3.110788
       },
       {
         "status": "passed",
         "name": "Kopf-Aufprall stoppt vor dem Hindernis, schräger Aufprall rutscht weiter",
-        "durationMs": 3.239957
+        "durationMs": 7.468779
       },
       {
         "status": "passed",
         "name": "Dünne Hindernisse werden nicht durchfahren, Weltrand hält",
-        "durationMs": 6.631185
+        "durationMs": 6.666427
       },
       {
         "status": "passed",
         "name": "Auto fährt bis zur Hauswand (kein Bordstein-Stopp)",
-        "durationMs": 2.476686
+        "durationMs": 3.526247
       },
       {
         "status": "passed",
         "name": "Kreis-Hindernis (Baumstamm) stoppt exakt an der runden Kante",
-        "durationMs": 1.348103
+        "durationMs": 6.016384
       },
       {
         "status": "passed",
         "name": "Geparktes Auto ist ein gedrehtes Rechteck, kein Quadrat",
-        "durationMs": 1.333293
+        "durationMs": 4.036611
       },
       {
         "status": "passed",
         "name": "Laterne und Baum werden bei Tempo umfahren statt zu blockieren",
-        "durationMs": 0.877912
+        "durationMs": 1.080302
       },
       {
         "status": "passed",
         "name": "Parkendes Auto wird bei Aufprall weggeschoben und dreht sich",
-        "durationMs": 0.539561
+        "durationMs": 1.726672
       },
       {
         "status": "passed",
         "name": "SAT löst Eckenkollision auf und dämpft die Geschwindigkeit",
-        "durationMs": 0.12981
+        "durationMs": 0.281611
       },
       {
         "status": "passed",
         "name": "Debug-System: ein-/ausschaltbare Overlays, Ebenenfilter, Fokus und vollstaendiger Snapshot",
-        "durationMs": 574.395141
+        "durationMs": 653.034761
       },
       {
         "status": "passed",
         "name": "Debug-Snapshot: Ebenenfilter trennt Untergeschoss und obere Ebenen",
-        "durationMs": 51.328106
+        "durationMs": 83.468116
       },
       {
         "status": "passed",
         "name": "Diagnose: gesunde Stadt mit Verkehr liefert keine Fehler oder Warnungen",
-        "durationMs": 206.575848
+        "durationMs": 275.681865
       },
       {
         "status": "passed",
         "name": "Diagnose: ungueltige Spurverbindung, nicht erreichbare Strasse und Einbahnfehler",
-        "durationMs": 2.256035
+        "durationMs": 2.28457
       },
       {
         "status": "passed",
         "name": "Diagnose: alle Validator-Codes werden explizit und vollstaendig abgebildet",
-        "durationMs": 34.544068
+        "durationMs": 45.721423
       },
       {
         "status": "passed",
         "name": "Diagnose: Fahrzeugfehler (off-network, ohne Route, dauerhaft blockiert) mit konkreten Feldern",
-        "durationMs": 24.129635
+        "durationMs": 47.208636
       },
       {
         "status": "passed",
         "name": "Diagnose/Deadlock: langsame aber fahrende Kreuzungsdurchfahrt ist kein Dauerstau",
-        "durationMs": 16.857038
+        "durationMs": 29.765083
       },
       {
         "status": "passed",
         "name": "Diagnose: Kreuzungs-, Rampen- und Parkplatzfehler mit Ursache und Zuordnung",
-        "durationMs": 16.079087
+        "durationMs": 21.38301
       },
       {
         "status": "passed",
         "name": "Diagnose: Regression gekruemmte Rampe – Fahrzeug auf Rampenpolylinie ist nicht ausserhalb des Netzes",
-        "durationMs": 1279.862869
+        "durationMs": 3848.545864
       },
       {
         "status": "passed",
         "name": "Deadlock-Analyse: normales Warten vs. Wartezyklus, Routenschleife, unerreichbares Ziel",
-        "durationMs": 1.885584
+        "durationMs": 2.181709
       },
       {
         "status": "passed",
         "name": "Deadlock-Analyse: Rampenblockade, Kreuzungsrueckstau und dauerhaft blockiertes Fahrzeug",
-        "durationMs": 1.073503
+        "durationMs": 1.13647
       },
       {
         "status": "passed",
         "name": "Deadlock-Analyse ist in TrafficSimulation integriert und bei gesundem Verkehr leer",
-        "durationMs": 79.820391
+        "durationMs": 157.433815
       },
       {
         "status": "passed",
         "name": "Performance-Modul: Profiler, Routing-/Kollisionsmetriken und Renderer-Monitor",
-        "durationMs": 58.465002
+        "durationMs": 94.910696
       },
       {
         "status": "passed",
         "name": "Optimierungen: Graphkanten-Felder, Netzwerk-Indizes, Stadtgenerierung und Determinismus",
-        "durationMs": 671.899192
+        "durationMs": 4613.096339
       },
       {
         "status": "passed",
         "name": "Belastungstests: 50/100/250/500 Fahrzeuge auf kleiner Stadt, stabile Kennzahlen und mehrere Parkhaeuser",
-        "durationMs": 2102.910153
+        "durationMs": 8554.63186
       },
       {
         "status": "passed",
         "name": "Regression Parkhaus-Muendung: Ein- und Ausfahrt an derselben Ecke kollidieren nicht (mittlere Stadt, 500 Fahrzeuge, 18 s)",
-        "durationMs": 4559.013876
+        "durationMs": 8631.67981
       },
       {
         "status": "passed",
         "name": "ParkingManager: eindeutige IDs, Status und exklusive Reservierungen",
-        "durationMs": 3.304688
+        "durationMs": 10.816882
       },
       {
         "status": "passed",
         "name": "Parkhausgenerator: Parameter, Validierung, Rampen und Ebenenhohen",
-        "durationMs": 14.985334
+        "durationMs": 19.253811
       },
       {
         "status": "passed",
         "name": "Ebenenzuordnung: Strassen, Spuren, Kreuzungen, Gebaeude, Parkplaetze, Rampen, Kollisionsbereiche",
-        "durationMs": 82.738317
+        "durationMs": 166.895412
       },
       {
         "status": "passed",
         "name": "Zielkatalog: Parkhaus, Tiefgarage und Ebenenziele sind erreichbar",
-        "durationMs": 71.787293
+        "durationMs": 214.29457
       },
       {
         "status": "passed",
         "name": "Testfahrt 1: EG nach UG (kontinuierliche Hoehe, Parken im Untergeschoss)",
-        "durationMs": 91.113616
+        "durationMs": 197.580609
       },
       {
         "status": "passed",
         "name": "Testfahrt 2: EG nach OG",
-        "durationMs": 92.101518
+        "durationMs": 191.797532
       },
       {
         "status": "passed",
         "name": "Testfahrt 3: UG nach OG (zwei Ebenenwechsel ueber Rampen)",
-        "durationMs": 191.625404
+        "durationMs": 261.317062
       },
       {
         "status": "passed",
         "name": "Testfahrt 4: OG nach EG",
-        "durationMs": 74.554058
+        "durationMs": 198.966834
       },
       {
         "status": "passed",
         "name": "Testfahrt 5: Fahrt in die Tiefgarage (eigene Zufahrt, Beleuchtung)",
-        "durationMs": 91.725667
+        "durationMs": 249.658206
       },
       {
         "status": "passed",
         "name": "Testfahrt 6: Fahrt aus der Tiefgarage",
-        "durationMs": 127.391518
+        "durationMs": 193.538874
       },
       {
         "status": "passed",
         "name": "Testfahrt 7: Parken auf unterschiedlichen Ebenen mit ParkingManager",
-        "durationMs": 282.468259
+        "durationMs": 365.096527
       },
       {
         "status": "passed",
         "name": "Testfahrt 8: Gleichzeitige Rampennutzung durch mehrere Fahrzeuge",
-        "durationMs": 130.173285
+        "durationMs": 297.616991
       },
       {
         "status": "passed",
         "name": "Testfahrt 9: Gegenverkehr auf engen Rampen (getrennte Auf-/Abspuren)",
-        "durationMs": 70.943101
+        "durationMs": 133.873848
       },
       {
         "status": "passed",
         "name": "Testfahrt 10: Kamerawechsel und Ebenendarstellung waehrend des Ebenenwechsels",
-        "durationMs": 133.613473
+        "durationMs": 292.059446
       },
       {
         "status": "passed",
         "name": "Kollisionen: ebenen- und 3D-bewusst, Rampen kontinuierlich",
-        "durationMs": 31.202871
+        "durationMs": 77.895747
       },
       {
         "status": "passed",
         "name": "Tiefgarage ist getrennt vom Parkhaus und vollstaendig ans Strassennetz angebunden",
-        "durationMs": 37.421905
+        "durationMs": 110.932573
       },
       {
         "status": "passed",
         "name": "Parkplatz-Lebenszyklus: Umzielen waehrend des Parkens und Reisezaehlung",
-        "durationMs": 148.751237
+        "durationMs": 295.407003
       },
       {
         "status": "passed",
         "name": "Parkhaus verlassen: Fahrt OG -> EG -> Stadt",
-        "durationMs": 67.124782
+        "durationMs": 196.564886
       },
       {
         "status": "passed",
         "name": "RoutingGraph: Kanten, Fahrtrichtung, Einbahn, Abbiegungen, Spurwechselregeln und Ebenen",
-        "durationMs": 2.192785
+        "durationMs": 3.825771
       },
       {
         "status": "passed",
         "name": "RoutingGraph: räumliche Nachbarschaftsabfragen liefern echte Spuren",
-        "durationMs": 0.815712
+        "durationMs": 1.602586
       },
       {
         "status": "passed",
         "name": "Router: geradeaus, links, rechts, Ampel-unabhaengige Routen und Spurwechsel",
-        "durationMs": 1.668054
+        "durationMs": 2.794909
       },
       {
         "status": "passed",
         "name": "Router: Einbahnstrassen werden eingehalten",
-        "durationMs": 0.404751
+        "durationMs": 0.746283
       },
       {
         "status": "passed",
         "name": "Router: Ebenen, Rampenverbindungen und Sperren (Strasse, Spur, Kreuzung, Ebene)",
-        "durationMs": 0.743312
+        "durationMs": 0.988612
       },
       {
         "status": "passed",
         "name": "Router: erweiterbare Kostenfunktion (Modell, Strafen, extraCost, Verbote)",
-        "durationMs": 0.696561
+        "durationMs": 1.782219
       },
       {
         "status": "passed",
         "name": "Router: Caching, LRU-Grenze, Schluesselsignatur und Determinismus",
-        "durationMs": 1.844834
+        "durationMs": 3.605528
       },
       {
         "status": "passed",
         "name": "Router: A*-Heuristik und Routenqualitaet auf der organischen Stadt",
-        "durationMs": 7542.944734
+        "durationMs": 30314.81101
       },
       {
         "status": "passed",
         "name": "Zielkatalog: Kategorien, Gewichte, Viertel, Parken, Infrastruktur und Ebenen",
-        "durationMs": 41.122733
+        "durationMs": 184.991901
       },
       {
         "status": "passed",
         "name": "Zielkatalog: erreichbare Ziele, Startspuren und Ausschluss unerreichbarer Lanes",
-        "durationMs": 4.899421
+        "durationMs": 18.787701
       },
       {
         "status": "passed",
         "name": "Ampelschnittstelle: Standard gruen, statische Overrides und Hooks",
-        "durationMs": 0.882782
+        "durationMs": 1.408191
       },
       {
         "status": "passed",
         "name": "Deadlock-Helfer: Wartezyklen, Routenschleifen, Opferwahl und Klassifikation",
-        "durationMs": 1.038323
+        "durationMs": 3.418448
       },
       {
         "status": "passed",
         "name": "Zustaende und Parameter: vollstaendige Zustandsliste und gueltige Standardwerte",
-        "durationMs": 0.15434
+        "durationMs": 1.490693
       },
       {
         "status": "passed",
         "name": "Kernmodule bleiben frei von Three.js, DOM, Spielmodulen, Rasterbegriffen und 38-m-Annahmen",
-        "durationMs": 62.546602
+        "durationMs": 135.284305
       },
       {
         "status": "passed",
         "name": "Verkehrsseite ist eigenstaendig und das Legacy-Spiel bleibt unberuehrt",
-        "durationMs": 41.537634
+        "durationMs": 54.638392
       },
       {
         "status": "passed",
         "name": "SignalSystem: datenbasierte Controller je Kreuzung mit Bewegungen, Konfliktmatrix, Phasen und Haltelinien",
-        "durationMs": 13.545821
+        "durationMs": 25.761671
       },
       {
         "status": "passed",
         "name": "Konfliktmatrix, Synchronitaet und Phasenuebergaenge: kein geschuetzter Konflikt gemeinsam gruen, Raeumzeit ist All-Rot",
-        "durationMs": 16.598057
+        "durationMs": 16.090224
       },
       {
         "status": "passed",
         "name": "Grosse mehrspurige Kreuzungen der Stadt: erzeugte Linksabbiegerphasen, geschuetzte und ungeschuetzte Abbieger",
-        "durationMs": 134.517685
+        "durationMs": 354.435449
       },
       {
         "status": "passed",
         "name": "Vorfahrt und Gelb: geschuetzter Verkehr vor ungeschuetztem Linksabbieger; Gelb situationsabhaengig; blockierter Ausgang",
-        "durationMs": 9.267631
+        "durationMs": 19.574494
       },
       {
         "status": "passed",
         "name": "Simulation: Rot-Halt an der Haltelinie, gleichzeitige Ankunft und Phasenwechsel waehrend Wartender",
-        "durationMs": 67.105932
+        "durationMs": 146.404405
       },
       {
         "status": "passed",
         "name": "Rueckstau: blockierter Ausgang verhindert Einfahren; blockierte Kreuzung wird erkannt",
-        "durationMs": 42.257346
+        "durationMs": 81.837572
       },
       {
         "status": "passed",
         "name": "Ampelvisualisierung: Lampenfarbe und Zaehler je Kopf exakt synchron zum logischen Zustand",
-        "durationMs": 5.616933
+        "durationMs": 7.958659
       },
       {
         "status": "passed",
         "name": "Hohe Verkehrsbelastung, Stadtläufe mit Ampeln, Determinismus und kein dauerhaftes gegenseitiges Blockieren",
-        "durationMs": 2194.696761
+        "durationMs": 4259.401414
       },
       {
         "status": "passed",
         "name": "Ampelstandard und Abschaltung: Default aktiv, signals:false erhaelt den gruenen Phase-4-Provider",
-        "durationMs": 11.234166
+        "durationMs": 10.547094
       },
       {
         "status": "passed",
         "name": "Fairness: ungeschuetzter Linksabbieger wird bei durchgehendem Gegenverkehr nach fairnessTime freigegeben",
-        "durationMs": 4.39618
+        "durationMs": 7.62678
       },
       {
         "status": "passed",
         "name": "Stadt-Invariante: Ampelkopf = alle Bewegungen der Spur; Rechtsabbiegerspuren und Sonderbewegungen",
-        "durationMs": 121.153505
+        "durationMs": 312.029694
       },
       {
         "status": "passed",
         "name": "Traffic Agent: Pflichtfelder, Zustaende und Startwerte",
-        "durationMs": 29.110386
+        "durationMs": 29.179517
       },
       {
         "status": "passed",
         "name": "Fahrverhalten: IDM-Grundfunktionen und sanfte, teleportfreie Bewegung",
-        "durationMs": 18.218551
+        "durationMs": 25.417399
       },
       {
         "status": "passed",
         "name": "Sicherheitsabstand: IDM-Car-Following haelt Abstand und verhindert Auffahren",
-        "durationMs": 31.449131
+        "durationMs": 43.995942
       },
       {
         "status": "passed",
         "name": "Spurwechsel: rechtzeitige Einordnung vor der Kreuzung und Sicherheitspruefung",
-        "durationMs": 35.915721
+        "durationMs": 30.689508
       },
       {
         "status": "passed",
         "name": "Abbiegen: links, rechts und geradeaus mit korrekten Manoevern und Zustaenden",
-        "durationMs": 44.30975
+        "durationMs": 66.983365
       },
       {
         "status": "passed",
         "name": "Einbahnstrasse: Route und Fahrt nur in erlaubter Richtung",
-        "durationMs": 19.023933
+        "durationMs": 49.278369
       },
       {
         "status": "passed",
         "name": "Mehrere Ebenen: Rampe, Ebenenwechsel und Zustaende EnteringRamp/LeavingRamp",
-        "durationMs": 16.335637
+        "durationMs": 28.154536
       },
       {
         "status": "passed",
         "name": "Ampelschnittstelle: Rot Haltelinie, Hook-Aufrufe, Gruen Weiterfahrt",
-        "durationMs": 24.663406
+        "durationMs": 35.334613
       },
       {
         "status": "passed",
         "name": "Kreuzung: Vorfahrt/Konfliktbereiche und Platz hinter der Kreuzung",
-        "durationMs": 63.203283
+        "durationMs": 97.798689
       },
       {
         "status": "passed",
         "name": "Stau: Blockade hinter stehendem Fahrzeug erkennen, melden und aufloesen",
-        "durationMs": 29.134766
+        "durationMs": 62.187029
       },
       {
         "status": "passed",
         "name": "Stau: erfolgreiche Ausweichroute um eine blockierte Ausfahrt",
-        "durationMs": 41.983595
+        "durationMs": 93.325711
       },
       {
         "status": "passed",
         "name": "Deadlock: gegenseitige Spurwechsel-Blockade wird erkannt und aufgeloest",
-        "durationMs": 32.327123
+        "durationMs": 115.255549
       },
       {
         "status": "passed",
         "name": "Spurwechsel: gleichzeitiger Merge von beiden Seiten in dieselbe Zielspur",
-        "durationMs": 74.522559
+        "durationMs": 237.277435
       },
       {
         "status": "passed",
         "name": "Rampe: blockierte Ausfahrt wird erkannt, gemeldet und nicht angefahren",
-        "durationMs": 9.051231
+        "durationMs": 18.795766
       },
       {
         "status": "passed",
         "name": "Ziele: Parken, Recycling mit neuer Fahrt, Wegpunkt und manuelle Zielzuweisung",
-        "durationMs": 23.630323
+        "durationMs": 36.035638
       },
       {
         "status": "passed",
         "name": "Unerreichbare Ziele und gesperrte Strassen in der Simulation",
-        "durationMs": 1.523084
+        "durationMs": 3.451518
       },
       {
         "status": "passed",
         "name": "Determinismus, Event-Log-Limit und Fahrzeugzahl-Steuerung",
-        "durationMs": 1488.05612
+        "durationMs": 5862.448652
       },
       {
         "status": "passed",
         "name": "Testfahrten mit 10, 50 und 100 Fahrzeugen auf der organischen Stadt",
-        "durationMs": 3447.544579
+        "durationMs": 16725.727683
+      },
+      {
+        "status": "passed",
+        "name": "Sicherheitsnetz: Fahrzeuge im Parkvorgang sind keine Kollisionspartner auf der Spur",
+        "durationMs": 1.242704
       },
       {
         "status": "passed",
         "name": "Performance: Routen-Cache, Wiederverwendung und raeumliche Datenstrukturen",
-        "durationMs": 96.189998
+        "durationMs": 229.996384
       }
     ],
     "langzeit": {
       "seconds": 120,
       "steps": 2400,
       "vehicles": 60,
-      "avgStepMs": 0.885,
-      "maxStepMs": 8.803,
-      "heapBeforeMb": 157.7,
-      "heapAfterMb": 195.42,
-      "heapDeltaMb": 37.72,
-      "tripsCompleted": 16,
-      "layerTransitions": 4,
-      "parkingStops": 4,
+      "avgStepMs": 1.204,
+      "maxStepMs": 11.841,
+      "heapBeforeMb": 252.24,
+      "heapAfterMb": 228.65,
+      "heapDeltaMb": -23.59,
+      "tripsCompleted": 3,
+      "layerTransitions": 6,
+      "parkingStops": 0,
       "blockedEvents": 6,
-      "reroutes": 10,
-      "maxBlockedContinuous": 19.9,
+      "reroutes": 5,
+      "maxBlockedContinuous": 3.5,
       "routeLoops": 0,
       "realDeadlocks": 0,
       "persistentBlocks": 0,
-      "normalWaiting": 38,
+      "normalWaiting": 40,
       "diagnosticsErrors": 0,
       "warnings": 0,
       "collisionWarnings": 0,
       "safetyClamps": 0,
       "offNetworkSteps": 0,
-      "graphLanes": 2138
+      "graphLanes": 2233
     }
   },
   "reproducibility": {
@@ -1026,61 +1536,61 @@
         "seconds": 120,
         "steps": 2400,
         "vehicles": 60,
-        "avgStepMs": 0.885,
-        "maxStepMs": 8.803,
-        "heapBeforeMb": 157.7,
-        "heapAfterMb": 195.42,
-        "heapDeltaMb": 37.72,
-        "tripsCompleted": 16,
-        "layerTransitions": 4,
-        "parkingStops": 4,
+        "avgStepMs": 1.204,
+        "maxStepMs": 11.841,
+        "heapBeforeMb": 252.24,
+        "heapAfterMb": 228.65,
+        "heapDeltaMb": -23.59,
+        "tripsCompleted": 3,
+        "layerTransitions": 6,
+        "parkingStops": 0,
         "blockedEvents": 6,
-        "reroutes": 10,
-        "maxBlockedContinuous": 19.9,
+        "reroutes": 5,
+        "maxBlockedContinuous": 3.5,
         "routeLoops": 0,
         "realDeadlocks": 0,
         "persistentBlocks": 0,
-        "normalWaiting": 38,
+        "normalWaiting": 40,
         "diagnosticsErrors": 0,
         "warnings": 0,
         "collisionWarnings": 0,
         "safetyClamps": 0,
         "offNetworkSteps": 0,
-        "graphLanes": 2138
+        "graphLanes": 2233
       }
     },
     "secondRun": {
       "exitCode": 0,
       "passed": 10,
       "failed": 0,
-      "durationMs": 10326.382509,
+      "durationMs": 19475.504418,
       "langzeit": {
         "seconds": 120,
         "steps": 2400,
         "vehicles": 60,
-        "avgStepMs": 1.045,
-        "maxStepMs": 11.751,
-        "heapBeforeMb": 130.72,
-        "heapAfterMb": 172.67,
-        "heapDeltaMb": 41.94,
-        "tripsCompleted": 16,
-        "layerTransitions": 4,
-        "parkingStops": 4,
+        "avgStepMs": 0.693,
+        "maxStepMs": 6.63,
+        "heapBeforeMb": 148.72,
+        "heapAfterMb": 174.71,
+        "heapDeltaMb": 25.99,
+        "tripsCompleted": 3,
+        "layerTransitions": 6,
+        "parkingStops": 0,
         "blockedEvents": 6,
-        "reroutes": 10,
-        "maxBlockedContinuous": 19.9,
+        "reroutes": 5,
+        "maxBlockedContinuous": 3.5,
         "routeLoops": 0,
         "realDeadlocks": 0,
         "persistentBlocks": 0,
-        "normalWaiting": 38,
+        "normalWaiting": 40,
         "diagnosticsErrors": 0,
         "warnings": 0,
         "collisionWarnings": 0,
         "safetyClamps": 0,
         "offNetworkSteps": 0,
-        "graphLanes": 2138
+        "graphLanes": 2233
       },
-      "wallMs": 10356.7
+      "wallMs": 19513.5
     },
     "comparedFields": [
       "seconds",
@@ -1105,307 +1615,29 @@
     "spawnFailure": ""
   },
   "browserSmoke": {
-    "ok": true,
-    "skipped": false,
-    "exitCode": 0,
-    "wallMs": 38085.1,
-    "spawnFailure": "",
-    "reportPath": "docs/reports/phase8-browser-smoke.json",
-    "startedAt": "2026-12-19T09:41:32.973Z",
-    "finishedAt": "2026-12-19T09:42:10.677Z",
-    "errors": [],
-    "checks": {
-      "legacyMenu": {
-        "selection": {
-          "kind": "legacy",
-          "name": "Legacy-Grid (Ruhr City)",
-          "mapSize": 302
-        },
-        "previewKind": "legacy",
-        "previewRoads": 20,
-        "previewData": 55682,
-        "buttons": 2,
-        "summary": "Legacy-Grid (Ruhr City) · 302 × 302 m",
-        "startText": "SPIEL STARTEN",
-        "renderProbe": {
-          "calls": 436,
-          "tris": 1074709
-        }
-      },
-      "legacyGame": {
-        "running": true,
-        "cars": 41,
-        "people": 78,
-        "trafficNodes": 81,
-        "patrolRoute": 4,
-        "mapSignals": 18,
-        "pos": {
-          "x": 9.246286202216162,
-          "y": 0.11,
-          "z": -18.47
-        },
-        "pos0": {
-          "x": 12,
-          "z": -18
-        },
-        "movedCount": 5,
-        "playerMoved": 2.794,
-        "cameraMoved": 2.794,
-        "posAfterInput": {
-          "x": 9.246286202216162,
-          "z": -18.47
-        },
-        "camBefore": {
-          "x": 14.417188986715944,
-          "y": 2.159318674511316,
-          "z": -17.28886430242137
-        },
-        "camAfter": {
-          "x": 11.663475188932106,
-          "y": 2.159318674511316,
-          "z": -17.75886430242137
-        },
-        "cameraOk": true,
-        "physicsApi": true,
-        "frameCount": 121,
-        "startHidden": true,
-        "hudVisible": true,
-        "pauseMenuVisible": true,
-        "pmMapExists": true
-      },
-      "returnToMenu": {
-        "kind": "legacy",
-        "running": false,
-        "search": "?mapMenu=1",
-        "startHidden": false
-      },
-      "organicMenu": {
-        "selection": {
-          "kind": "organic",
-          "name": "Ruhr-Metropole",
-          "variant": "metropolis",
-          "mapSize": 1900,
-          "seed": 71023,
-          "params": {
-            "mapSize": 1900,
-            "seed": 71023,
-            "roadDensity": 0.68,
-            "districtCount": 11,
-            "buildingCount": 950,
-            "averageBuildingHeight": 24,
-            "mainRoads": 7,
-            "sideRoads": 26,
-            "openSpaceShare": 0.14,
-            "infrastructureShare": 0.13
-          }
-        },
-        "preview": {
-          "roads": 536,
-          "garages": 2,
-          "stats": {
-            "nodes": 317,
-            "roads": 536,
-            "lanes": 4404,
-            "intersections": 264,
-            "buildings": 950,
-            "parkingGarages": 2,
-            "parkingSpots": 46,
-            "districts": 11,
-            "oneWayRoads": 24
-          },
-          "signature": "city-eaa6db6a"
-        },
-        "summary": "Ruhr-Metropole · 1900 × 1900 m · Seed 71023",
-        "statsText": "Organische Stadt · 1900 × 1900 m · Seed 71023 · Signatur city-eaa6db6a\n536 Strassen · 4404 Spuren · 264 Kreuzungen · 950 Gebaeude · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · 24 Einbahnstrassen\nRuhr-Metropole · 1900 m · Seed 71023 · Dichte 0.68 · 11 Viertel · 950 Gebaeude · Ø 24 m · 7 Hauptachsen · 26 Nebenachsen · Frei 14% · Infrastruktur 13%",
-        "inputCount": 10,
-        "search": "?map=organic&variant=metropolis&seed=71023",
-        "startText": "ORGANISCHE STADT STARTEN",
-        "afterVariant": {
-          "variant": "gardenCity",
-          "seed": 4242,
-          "mapSize": 1500,
-          "seedValue": "4242",
-          "sizeValue": "1500",
-          "search": "?map=organic&variant=gardenCity&seed=4242",
-          "previewKey": "organic:gardenCity:{\"mapSize\":1500,\"seed\":4242,\"roadDensity\":0.46,\"districtCount\":8,\"buildingCount\":520,\"averageBuildingHeight\":11,\"mainRoads\":5,\"sideRoads\":16,\"openSpaceShare\":0.3,\"infrastructureShare\":0.07}"
-        }
-      },
-      "viewerInitial": {
-        "ready": true,
-        "map": {
-          "kind": "organic",
-          "name": "Ruhr-Metropole",
-          "variant": "metropolis",
-          "mapSize": 1900,
-          "seed": 71023,
-          "signature": "city-eaa6db6a",
-          "generation": 1,
-          "switches": 0
-        },
-        "vehicles": 100,
-        "cityValid": true,
-        "roads": 536,
-        "lanes": 4404,
-        "intersections": 264,
-        "parkingSpots": 46,
-        "garages": 2,
-        "signals": {
-          "heads": 1266,
-          "controllers": 264,
-          "lampStates": {
-            "green": 721,
-            "yellow": 0,
-            "red": 545
-          }
-        },
-        "fps": 5.5,
-        "stepMsAvg": 10.339999999850988,
-        "stepMsMax": 30,
-        "render": {
-          "calls": 17,
-          "triangles": 568110
-        },
-        "diagnostics": {
-          "healthy": true,
-          "summary": {
-            "total": 0,
-            "errors": 0,
-            "warnings": 0,
-            "byCode": {},
-            "byCategory": {},
-            "bySeverity": {}
-          }
-        },
-        "deadlocks": {
-          "realDeadlocks": 0,
-          "normalWaiting": 17,
-          "waitCycles": 0,
-          "routeLoops": 0,
-          "unreachableWaits": 0,
-          "rampBlocks": 0,
-          "intersectionBacklogs": 0,
-          "persistentBlocks": 0,
-          "byType": {},
-          "normalByReason": {
-            "signal": 17
-          }
-        },
-        "errors": []
-      },
-      "viewerSwitch": {
-        "ok": true,
-        "newSignature": "city-d94cb099",
-        "oldSignature": "city-eaa6db6a",
-        "simReplaced": true,
-        "cityReplaced": true,
-        "graphReplaced": true,
-        "signalsReplaced": true,
-        "parkingReplaced": true,
-        "vehicles": 50,
-        "graphLanes": 2138,
-        "signalHeads": 629,
-        "previewChanged": true,
-        "cleanFocus": true,
-        "noOldLaneFocus": true,
-        "runtimeOk": true,
-        "errors": []
-      },
-      "viewerUiSwitch": {
-        "map": {
-          "kind": "organic",
-          "name": "Industrie- und Hafenstadt",
-          "variant": "industryHub",
-          "mapSize": 2200,
-          "seed": 90311,
-          "signature": "city-0e92b6a4",
-          "generation": 3,
-          "switches": 2
-        },
-        "vehicles": 50,
-        "cityRoads": 506,
-        "graphLanes": 4168,
-        "previewBefore": 72186,
-        "previewAfter": 80434,
-        "errors": []
-      },
-      "viewerSeedRestart": {
-        "map": {
-          "kind": "organic",
-          "name": "Industrie- und Hafenstadt",
-          "variant": "industryHub",
-          "mapSize": 2200,
-          "seed": 555,
-          "signature": "city-655b1097",
-          "generation": 4,
-          "switches": 3
-        },
-        "oldSig": "city-0e92b6a4",
-        "newSig": "city-655b1097",
-        "cityReplaced": true,
-        "citySeed": 555,
-        "simSeed": 555,
-        "agents": 50,
-        "valid": true,
-        "errors": []
-      }
-    },
-    "measurements": {
-      "browser100": {
-        "vehicles": 100,
-        "fps": 5.5,
-        "stepMsAvg": 10.339999999850988,
-        "stepMsMax": 30,
-        "renderCalls": 17,
-        "triangles": 568110
-      },
-      "browser500": {
-        "vehicles": 500,
-        "target": 500,
-        "fps": 3,
-        "frameMsAvg": 426.7,
-        "frameMsMax": 1218.1,
-        "stepMsAvg": 18.023076922847675,
-        "stepMsMax": 84.39999999850988,
-        "render": {
-          "calls": 182,
-          "triangles": 537012
-        },
-        "lodCounts": {
-          "near": 20,
-          "mid": 108,
-          "far": 92,
-          "hidden": 280
-        },
-        "heapMb": 242.23,
-        "search": "?vehicles=500&layer=auto&follow=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=industryHub&seed=555",
-        "errors": []
-      }
-    },
-    "rawCheckKeys": [
-      "legacyMenu",
-      "legacyGame",
-      "returnToMenu",
-      "organicMenu",
-      "viewerInitial",
-      "viewerSwitch",
-      "viewerUiSwitch",
-      "viewerSeedRestart"
-    ]
+    "ok": false,
+    "skipped": true,
+    "reason": "Chromium-Binary nicht gefunden: /tmp/pw-browsers/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell",
+    "exitCode": null,
+    "wallMs": 0,
+    "report": null
   },
   "benchmark": {
     "available": true,
     "path": "docs/reports/phase8-benchmark.json",
     "ok": true,
-    "generatedAt": "2026-12-19T09:22:24.000Z",
+    "generatedAt": "2026-12-20T23:27:05.125Z",
+    "signatureMatches": true,
+    "expectedCitySignature": "city-117b5b9e",
     "city": {
       "variant": "metropolis",
       "seed": 71023,
-      "signature": "city-eaa6db6a",
-      "generationMs": 467.7,
-      "nodes": 317,
-      "roads": 536,
-      "lanes": 4404,
-      "intersections": 264,
+      "signature": "city-117b5b9e",
+      "generationMs": 2875.1,
+      "nodes": 545,
+      "roads": 739,
+      "lanes": 3928,
+      "intersections": 413,
       "parkingSpots": 46
     },
     "seeds": {
@@ -1417,74 +1649,76 @@
     "loads": [
       {
         "vehicles": 50,
-        "stepMsAvg": 1.579,
-        "stepMsP95": 4.062,
-        "stepMsMax": 17.664,
+        "stepMsAvg": 1.386,
+        "stepMsP95": 3.488,
+        "stepMsMax": 13.122,
         "diagnosticsErrors": 0,
         "diagnosticsWarnings": 0,
         "realDeadlocks": 0,
         "collisionWarnings": 0,
         "safetyClamps": 0,
-        "heapUsedMb": 87.46,
-        "rssMb": 257.9,
+        "heapUsedMb": 65.16,
+        "rssMb": 315.99,
         "ok": true
       },
       {
         "vehicles": 100,
-        "stepMsAvg": 1.84,
-        "stepMsP95": 5.272,
-        "stepMsMax": 13.984,
+        "stepMsAvg": 1.577,
+        "stepMsP95": 4.967,
+        "stepMsMax": 9.977,
         "diagnosticsErrors": 0,
         "diagnosticsWarnings": 0,
         "realDeadlocks": 0,
         "collisionWarnings": 0,
         "safetyClamps": 0,
-        "heapUsedMb": 84.61,
-        "rssMb": 261.87,
+        "heapUsedMb": 84.45,
+        "rssMb": 317.44,
         "ok": true
       },
       {
         "vehicles": 250,
-        "stepMsAvg": 2.616,
-        "stepMsP95": 5.577,
-        "stepMsMax": 9.187,
+        "stepMsAvg": 4.178,
+        "stepMsP95": 6.231,
+        "stepMsMax": 13.69,
         "diagnosticsErrors": 0,
         "diagnosticsWarnings": 0,
         "realDeadlocks": 0,
         "collisionWarnings": 0,
         "safetyClamps": 0,
-        "heapUsedMb": 90.99,
-        "rssMb": 274.12,
+        "heapUsedMb": 111.17,
+        "rssMb": 318.66,
         "ok": true
       },
       {
         "vehicles": 500,
-        "stepMsAvg": 11.553,
-        "stepMsP95": 18.686,
-        "stepMsMax": 46.12,
+        "stepMsAvg": 11.743,
+        "stepMsP95": 21.635,
+        "stepMsMax": 35.923,
         "diagnosticsErrors": 0,
         "diagnosticsWarnings": 0,
         "realDeadlocks": 0,
         "collisionWarnings": 0,
         "safetyClamps": 0,
-        "heapUsedMb": 107.78,
-        "rssMb": 296.59,
+        "heapUsedMb": 162.59,
+        "rssMb": 334.11,
         "ok": true
       }
     ],
     "longTest": {
       "seconds": 120,
       "vehicles": 60,
-      "stepMsAvg": 0.888,
-      "tripsCompleted": 16,
+      "stepMsAvg": 0.741,
+      "tripsCompleted": 3,
       "realDeadlocks": 0,
       "routeLoops": 0,
       "persistentBlocks": 0,
       "collisionWarnings": 0,
       "safetyClamps": 0,
-      "heapGrowthMb": 21.67,
+      "heapGrowthMb": 20.08,
       "ok": true
     }
   },
-  "failures": []
+  "failures": [
+    "Browser-Smoke: Chromium-Binary nicht gefunden: /tmp/pw-browsers/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell"
+  ]
 }

@@ -4,12 +4,23 @@ Hier liegen die versionierten, pruefbaren Beschreibungen der organisch generiert
 
 | Version | Release-ID | Datum | Manifest | Basis |
 | --- | --- | --- | --- | --- |
+| 1.2.0 | `ruhrcity-citygen-1.2.0` | 2026-12-31 | [`citygen-v1.2.0.json`](citygen-v1.2.0.json) | CityGen 1.0.0 + Parcel-Plan 1.1 + organische Gebaeudeplatzierung und Stadtbebauung (Building-Plan 1.2) |
 | 1.1.0 | `ruhrcity-citygen-1.1.0` | 2026-12-30 | [`citygen-v1.1.0.json`](citygen-v1.1.0.json) | CityGen 1.0.0 + organische Grundstuecks- und Bauflaechengenerierung (Parcel-Plan 1.1) |
 | 1.0.0 | `ruhrcity-citygen-1.0.0` | 2026-12-30 | [`citygen-v1.0.0.json`](citygen-v1.0.0.json) | Phase 2C-3 WP2-2G-7H (G1 Variante A) |
 
-Die jeweils aktuelle Version steht in `RuhrCity/src/releases/city-release.js` (`CITY_GENERATION_ID`, `CITY_GENERATION_VERSION`,
+Die jeweils aktuelle Version (1.2.0) steht in `RuhrCity/src/releases/city-release.js` (`CITY_GENERATION_ID`, `CITY_GENERATION_VERSION`,
 `CITY_GENERATION_RELEASED_AT`, `CITY_GENERATION_BASE`, `CITY_RELEASE_MANIFEST`); aeltere Manifeste bleiben als Historie erhalten
 (`CITY_GENERATION_HISTORY`).
+
+## Was ist in Version 1.2.0 neu?
+
+- **Organische Gebaeudeplatzierung** als additive Planungsschicht (`src/buildings/building-generator.js`, `building-plan-1.2`): Jedes bebaubare Grundstueck erhaelt hoechstens ein Gebaeude. Baukoerper (`parts`) und aeussere Huelle (`footprint`) liegen vollstaendig im Grundstueck und Baufenster und ueberlappen weder Strassen noch Nachbargrundstuecke noch andere Gebaeude. Grundstuecksflaeche, Baufenster und Gebaeudeflaeche bleiben getrennte Daten und Geometrien; Stadt (1.0.0) und Grundstuecksplan (1.1) bleiben unveraendert.
+- **Neun Gebaeudetypen:** Einfamilienhaus, Mehrfamilienhaus, Wohnblock, Buerogebaeude, Geschaeft, Supermarkt, Industriehalle, Lagerhalle, oeffentliches Gebaeude (Untertypen Universitaet, Krankenhaus, Schule, Kindergarten, Bahnhof, Verwaltung). **Sechs Formarten:** Rechteck, L, T, U, Innenhof, Campus; 43 % der Gebaeude sind keine reinen Rechtecke.
+- **Zonenpassung und Orientierung:** Groessen, Geschosse, Hoehen und Dichten folgen der Zone (2 Geschosse Einfamilienhaus bis 8 Geschosse Innenstadt, bis 30 m); das lokale Gebaeuderaster folgt Strasse und Grundstuecksgrenze. Vor-, Seiten- und Hinterabstaende, Vorgaerten, Parkflaechen (298 Gebaeude, 3.732 Stellplaetze), Zufahrten (542) und Innenhoefe (110) werden geprueft.
+- **Einrichtungen:** Alle 96 Einrichtungsgrundstuecke sind bebaut (Universitaet 4, Krankenhaus 7, Schule 21, Kindergarten 12, Bahnhof 8, Verwaltung 8, Supermaerkte, Einkaufszentren, Logistikzentren, Industrieparks); die sechs oeffentlichen Einrichtungsarten erhalten grosse Grundstuecke und ausreichend grosse Gebaeude.
+- **Kennzahlen (Node.js, vier Staedte):** 1.019 Gebaeude auf 1.019 von 1.045 bebaubaren Grundstuecken (97,6 %); 26 schmale/keilfoermige Baufenster bleiben unbebaut. 285.195 m² Bauflaeche, 905.911 m² Geschossflaeche.
+- **3D-Ansicht:** Der Viewer zeigt die platzierten Gebaeude mit Sockel-, Fenster- und Dachdarstellung (Giebeldach bei Einfamilien-/Mehrfamilienhaeusern, sonst Flachdach); die Stadtuebersicht zeigt sie weiter, die Grundstuecksuebersicht blendet sie aus. Das Panel nennt Gebaeudezahl, Typen und Signatur (`Gebäude (CityGen 1.2): ...`); der Fahrmodus kollidiert mit den einzelnen Baukoerpern (`drive-model.js` unveraendert). Das Startmenue zeigt Gebaeudekennzahlen in der Vorschau.
+- **Determinismus:** Gleicher Seed und gleiche Engine ergeben bitgleiche Gebaeude; sieben gepruefte Seeds liefern sieben verschiedene Signaturen.
 
 ## Was ist in Version 1.1.0 neu?
 
@@ -59,6 +70,7 @@ Die jeweils aktuelle Version steht in `RuhrCity/src/releases/city-release.js` (`
 - `RuhrCity/src/releases/city-release.js` enthaelt die Versionskonstanten
   (`CITY_GENERATION_ID`, `CITY_GENERATION_VERSION`, `CITY_GENERATION_RELEASED_AT`,
   `CITY_GENERATION_BASE`, `CITY_RELEASE_MANIFEST`, `CITY_GENERATION_HISTORY`) und die Liste der vier Staedte.
+- Das Manifest `citygen-v1.2.0.json` fuehrt zusaetzlich `src/buildings/building-generator.js`, den Abschnitt `buildingPlan` (Typen, Formen, Einrichtungszuordnung, Zonenregeln, Spezifikationen) und je Stadt und Engine die Gebaeude-Sollwerte (Signatur, Gebaeude, bebaute/bebaubare/unbebaute Grundstuecke, Bau-/Geschossflaeche, Parken, Zufahrten, Innenhoefe, Typen, Formen, Einrichtungen); die Manifeste 1.1.0 und 1.0.0 bleiben erhalten.
 - Das Manifest `citygen-v1.1.0.json` fuehrt SHA-256-Pruefsummen der Generator- und Integrationsdateien (Stadtkern
   unveraendert ggue. 1.0.0, neu `src/parcels/parcel-generator.js`), die Parameter des Grundstuecksplans (Flaechenarten,
   Einrichtungstypen, Zonen, Einstellungen) sowie Sollwerte je Stadt und Engine auf: Stadtsignatur und Stadtkennzahlen
@@ -68,6 +80,7 @@ Die jeweils aktuelle Version steht in `RuhrCity/src/releases/city-release.js` (`
   deterministisch ist, verschiedene V8-Builds aber minimal abweichende Gleitkomma-Ergebnisse liefern koennen.
 - `tests/city-release.test.mjs` prueft Version, Manifest-Hashes, Sollwerte (Stadt und Grundstuecke), die
   Variantendurchreichung in der Vorschau, die unveraenderte Legacy-Auswahl und die Stadtuebersicht der Kamera.
+- `tests/building-plan.test.mjs` prueft Determinismus ueber mehrere Seeds, Geometrie (keine Ueberlappung mit Strassen, Grundstuecken oder Gebaeuden, Baukoerper in Huelle, Huelle im Grundstueck/Baufenster, Flaechenbudget, Parken/Zufahrt/Innenhof), Typen-/Zonenvielfalt, Einrichtungen, Vorschau und Viewer-Einbindung.
 - `tests/parcel-plan.test.mjs` prueft Determinismus ueber mehrere Seeds, geometrische Gueltigkeit (keine
   Selbstueberschneidung, keine Ueberlappung mit Strassen, Kreuzungen oder anderen Parzellen, Blockgrenzen,
   Flaechenerhaltung), Strassenzugang, die strikte Trennung von Parzelle und Baufenster, Flaechenarten- und
@@ -79,7 +92,7 @@ Die jeweils aktuelle Version steht in `RuhrCity/src/releases/city-release.js` (`
 
 1. `RuhrCity.html` oeffnen (lokal ueber `server.mjs` oder auf der veroeffentlichten Website).
 2. Im Hauptmenue **Singleplayer** waehlen; **Einstellungen** (Grafikqualitaet, Grafikstil, Ton) sind direkt daneben.
-3. Im Schritt **Stadt waehlen** ist die Organische Grossstadt (Ruhr-Metropole, 1.1.0) vorgewaehlt; Variante/Seed/Groesse pruefen.
+3. Im Schritt **Stadt waehlen** ist die Organische Grossstadt (Ruhr-Metropole, 1.2.0) vorgewaehlt; Variante/Seed/Groesse pruefen.
 4. **ORGANISCHE STADT SPIELEN** – die 3D-Stadtansicht laedt die gewaehlte Stadt und startet im Fahrmodus
    **Selbst fahren**: W/S Gas und Bremse, A/D lenken, Leertaste Handbremse, R zuruecksetzen, Esc beendet den Fahrmodus.
 5. In der Ansicht: **Stadtuebersicht** fuer die ganze Stadt mit Gebaeuden, **Grundstuecksuebersicht** fuer die

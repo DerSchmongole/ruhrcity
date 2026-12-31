@@ -47,7 +47,7 @@
         "homeHidden": true,
         "setupVisible": true,
         "title": "Singleplayer · Stadt wählen",
-        "note": "Organische Stadt 1.1.0: Du fährst selbst mit W/A/S/D durch die 3D-Stadt. Leertaste = Handbremse, R = zurücksetzen, Esc = Ansicht. Der Live-Verkehr fährt mit; Gebäude, Parkhäuser und Fahrzeuge sind Hindernisse."
+        "note": "Organische Stadt 1.2.0: Du fährst selbst mit W/A/S/D durch die 3D-Stadt. Leertaste = Handbremse, R = zurücksetzen, Esc = Ansicht. Der Live-Verkehr fährt mit; Gebäude, Parkhäuser und Fahrzeuge sind Hindernisse."
       }
     },
     "legacyMenu": {
@@ -68,7 +68,7 @@
       "step": "setup",
       "renderProbe": {
         "calls": 589,
-        "tris": 1290087
+        "tris": 1111378
       }
     },
     "legacyGame": {
@@ -79,7 +79,7 @@
       "patrolRoute": 4,
       "mapSignals": 18,
       "pos": {
-        "x": 9.061625394600082,
+        "x": 9.061625394600087,
         "y": 0.11,
         "z": -18.47
       },
@@ -91,7 +91,7 @@
       "playerMoved": 2.976,
       "cameraMoved": 2.976,
       "posAfterInput": {
-        "x": 9.061625394600082,
+        "x": 9.061625394600087,
         "z": -18.47
       },
       "camBefore": {
@@ -100,13 +100,13 @@
         "z": -17.28886430242137
       },
       "camAfter": {
-        "x": 11.478814381316026,
+        "x": 11.478814381316031,
         "y": 2.159318674511316,
         "z": -17.75886430242137
       },
       "cameraOk": true,
       "physicsApi": true,
-      "frameCount": 169,
+      "frameCount": 173,
       "startHidden": true,
       "hudVisible": true,
       "pauseMenuVisible": true,
@@ -166,9 +166,24 @@
         "facilities": 24,
         "totalArea": 363272.47
       },
+      "buildingStats": {
+        "version": "building-plan-1.2",
+        "signature": "build-c44ea260",
+        "buildings": 270,
+        "builtParcels": 270,
+        "buildableParcels": 274,
+        "publicBuildings": {
+          "university": 1,
+          "hospital": 2,
+          "school": 6,
+          "kindergarten": 3,
+          "station": 2,
+          "administration": 2
+        }
+      },
       "previewData": 79058,
       "summary": "Ruhr-Metropole · 1900 × 1900 m · Seed 71023",
-      "statsText": "Stadtversion 1.1.0 · Ruhr-Metropole · 1900 × 1900 m · Seed 71023 · Signatur city-b41b5f5f\n739 Strassen · 3933 Spuren · 413 Kreuzungen · 950 Gebaeude · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · 24 Einbahnstrassen\n332 Grundstuecke auf 197 von 205 Bloecken · 24 reservierte Einrichtungsgrundstuecke · Grundstuecksplan parcel-plan-1.1 (parcel-9ceb233e)\nRuhr-Metropole · 1900 m · Seed 71023 · Dichte 0.68 · 11 Viertel · 950 Gebaeude · Ø 24 m · 7 Hauptachsen · 26 Nebenachsen · Frei 14% · Infrastruktur 13%",
+      "statsText": "Stadtversion 1.2.0 · Ruhr-Metropole · 1900 × 1900 m · Seed 71023 · Signatur city-b41b5f5f\n739 Strassen · 3933 Spuren · 413 Kreuzungen · 950 Gebaeude · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · 24 Einbahnstrassen\n332 Grundstuecke auf 197 von 205 Bloecken · 24 reservierte Einrichtungsgrundstuecke · Grundstuecksplan parcel-plan-1.1 (parcel-9ceb233e)\n270 Gebaeude auf 270 von 274 bebaubaren Grundstuecken · 58.671 m² Bauflaeche · Gebaeudeplan building-plan-1.2 (build-c44ea260)\nRuhr-Metropole · 1900 m · Seed 71023 · Dichte 0.68 · 11 Viertel · 950 Gebaeude · Ø 24 m · 7 Hauptachsen · 26 Nebenachsen · Frei 14% · Infrastruktur 13%",
       "seedValue": "71023",
       "sizeValue": "1900",
       "variantValue": "metropolis",
@@ -181,8 +196,8 @@
       "stepBefore": "home",
       "stepAfter": "setup",
       "setupTitle": "Singleplayer · Stadt wählen",
-      "setupNote": "Organische Stadt 1.1.0: Du fährst selbst mit W/A/S/D durch die 3D-Stadt. Leertaste = Handbremse, R = zurücksetzen, Esc = Ansicht. Der Live-Verkehr fährt mit; Gebäude, Parkhäuser und Fahrzeuge sind Hindernisse.",
-      "previewNote": "Stadtversion 1.1.0 · spielbare 3D-Stadt (Selbst fahren) mit Live-Verkehr · Vorschau aus dem erzeugten Strassennetz · 739 Strassen · 413 Kreuzungen · 2 Parkhaeuser · 332 Grundstuecke",
+      "setupNote": "Organische Stadt 1.2.0: Du fährst selbst mit W/A/S/D durch die 3D-Stadt. Leertaste = Handbremse, R = zurücksetzen, Esc = Ansicht. Der Live-Verkehr fährt mit; Gebäude, Parkhäuser und Fahrzeuge sind Hindernisse.",
+      "previewNote": "Stadtversion 1.2.0 · spielbare 3D-Stadt (Selbst fahren) mit Live-Verkehr · Vorschau aus dem erzeugten Strassennetz · 739 Strassen · 413 Kreuzungen · 2 Parkhaeuser · 332 Grundstuecke · 270 Gebaeude",
       "afterVariant": {
         "variant": "gardenCity",
         "seed": 4242,
@@ -191,7 +206,8 @@
         "sizeValue": "1500",
         "search": "?map=organic&variant=gardenCity&seed=4242",
         "previewKey": "organic:gardenCity:{\"mapSize\":1500,\"seed\":4242,\"roadDensity\":0.46,\"districtCount\":8,\"buildingCount\":520,\"averageBuildingHeight\":11,\"mainRoads\":5,\"sideRoads\":16,\"openSpaceShare\":0.3,\"infrastructureShare\":0.07}",
-        "parcelSig": "parcel-bd878202"
+        "parcelSig": "parcel-bd878202",
+        "buildingSig": "build-f5c45526"
       },
       "finalSelection": {
         "kind": "organic",
@@ -212,9 +228,9 @@
         "signature": "city-b41b5f5f",
         "generation": 1,
         "switches": 0,
-        "cityVersion": "1.1.0",
-        "cityReleaseId": "ruhrcity-citygen-1.1.0",
-        "cityReleaseDate": "2026-12-30"
+        "cityVersion": "1.2.0",
+        "cityReleaseId": "ruhrcity-citygen-1.2.0",
+        "cityReleaseDate": "2026-12-31"
       },
       "vehicles": 100,
       "targetVehicles": 100,
@@ -317,12 +333,12 @@
       "previewData": 79482,
       "panelTitle": "Ruhr City · Stadtansicht",
       "panelText": true,
-      "fps": 3.7,
-      "stepMsAvg": 8.980000001192092,
-      "stepMsMax": 25.30000001192093,
+      "fps": 3.8,
+      "stepMsAvg": 8.180000001192093,
+      "stepMsMax": 26.100000023841858,
       "render": {
         "calls": 41,
-        "triangles": 721810
+        "triangles": 730740
       },
       "diagnostics": {
         "healthy": true,
@@ -483,7 +499,7 @@
         "blocksWithParcels": 197,
         "facilities": 24
       },
-      "parcelBoxText": "GrundstückeGrundstücke anzeigenGrundstücksübersichtGrundstücke: 332 auf 197 von 205 Blöcken · 363.272 m² Grundstücksfläche · 24 reservierte Einrichtungen · Signatur parcel-9ceb233e (parcel-plan-1.1)Innenstadtgrundstück151Gewerbegrundstück41Wohngrundstück39Einfamilienhausgrundstück19Hafen- und Logistikgrundstück1Parkgrundstück18Grünfläche26Stadtplatz1Infrastrukturgrundstück13Gemeinbedarfsgrundstück14Einzelhandelsgrundstück7Verkehrsgrundstück2Reservierte Einrichtungen: Logistikzentrum Zechenviertel (Logistikzentrum, 8.916 m²) · Einkaufszentrum Kontorviertel (Einkaufszentrum, 4.032 m²) · Klinikum Altstadt (Krankenhaus, 5.274 m²) · Klinikum Einkaufsmeile (Krankenhaus, 4.069 m²) · Rathaus (Verwaltung, 3.060 m²) · Schule Westpark-Siedlung (Schule, 3.938 m²) · Hauptbahnhof (Bahnhof, 3.931 m²) · Bahnhof Kernstadt (Bahnhof, 3.159 m²) · Universität Lindenviertel (Universität, 4.078 m²) · Bezirksverwaltung Kernstadt (Verwaltung, 3.005 m²) · Schule Ruhrtalviertel (Schule, 4.049 m²) · Schule Messeviertel (Schule, 3.067 m²) · Supermarkt Messeviertel (Supermarkt, 2.763 m²) · Schule Lindenviertel (Schule, 3.187 m²) · Supermarkt Lindenviertel (Supermarkt, 3.144 m²) · Schule Einkaufsmeile (Schule, 2.982 m²) · Schule Kontorviertel (Schule, 2.744 m²) · Supermarkt Einkaufsmeile (Supermarkt, 1.394 m²) · Supermarkt Westpark-Siedlung (Supermarkt, 1.659 m²) · Supermarkt Kontorviertel (Supermarkt, 1.974 m²) · Supermarkt Ruhrtalviertel (Supermarkt, 2.221 m²) · Kindergarten Westpark-Siedlung (Kindergarten, 1.494 m²) · Kindergarten Lindenviertel (Kindergarten, 1.256 m²) · Kindergarten Ruhrtalviertel (Kindergarten, 1.556 m²)",
+      "parcelBoxText": "GrundstückeGrundstücke anzeigenGrundstücksübersichtGrundstücke: 332 auf 197 von 205 Blöcken · 363.272 m² Grundstücksfläche · 24 reservierte Einrichtungen · Signatur parcel-9ceb233e (parcel-plan-1.1) · Gebäude: 270 auf 270 bebaubaren Grundstücken · 58.671 m² Baufläche · Signatur build-c44ea260 (building-plan-1.2)Innenstadtgrundstück151Gewerbegrundstück41Wohngrundstück39Einfamilienhausgrundstück19Hafen- und Logistikgrundstück1Parkgrundstück18Grünfläche26Stadtplatz1Infrastrukturgrundstück13Gemeinbedarfsgrundstück14Einzelhandelsgrundstück7Verkehrsgrundstück2Reservierte Einrichtungen: Logistikzentrum Zechenviertel (Logistikzentrum, 8.916 m²) · Einkaufszentrum Kontorviertel (Einkaufszentrum, 4.032 m²) · Klinikum Altstadt (Krankenhaus, 5.274 m²) · Klinikum Einkaufsmeile (Krankenhaus, 4.069 m²) · Rathaus (Verwaltung, 3.060 m²) · Schule Westpark-Siedlung (Schule, 3.938 m²) · Hauptbahnhof (Bahnhof, 3.931 m²) · Bahnhof Kernstadt (Bahnhof, 3.159 m²) · Universität Lindenviertel (Universität, 4.078 m²) · Bezirksverwaltung Kernstadt (Verwaltung, 3.005 m²) · Schule Ruhrtalviertel (Schule, 4.049 m²) · Schule Messeviertel (Schule, 3.067 m²) · Supermarkt Messeviertel (Supermarkt, 2.763 m²) · Schule Lindenviertel (Schule, 3.187 m²) · Supermarkt Lindenviertel (Supermarkt, 3.144 m²) · Schule Einkaufsmeile (Schule, 2.982 m²) · Schule Kontorviertel (Schule, 2.744 m²) · Supermarkt Einkaufsmeile (Supermarkt, 1.394 m²) · Supermarkt Westpark-Siedlung (Supermarkt, 1.659 m²) · Supermarkt Kontorviertel (Supermarkt, 1.974 m²) · Supermarkt Ruhrtalviertel (Supermarkt, 2.221 m²) · Kindergarten Westpark-Siedlung (Kindergarten, 1.494 m²) · Kindergarten Lindenviertel (Kindergarten, 1.256 m²) · Kindergarten Ruhrtalviertel (Kindergarten, 1.556 m²)",
       "parcelLegendRows": 12,
       "parcelFacilitiesText": "Reservierte Einrichtungen: Logistikzentrum Zechenviertel (Logistikzentrum, 8.916 m²) · Einkaufszentrum Kontorviertel (Einkaufszentrum, 4.032 m²) · Klinikum Altstadt (Krankenhaus, 5.274 m²) · Klinikum Einkaufsmeile (Krankenhaus, 4.069 m²) · Rathaus (Verwaltung, 3.060 m²) · Schule Westpark-Siedlung (Schule, 3.938 m²) · Hauptbahnhof (Bahnhof, 3.931 m²) · Bahnhof Kernstadt (Bahnhof, 3.159 m²) · Universität Lindenviertel (Universität, 4.078 m²) · Bezirksverwaltung Kernstadt (Verwaltung, 3.005 m²) · Schule Ruhrtalviertel (Schule, 4.049 m²) · Schule Messeviertel (Schule, 3.067 m²) · Supermarkt Messeviertel (Supermarkt, 2.763 m²) · Schule Lindenviertel (Schule, 3.187 m²) · Supermarkt Lindenviertel (Supermarkt, 3.144 m²) · Schule Einkaufsmeile (Schule, 2.982 m²) · Schule Kontorviertel (Schule, 2.744 m²) · Supermarkt Einkaufsmeile (Supermarkt, 1.394 m²) · Supermarkt Westpark-Siedlung (Supermarkt, 1.659 m²) · Supermarkt Kontorviertel (Supermarkt, 1.974 m²) · Supermarkt Ruhrtalviertel (Supermarkt, 2.221 m²) · Kindergarten Westpark-Siedlung (Kindergarten, 1.494 m²) · Kindergarten Lindenviertel (Kindergarten, 1.256 m²) · Kindergarten Ruhrtalviertel (Kindergarten, 1.556 m²)",
       "search": "?vehicles=100&layer=auto&follow=1&map=organic&variant=metropolis&seed=71023&play=1",
@@ -508,24 +524,24 @@
         }
       },
       "p1": {
-        "x": -204.617014470109,
-        "z": 85.35958258003099,
-        "speedKmh": 33.025046135275474,
-        "odometer": 4.288145968100007,
+        "x": -204.63102619229417,
+        "z": 85.40471500277454,
+        "speedKmh": 33.18855059894069,
+        "odometer": 4.335403390176269,
         "collisions": 0,
         "cam": {
-          "x": -199.3995377577958,
-          "y": 8.88797801323972,
-          "z": 68.55384224905607,
-          "fov": 62.46425445538219
+          "x": -199.40991911357543,
+          "y": 8.889627856222903,
+          "z": 68.5872810891577,
+          "fov": 62.47840177186557
         },
-        "moved": 4.288145968100007,
-        "camMoved": 2.2099732965367966
+        "moved": 4.335403390176296,
+        "camMoved": 2.244904915480609
       },
-      "headingDelta": 0.2000383697355525,
-      "steer": 0.5324290647435947,
-      "turnMoved": 2.0363112364435096,
-      "p3Speed": 36.81518292801913,
+      "headingDelta": 0.1995856887023873,
+      "steer": 0.5321563150373376,
+      "turnMoved": 2.0449935053573394,
+      "p3Speed": 36.96601716474704,
       "p4Speed": 0,
       "p4Gear": "D",
       "resetDist": 0,
@@ -536,8 +552,8 @@
       "mapKind": "organic",
       "search": "?vehicles=100&layer=auto&follow=1&map=organic&variant=metropolis&seed=71023&play=1",
       "tPlayer": {
-        "x": -205.6049695709663,
-        "z": 90.84751803591122
+        "x": -205.62462545135725,
+        "z": 90.92161182839376
       },
       "errors": []
     },
@@ -826,8 +842,8 @@
             "y": 1.4,
             "z": 84.84230895100914
           },
-          "distance": 1915.2071185994537,
-          "polar": 0.34543452882491316,
+          "distance": 1913.0147284418306,
+          "polar": 0.346162711554834,
           "cutaway": false,
           "layerSwitches": 0,
           "lastSwitchTime": null,
@@ -842,7 +858,7 @@
         "search": "?vehicles=100&layer=auto&follow=0&map=organic&variant=metropolis&seed=71023&parcelView=1",
         "layerText": "Aktive Ebene: EG · Höhe 0.0 m · Grundstücksübersicht",
         "ovActive": true,
-        "bodyText": "GrundstückeGrundstücke anzeigenGrundstücksübersichtGrundstücke: 332 auf 197 von 205 Blöcken · 363.272 m² Grundstücksfläche · 24 reservierte Einrichtungen · Signatur parcel-9ceb233e (parcel-plan-1.1)Innenstadtgrundstück151Gewerbegrundstück41Wohngrundstück39Einfamilienhausgrundstück19Hafen- und Logistikgrundstück1Parkgrundstück18Grünfläche26Stadtplatz1Infrastrukturgrundstück13Gemeinbedarfsgrundstück14Einzelhandelsgrundstück7Verkehrsgrundstück2Reservierte Einrichtungen: Logistikzentrum Zechenviertel (Logistikzentrum, 8.916 m²) · Einkaufszentrum Kontorviertel (Einkaufszentrum, 4.032 m²) · Klinikum Altstadt (Krankenhaus, 5.274 m²) · Klinikum Einkaufsmeile (Krankenhaus, 4.069 m²) · Rathaus (Verwaltung, 3.060 m²) · Schule Westpark-Siedlung (Schule, 3.938 m²) · Hauptbahnhof (Bahnhof, 3.931 m²) · Bahnhof Kernstadt (Bahnhof, 3.159 m²) · Universität Lindenviertel (Universität, 4.078 m²) · Bezirksverwaltung Kernstadt (Verwaltung, 3.005 m²) · Schule Ruhrtalviertel (Schule, 4.049 m²) · Schule Messeviertel (Schule, 3.067 m²) · Supermarkt Messeviertel (Supermarkt, 2.763 m²) · Schule Lindenviertel (Schule, 3.187 m²) · Supermarkt Lindenviertel (Supermarkt, 3.144 m²) · Schule Einkaufsmeile (Schule, 2.982 m²) · Schule Kontorviertel (Schule, 2.744 m²) · Supermarkt Einkaufsmeile (Supermarkt, 1.394 m²) · Supermarkt Westpark-Siedlung (Supermarkt, 1.659 m²) · Supermarkt Kontorviertel (Supermarkt, 1.974 m²) · Supermarkt Ruhrtalviertel (Supermarkt, 2.221 m²) · Kindergarten Westpark-Siedlung (Kindergarten, 1.494 m²) · Kindergarten Lindenviertel (Kindergarten, 1.256 m²) · Kindergarten Ruhrtalviertel (Kindergarten, 1.556 m²)",
+        "bodyText": "GrundstückeGrundstücke anzeigenGrundstücksübersichtGrundstücke: 332 auf 197 von 205 Blöcken · 363.272 m² Grundstücksfläche · 24 reservierte Einrichtungen · Signatur parcel-9ceb233e (parcel-plan-1.1) · Gebäude: 270 auf 270 bebaubaren Grundstücken · 58.671 m² Baufläche · Signatur build-c44ea260 (building-plan-1.2)Innenstadtgrundstück151Gewerbegrundstück41Wohngrundstück39Einfamilienhausgrundstück19Hafen- und Logistikgrundstück1Parkgrundstück18Grünfläche26Stadtplatz1Infrastrukturgrundstück13Gemeinbedarfsgrundstück14Einzelhandelsgrundstück7Verkehrsgrundstück2Reservierte Einrichtungen: Logistikzentrum Zechenviertel (Logistikzentrum, 8.916 m²) · Einkaufszentrum Kontorviertel (Einkaufszentrum, 4.032 m²) · Klinikum Altstadt (Krankenhaus, 5.274 m²) · Klinikum Einkaufsmeile (Krankenhaus, 4.069 m²) · Rathaus (Verwaltung, 3.060 m²) · Schule Westpark-Siedlung (Schule, 3.938 m²) · Hauptbahnhof (Bahnhof, 3.931 m²) · Bahnhof Kernstadt (Bahnhof, 3.159 m²) · Universität Lindenviertel (Universität, 4.078 m²) · Bezirksverwaltung Kernstadt (Verwaltung, 3.005 m²) · Schule Ruhrtalviertel (Schule, 4.049 m²) · Schule Messeviertel (Schule, 3.067 m²) · Supermarkt Messeviertel (Supermarkt, 2.763 m²) · Schule Lindenviertel (Schule, 3.187 m²) · Supermarkt Lindenviertel (Supermarkt, 3.144 m²) · Schule Einkaufsmeile (Schule, 2.982 m²) · Schule Kontorviertel (Schule, 2.744 m²) · Supermarkt Einkaufsmeile (Supermarkt, 1.394 m²) · Supermarkt Westpark-Siedlung (Supermarkt, 1.659 m²) · Supermarkt Kontorviertel (Supermarkt, 1.974 m²) · Supermarkt Ruhrtalviertel (Supermarkt, 2.221 m²) · Kindergarten Westpark-Siedlung (Kindergarten, 1.494 m²) · Kindergarten Lindenviertel (Kindergarten, 1.256 m²) · Kindergarten Ruhrtalviertel (Kindergarten, 1.556 m²)",
         "thick": true
       },
       "stadt": {
@@ -921,8 +937,8 @@
             "y": 1.4,
             "z": 84.84230895100914
           },
-          "distance": 1931.134916049354,
-          "polar": 0.5233263535293613,
+          "distance": 1930.4745808236248,
+          "polar": 0.5235456779528279,
           "cutaway": false,
           "layerSwitches": 0,
           "lastSwitchTime": null,
@@ -1133,8 +1149,8 @@
           "mapSize": 1500,
           "sizeLabel": "1500 × 1500 m",
           "seed": 4242,
-          "cityVersion": "1.1.0",
-          "cityReleaseId": "ruhrcity-citygen-1.1.0",
+          "cityVersion": "1.2.0",
+          "cityReleaseId": "ruhrcity-citygen-1.2.0",
           "params": {
             "mapSize": 1500,
             "seed": 4242,
@@ -1156,15 +1172,41 @@
         "signature": "city-135d0a47",
         "mapGeneration": 2,
         "mapSwitches": 1,
-        "cityVersion": "1.1.0",
-        "cityReleaseId": "ruhrcity-citygen-1.1.0",
-        "cityReleaseDate": "2026-12-30",
+        "cityVersion": "1.2.0",
+        "cityReleaseId": "ruhrcity-citygen-1.2.0",
+        "cityReleaseDate": "2026-12-31",
         "parcelPlan": {
           "version": "parcel-plan-1.1",
           "signature": "parcel-bd878202",
           "parcels": 273,
           "blocksWithParcels": 180,
           "facilities": 20
+        },
+        "buildingPlan": {
+          "version": "building-plan-1.2",
+          "signature": "build-f5c45526",
+          "buildings": 197,
+          "builtParcels": 197,
+          "buildableParcels": 202,
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 1,
+            "school": 4,
+            "kindergarten": 2,
+            "station": 2,
+            "administration": 2
+          },
+          "byType": {
+            "singleFamilyHouse": 16,
+            "apartmentHouse": 20,
+            "apartmentBlock": 25,
+            "officeBuilding": 39,
+            "shop": 59,
+            "supermarket": 5,
+            "industrialHall": 11,
+            "warehouse": 10,
+            "publicBuilding": 12
+          }
         }
       },
       "beforeFocus": {
@@ -1216,7 +1258,7 @@
       "seedInput": "4242",
       "mapSeedInput": "4242",
       "mapVariantSelect": "gardenCity",
-      "mapStatus": "Gartenstadt · 1500 m · Seed 4242 · Dichte 0.46 · 8 Viertel · 520 Gebaeude · Ø 11 m · 5 Hauptachsen · 16 Nebenachsen · Frei 30% · Infrastruktur 7%\n688 Strassen · 3773 Spuren · 378 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-135d0a47",
+      "mapStatus": "Gartenstadt · 1500 m · Seed 4242 · Dichte 0.46 · 8 Viertel · 520 Gebaeude · Ø 11 m · 5 Hauptachsen · 16 Nebenachsen · Frei 30% · Infrastruktur 7%\n688 Strassen · 3773 Spuren · 378 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-135d0a47\nGebäude (CityGen 1.2): 197 auf 197 von 202 bebaubaren Grundstücken (5 ohne passende Form) · Einfamilienhaus 16, Mehrfamilienhaus 20, Wohnblock 25, Bürogebäude 39, Geschäft 59, Supermarkt 5, Industriehalle 11, Lagerhalle 10, Öffentliches Gebäude 12 · Signatur build-f5c45526 (building-plan-1.2)",
       "driving": true,
       "player": {
         "playing": true,
@@ -1265,9 +1307,9 @@
         "signature": "city-92754430",
         "generation": 3,
         "switches": 2,
-        "cityVersion": "1.1.0",
-        "cityReleaseId": "ruhrcity-citygen-1.1.0",
-        "cityReleaseDate": "2026-12-30"
+        "cityVersion": "1.2.0",
+        "cityReleaseId": "ruhrcity-citygen-1.2.0",
+        "cityReleaseDate": "2026-12-31"
       },
       "citySeed": 90311,
       "mapSize": 2200,
@@ -1277,7 +1319,7 @@
       "cityRoads": 1240,
       "parkingTotal": 46,
       "graphLanes": 6971,
-      "mapStatus": "Industrie- und Hafenstadt · 2200 m · Seed 90311 · Dichte 0.58 · 9 Viertel · 650 Gebaeude · Ø 16 m · 7 Hauptachsen · 24 Nebenachsen · Frei 16% · Infrastruktur 20%\n1240 Strassen · 6971 Spuren · 748 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-92754430",
+      "mapStatus": "Industrie- und Hafenstadt · 2200 m · Seed 90311 · Dichte 0.58 · 9 Viertel · 650 Gebaeude · Ø 16 m · 7 Hauptachsen · 24 Nebenachsen · Frei 16% · Infrastruktur 20%\n1240 Strassen · 6971 Spuren · 748 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-92754430\nGebäude (CityGen 1.2): 482 auf 482 von 495 bebaubaren Grundstücken (13 ohne passende Form) · Einfamilienhaus 68, Mehrfamilienhaus 114, Wohnblock 110, Bürogebäude 89, Geschäft 64, Supermarkt 4, Industriehalle 7, Lagerhalle 13, Öffentliches Gebäude 13 · Signatur build-1cefcaf2 (building-plan-1.2)",
       "errors": []
     },
     "viewerSeedRestart": {
@@ -1290,9 +1332,9 @@
         "signature": "city-3defe8ee",
         "generation": 4,
         "switches": 3,
-        "cityVersion": "1.1.0",
-        "cityReleaseId": "ruhrcity-citygen-1.1.0",
-        "cityReleaseDate": "2026-12-30"
+        "cityVersion": "1.2.0",
+        "cityReleaseId": "ruhrcity-citygen-1.2.0",
+        "cityReleaseDate": "2026-12-31"
       },
       "oldSig": "city-92754430",
       "newSig": "city-3defe8ee",
@@ -1534,6 +1576,54 @@
             "Kindergarten Birkenau"
           ]
         },
+        "b": {
+          "version": "building-plan-1.2",
+          "signature": "build-29684c3e",
+          "rendered": 85,
+          "count": 85,
+          "builtParcels": 85,
+          "buildableParcels": 88,
+          "unplacedBuildable": 3,
+          "byType": {
+            "singleFamilyHouse": 11,
+            "apartmentHouse": 9,
+            "apartmentBlock": 15,
+            "officeBuilding": 12,
+            "shop": 12,
+            "supermarket": 4,
+            "industrialHall": 4,
+            "warehouse": 5,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 55,
+            "lShape": 18,
+            "tShape": 3,
+            "uShape": 7,
+            "courtyard": 0,
+            "campus": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 1,
+            "school": 4,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          },
+          "builtArea": 33676.91,
+          "gfa": 99659.69,
+          "withParking": 31,
+          "withDriveway": 48,
+          "withCourtyard": 7,
+          "parkingSpaces": 473,
+          "gabledRoofs": 15,
+          "nonRectangular": 30,
+          "meshName": "placed-buildings",
+          "visible": false,
+          "buildingsHidden": true,
+          "triangles": 5382
+        },
         "cam": {
           "layer": 0,
           "target": {
@@ -1541,8 +1631,8 @@
             "y": 1.4,
             "z": -57.49613632608092
           },
-          "distance": 1597.232368983478,
-          "polar": 0.3186280617407907,
+          "distance": 1585.1400071438015,
+          "polar": 0.32852181233688954,
           "cutaway": false,
           "layerSwitches": 0,
           "lastSwitchTime": null,
@@ -1630,12 +1720,12 @@
         "cam": {
           "layer": 0,
           "target": {
-            "x": 143.28860546373923,
+            "x": 143.29962703265593,
             "y": 1.4,
-            "z": -279.3126733310197
+            "z": -279.32400678731307
           },
-          "distance": 391.81146075751775,
-          "polar": 0.8534482494495261,
+          "distance": 403.1659781884531,
+          "polar": 0.8531795034748295,
           "cutaway": false,
           "layerSwitches": 0,
           "lastSwitchTime": null,
@@ -2030,41 +2120,162 @@
         "legendRows": 13
       },
       "errors": []
+    },
+    "buildings": {
+      "b": {
+        "version": "building-plan-1.2",
+        "signature": "build-29684c3e",
+        "rendered": 85,
+        "count": 85,
+        "builtParcels": 85,
+        "buildableParcels": 88,
+        "unplacedBuildable": 3,
+        "byType": {
+          "singleFamilyHouse": 11,
+          "apartmentHouse": 9,
+          "apartmentBlock": 15,
+          "officeBuilding": 12,
+          "shop": 12,
+          "supermarket": 4,
+          "industrialHall": 4,
+          "warehouse": 5,
+          "publicBuilding": 13
+        },
+        "byShape": {
+          "rect": 55,
+          "lShape": 18,
+          "tShape": 3,
+          "uShape": 7,
+          "courtyard": 0,
+          "campus": 2
+        },
+        "publicBuildings": {
+          "university": 1,
+          "hospital": 1,
+          "school": 4,
+          "kindergarten": 3,
+          "station": 2,
+          "administration": 2
+        },
+        "builtArea": 33676.91,
+        "gfa": 99659.69,
+        "withParking": 31,
+        "withDriveway": 48,
+        "withCourtyard": 7,
+        "parkingSpaces": 473,
+        "gabledRoofs": 15,
+        "nonRectangular": 30,
+        "meshName": "placed-buildings",
+        "visible": true,
+        "buildingsHidden": false,
+        "triangles": 5382
+      },
+      "info": {
+        "selection": {
+          "kind": "organic",
+          "mapId": "organic-city",
+          "name": "Gartenstadt",
+          "variant": "gardenCity",
+          "mapSize": 1500,
+          "sizeLabel": "1500 × 1500 m",
+          "seed": 42017,
+          "cityVersion": "1.2.0",
+          "cityReleaseId": "ruhrcity-citygen-1.2.0",
+          "params": {
+            "mapSize": 1500,
+            "seed": 42017,
+            "roadDensity": 0.46,
+            "districtCount": 8,
+            "buildingCount": 520,
+            "averageBuildingHeight": 11,
+            "mainRoads": 5,
+            "sideRoads": 16,
+            "openSpaceShare": 0.3,
+            "infrastructureShare": 0.07
+          }
+        },
+        "name": "Gartenstadt",
+        "variant": "gardenCity",
+        "mapSize": 1500,
+        "seed": 42017,
+        "widthMode": "legacy",
+        "signature": "city-f7d9d015",
+        "mapGeneration": 2,
+        "mapSwitches": 1,
+        "cityVersion": "1.2.0",
+        "cityReleaseId": "ruhrcity-citygen-1.2.0",
+        "cityReleaseDate": "2026-12-31",
+        "parcelPlan": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-ce56a978",
+          "parcels": 128,
+          "blocksWithParcels": 103,
+          "facilities": 20
+        },
+        "buildingPlan": {
+          "version": "building-plan-1.2",
+          "signature": "build-29684c3e",
+          "buildings": 85,
+          "builtParcels": 85,
+          "buildableParcels": 88,
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 1,
+            "school": 4,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          },
+          "byType": {
+            "singleFamilyHouse": 11,
+            "apartmentHouse": 9,
+            "apartmentBlock": 15,
+            "officeBuilding": 12,
+            "shop": 12,
+            "supermarket": 4,
+            "industrialHall": 4,
+            "warehouse": 5,
+            "publicBuilding": 13
+          }
+        }
+      },
+      "mapText": "Stadtversion 1.2.0 · Gartenstadt · Seed 42017 · 0:16 · 2234 Spuren · 2908 Graphkanten · FPS 18 Gartenstadt · 1500 m · Seed 42017 · Dichte 0.46 · 8 Viertel · 520 Gebaeude · Ø 11 m · 5 Hauptachsen · 16 Nebenachsen · Frei 30% · Infrastruktur 7%\n445 Strassen · 2234 Spuren · 217 Kreuzungen · 2 Parkhaeuser/Tiefgaragen (46 Plaetze) · Signatur city-f7d9d015\nGebäude (CityGen 1.2): 85 auf 85 von 88 bebaubaren Grundstücken (3 ohne passende Form) · Einfamilienhaus 11, Mehrfamilienhaus 9, Wohnblock 15, Bürogebäude 12, Geschäft 12, Supermarkt 4, Industriehalle 4, Lagerhalle 5, Öffentliches Gebäude 13 · Signatur build-29684c3e (building-plan-1.2) Grundstücke: 128 auf 103 von 107 Blöcken · 244.595 m² Grundstücksfläche · 20 reservierte Einrichtungen · Signatur parcel-ce56a978 (parcel-plan-1.1) · Gebäude: 85 auf 85 bebaubaren Grundstücken · 33.677 m² Baufläche · Signatur build-29684c3e (building-plan-1.2)",
+      "errors": []
     }
   },
   "measurements": {
     "browser100": {
       "vehicles": 100,
-      "fps": 3.7,
-      "stepMsAvg": 8.980000001192092,
-      "stepMsMax": 25.30000001192093,
+      "fps": 3.8,
+      "stepMsAvg": 8.180000001192093,
+      "stepMsMax": 26.100000023841858,
       "renderCalls": 41,
-      "triangles": 721810
+      "triangles": 730740
     },
     "browser500": {
       "vehicles": 500,
       "target": 500,
       "fps": 2.1,
-      "frameMsAvg": 669.05,
-      "frameMsMax": 2624.6,
-      "stepMsAvg": 31.08636364340782,
-      "stepMsMax": 70.40000003576279,
+      "frameMsAvg": 718.71,
+      "frameMsMax": 2470.3,
+      "stepMsAvg": 26.31249999627471,
+      "stepMsMax": 60.10000002384186,
       "render": {
         "calls": 212,
-        "triangles": 1331050
+        "triangles": 1368130
       },
       "lodCounts": {
         "near": 2,
-        "mid": 48,
+        "mid": 47,
         "far": 104,
-        "hidden": 346
+        "hidden": 347
       },
-      "heapMb": 427.02,
+      "heapMb": 479.14,
       "search": "?vehicles=500&layer=auto&follow=1&play=1&debug=1&debugLayers=roads%2Clanes%2Cintersections%2Ctraffic%2Csignals%2Cparking&debugFocus=vehicle%3Aveh-1&map=organic&variant=industryHub&seed=555",
       "errors": []
     }
   },
   "errors": [],
-  "startedAt": "2026-12-31T10:03:18.140Z",
-  "finishedAt": "2026-12-31T10:05:46.918Z"
+  "startedAt": "2026-12-31T11:30:07.790Z",
+  "finishedAt": "2026-12-31T11:33:07.568Z"
 }

@@ -386,6 +386,10 @@ export function installMapMenu(ctx, root = document) {
             ? '\n' + preview.parcelStats.parcels + ' Grundstuecke auf ' + preview.parcelStats.blocksWithParcels + ' von ' + preview.parcelStats.blocks + ' Bloecken · ' +
               preview.parcelStats.facilities + ' reservierte Einrichtungsgrundstuecke · Grundstuecksplan ' + preview.parcelStats.version + ' (' + preview.parcelStats.signature + ')'
             : '') +
+          (preview.buildingStats
+            ? '\n' + preview.buildingStats.buildings + ' Gebaeude auf ' + preview.buildingStats.builtParcels + ' von ' + preview.buildingStats.buildableParcels + ' bebaubaren Grundstuecken · ' +
+              Math.round(preview.buildingStats.builtArea).toLocaleString('de-DE') + ' m² Bauflaeche · Gebaeudeplan ' + preview.buildingStats.version + ' (' + preview.buildingStats.signature + ')'
+            : '') +
           '\n' + describeMapSelection(selection)
       } else if (!isOrganic) {
         statsEl.textContent = 'Legacy-Grid: 302 × 302 m · 38-m-Raster · bestehendes Strassennetz mit Fuss- und Fahrspiel · ' +
@@ -399,7 +403,8 @@ export function installMapMenu(ctx, root = document) {
         noteEl.textContent = preview.kind === MAP_KINDS.LEGACY
           ? 'Schematische Vorschau · 38-m-Raster · 302 × 302 m'
           : 'Stadtversion ' + CITY_GENERATION_VERSION + ' · spielbare 3D-Stadt (Selbst fahren) mit Live-Verkehr · Vorschau aus dem erzeugten Strassennetz · ' + preview.stats.roads + ' Strassen · ' + preview.stats.intersections + ' Kreuzungen · ' + preview.garages.length + ' Parkhaeuser' +
-            (preview.parcelStats ? ' · ' + preview.parcelStats.parcels + ' Grundstuecke' : '')
+            (preview.parcelStats ? ' · ' + preview.parcelStats.parcels + ' Grundstuecke' : '') +
+            (preview.buildingStats ? ' · ' + preview.buildingStats.buildings + ' Gebaeude' : '')
       } else {
         noteEl.textContent = ''
       }

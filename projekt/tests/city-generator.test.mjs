@@ -100,14 +100,16 @@ test('Generierungsreihenfolge: zehn Schritte in fester Reihenfolge, Netz gueltig
   assert.match(describeCity(city), /Organische Stadt/)
   assert.match(city.signature, /^city-[0-9a-f]{8}$/)
   assert.equal(city.signature, computeCitySignature(city))
-  // Schritte 1-5 stammen aus dem Strassennetz, Schritt 6 aus der Blockableitung usw.
-  assert.match(city.generationSteps[0].summary, /Radialspalten/)
-  assert.match(city.generationSteps[4].summary, /gueltig/)
-  assert.match(city.generationSteps[5].summary, /Blöcke/)
-  assert.match(city.generationSteps[6].summary, /Viertel/)
-  assert.match(city.generationSteps[7].summary, /Gebäude platziert/)
-  assert.match(city.generationSteps[8].summary, /Freiflächen/)
-  assert.match(city.generationSteps[9].summary, /Bäume/)
+  // Pipeline 2B: Struktur/Viertel -> Strassennetz -> Validierung -> Bloecke -> Gebaeude -> Freianlagen/Deko.
+  const stepSummary = Object.fromEntries(city.generationSteps.map(s => [s.key, s.summary]))
+  assert.match(stepSummary.structure, /Kerne|Wachstumszonen|Stadtkontur/)
+  assert.match(stepSummary.districts, /Viertel/)
+  assert.match(stepSummary.intersections, /Kreuzungen/)
+  assert.match(stepSummary.validation, /gueltig/)
+  assert.match(stepSummary.blocks, /Blöcke/)
+  assert.match(stepSummary.buildings, /Gebäude platziert/)
+  assert.match(stepSummary.sites, /Freiflächen/)
+  assert.match(stepSummary.decorations, /Bäume/)
   // Kennzahlen stimmen mit den Datenlisten ueberein
   const s = city.stats
   assert.equal(s.blocks, city.blocks.length)
@@ -176,9 +178,9 @@ test('Mindestens zwei Stadtvarianten nutzen denselben Generator und unterscheide
     assert.ok(city.generationSteps.every(s => s.status === 'ok'))
     assert.equal(city.buildings.length, city.params.buildingCount)
     assert.equal(city.districts.length, city.params.districtCount)
-    for (const type of ['downtown', 'residential', 'commercial', 'industrial', 'park']) {
-      assert.ok(city.districts.some(d => d.type === type), variant.key + ': Vierteltyp fehlt: ' + type)
-    }
+    const districtTypes = new Set(city.districts.map(d => d.type))
+    assert.ok(districtTypes.size >= 2, variant.key + ': zu wenige Vierteltypen')
+    assert.ok(districtTypes.has('downtown') && districtTypes.has('residential'), variant.key + ': Kern- und Wohnviertel erwartet')
     assert.ok(city.stats.openSpaceShare >= city.params.openSpaceShare - 0.005, variant.key + ': Freiflaechenanteil zu klein')
     assert.ok(city.stats.infrastructureShare >= city.params.infrastructureShare - 0.002, variant.key + ': Infrastrukturanteil zu klein')
     assert.ok(city.stats.averageBuildingHeightActual >= city.params.averageBuildingHeight * 0.97 &&
@@ -187,6 +189,10 @@ test('Mindestens zwei Stadtvarianten nutzen denselben Generator und unterscheide
     assert.ok(city.buildings.some(b => b.districtType === 'downtown'), variant.key + ': Innenstadt ohne Gebaeude')
     assert.ok(city.buildings.some(b => b.districtType === 'residential'), variant.key + ': Wohngebiet ohne Gebaeude')
     assert.ok(city.buildings.some(b => b.districtType === 'commercial'), variant.key + ': Geschaeftsviertel ohne Gebaeude')
+  }
+  const allDistrictTypes = new Set(cities.flatMap(c => c.districts.map(d => d.type)))
+  for (const type of ['downtown', 'residential', 'commercial', 'industrial', 'park']) {
+    assert.ok(allDistrictTypes.has(type), 'Vierteltyp fehlt in der Sammlung: ' + type)
   }
   const metropolis = cities.find(c => c.variant === 'metropolis')
   const garden = cities.find(c => c.variant === 'gardenCity')

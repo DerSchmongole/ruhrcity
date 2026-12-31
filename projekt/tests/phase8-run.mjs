@@ -6,6 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { generateCity } from '../RuhrCity/src/city/city-generator.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const testsDir = path.join(root, 'tests')
@@ -56,8 +57,14 @@ const totalT0 = performance.now()
 
 // 1) Vollstaendige Node-Testsuite
 const suiteT0 = performance.now()
-const suiteRes = spawnSync(process.execPath, ['--test', ...testFiles], {
-  cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000,
+// Die Testdateien laufen parallel, aber hoechstens sechs gleichzeitig: Die
+// schweren Stadttests sollen nicht um CPU-Zeit konkurrieren, damit die
+// bestehenden Laufzeitpruefungen die Generatorleistung messen und nicht die
+// Maschinenauslastung.
+const testConcurrency = Math.max(1, Math.min(6, os.availableParallelism?.() || 4))
+const suiteArgs = ['--test', '--test-concurrency=' + testConcurrency, ...testFiles]
+const suiteRes = spawnSync(process.execPath, suiteArgs, {
+  cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 1200000,
   env: { ...process.env, NO_COLOR: '1' },
 })
 const suiteWallMs = +(performance.now() - suiteT0).toFixed(1)
@@ -65,7 +72,7 @@ const suiteParsed = parseSpec(suiteRes.stdout)
 const suiteFailedTests = suiteParsed.tests.filter(t => t.status === 'failed').map(t => t.name)
 const suiteExitCode = suiteRes.status
 const nodeSuite = {
-  command: 'node --test ' + testFiles.join(' '),
+  command: 'node --test --test-concurrency=' + testConcurrency + ' ' + testFiles.join(' '),
   fileCount: testFiles.length,
   files: testFiles,
   exitCode: suiteExitCode,
@@ -90,7 +97,7 @@ console.log('[Suite] ' + nodeSuite.passed + '/' + nodeSuite.total + ' bestanden,
 // 2) Reproduzierbarkeit: Integrationssuite ein zweites Mal mit denselben Seeds.
 const reproT0 = performance.now()
 const reproRes = spawnSync(process.execPath, ['--test', integrationFile], {
-  cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 90000,
+  cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 300000,
   env: { ...process.env, NO_COLOR: '1' },
 })
 const reproWallMs = +(performance.now() - reproT0).toFixed(1)
@@ -142,7 +149,7 @@ if (fs.existsSync(chromiumPath)) {
   if (fs.existsSync(libDir) || fs.existsSync(libDir2)) env.LD_LIBRARY_PATH = [libDir, libDir2, process.env.LD_LIBRARY_PATH || ''].filter(Boolean).join(':')
   if (fs.existsSync('/tmp/sysroot/fonts.conf')) env.FONTCONFIG_FILE = '/tmp/sysroot/fonts.conf'
   const bRes = spawnSync(process.execPath, ['tests/phase8-browser-smoke.mjs'], {
-    cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 150000, env,
+    cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 300000, env,
   })
   const bWall = +(performance.now() - browserT0).toFixed(1)
   let report = null
@@ -212,11 +219,14 @@ console.log('[Browser-Smoke] ' + (browserSmoke.ok ? 'ok' : 'FEHLGESCHLAGEN') + (
 
 // 4) Benchmark-Bericht (separat erzeugt) referenzieren.
 let benchmark = { available: false, path: 'docs/reports/phase8-benchmark.json' }
+const benchmarkCitySignature = generateCity({ variant: 'metropolis', seed: 71023 }).signature
 if (fs.existsSync(benchmarkPath)) {
   try {
     const b = JSON.parse(fs.readFileSync(benchmarkPath, 'utf8'))
+    const signatureMatches = b.city?.signature === benchmarkCitySignature
     benchmark = {
-      available: true, path: 'docs/reports/phase8-benchmark.json', ok: !!b.ok, generatedAt: b.generatedAt,
+      available: true, path: 'docs/reports/phase8-benchmark.json', ok: !!b.ok && signatureMatches, generatedAt: b.generatedAt,
+      signatureMatches, expectedCitySignature: benchmarkCitySignature,
       city: b.city, seeds: b.seeds,
       loads: (b.loads?.results || []).map(r => ({
         vehicles: r.vehicles, stepMsAvg: r.stepMsAvg, stepMsP95: r.stepMsP95, stepMsMax: r.stepMsMax,
@@ -242,7 +252,7 @@ if (nodeSuite.exitCode !== 0) failures.push('Node-Testsuite exit ' + nodeSuite.e
 if (nodeSuite.failureDetails) failures.push(nodeSuite.failureDetails)
 if (!reproducibility.ok) failures.push('Reproduzierbarkeit: ' + reproMismatches.join('; '))
 if (!browserSmoke.ok) failures.push('Browser-Smoke: ' + (browserSmoke.skipped ? browserSmoke.reason : (browserSmoke.spawnFailure || JSON.stringify(browserSmoke.errors || []))))
-if (!benchmark.available || !benchmark.ok) failures.push('Benchmark: ' + (!benchmark.available ? 'Bericht fehlt' : 'nicht ok'))
+if (!benchmark.available || !benchmark.ok) failures.push('Benchmark: ' + (!benchmark.available ? 'Bericht fehlt' : (!benchmark.signatureMatches ? 'veraltete Stadtsignatur ' + benchmark.city?.signature + ' statt ' + benchmark.expectedCitySignature : 'nicht ok')))
 const ok = failures.length === 0
 const totalMs = +(performance.now() - totalT0).toFixed(1)
 const report = {

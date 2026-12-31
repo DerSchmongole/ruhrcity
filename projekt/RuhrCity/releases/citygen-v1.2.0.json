@@ -1,0 +1,1723 @@
+{
+  "schema": "ruhrcity.citygen.release/1",
+  "id": "ruhrcity-citygen-1.2.0",
+  "version": "1.2.0",
+  "releasedAt": "2026-12-31",
+  "base": "CityGen 1.0.0 (Phase 2C-3 WP2-2G-7H, G1 Variante A) + organische Grundstuecks- und Bauflaechengenerierung (Parcel-Plan 1.1) + organische Gebaeudeplatzierung und Stadtbebauung (Building-Plan 1.2)",
+  "supersedes": "ruhrcity-citygen-1.1.0",
+  "description": "Versionierte, organisch generierte Stadt fuer RuhrCity mit organischer Grundstuecks- und Bauflaechengenerierung (CityGen 1.1) und organischer Gebaeudeplatzierung und Stadtbebauung (CityGen 1.2). Die vier benannten Staedte entstehen unveraendert aus der Stadtgenerierung 1.0.0 (Strassen, Bloecke, Altgebaeude, Kennzahlen und Stadtsignaturen bleiben gleich); der Grundstuecksplan 1.1 bleibt ebenfalls unveraendert. CityGen 1.2 ist eine additive, reine Planungsschicht (city.buildingPlan): Jedes bebaubare Grundstueck erhaelt hoechstens ein Gebaeude, dessen Baukoerper (parts) und aeussere Huelle (footprint) vollstaendig innerhalb des Grundstuecks und des Baufensters liegen und weder Strassen noch Nachbargrundstuecke noch andere Gebaeude ueberlappen. Es gibt neun Gebaeudetypen (Einfamilienhaus, Mehrfamilienhaus, Wohnblock, Buerogebaeude, Geschaeft, Supermarkt, Industriehalle, Lagerhalle, oeffentliches Gebaeude) in sechs Formarten (Rechteck, L, T, U, Innenhof, Campus) mit zonengerechten Groessen, Hoehen und Dichten, Orientierung an Strasse und Grundstuecksgrenzen, Vor-/Seiten-/Hinterabstaenden, Innenhoefen, Parkflaechen und Zufahrten. Grossstadt-Einrichtungen (Universitaet, Krankenhaus, Schule, Kindergarten, Bahnhof, Verwaltung) sowie Supermarkt, Einkaufszentrum, Logistikzentrum und Industriepark werden gezielt auf ausreichend grossen Grundstuecken mit eigenem Gebaeude platziert. Die 3D-Ansicht zeigt die platzierten Gebaeude mit Fassaden, Fensterbaendern und Daechern; die Grundstuecksuebersicht blended sie weiter aus. Langfristziel 100.000-250.000 Einwohner: Die vier Staedte erreichen mit den heutigen Stadtgroessen und Dichtevorgaben zusammen ein Flaechenpotenzial von rund 13.000 Einwohnern; das Fernziel braucht groessere Staedte und/oder hoehere Dichte und ist nicht Teil dieser Version.",
+  "entryPoints": {
+    "menu": "RuhrCity.html",
+    "viewer": "traffic-sim.html",
+    "legacy": "RuhrCity.html (Legacy-Grid, unveraendert auswaehlbar)",
+    "startFlow": "RuhrCity.html: Hauptmenue (Singleplayer / Multiplayer / Einstellungen) -> Stadt waehlen (Standard: Organische Stadt 1.2.0) -> Spiel starten",
+    "viewerQueryExample": "traffic-sim.html?vehicles=100&map=organic&variant=metropolis&seed=71023&layer=auto&follow=1&play=1",
+    "parcelOverviewQuery": "traffic-sim.html?map=organic&variant=metropolis&seed=71023&parcelView=1",
+    "parcelsHiddenQuery": "traffic-sim.html?map=organic&variant=metropolis&seed=71023&parcels=0"
+  },
+  "viewerFeatures": [
+    "Startbildschirm in drei Schritten: Hauptmenue (Singleplayer / Multiplayer / Einstellungen), Stadt waehlen mit 2D-Vorschau aus demselben Generator wie die 3D-Ansicht, Einstellungen (Grafikqualitaet, Grafikstil, Ton)",
+    "Organische Stadt 1.2.0 ist beim frischen Start vorgewaehlt; Legacy-Grid bleibt unveraendert waehlbar; Multiplayer bleibt dem Legacy-Grid vorbehalten (Hinweis im Startmenue)",
+    "3D-Stadtansicht mit Strassen, platzierten Gebaeuden (CityGen 1.2), Ampeln, Parkhaeusern, Ebenen und Live-Verkehr",
+    "Platzierte Gebaeude in der 3D-Ansicht: neun Gebaeudetypen, Formen (Rechteck, L, T, U, Innenhof, Campus), zonengerechte Geschosshoehen, Fassaden- und Fensterbaender, Giebeldächer bzw. Flachdaecher, Parkflaechen, Zufahrten und Innenhoefe; die Kollision im Fahrmodus nutzt die einzelnen Baukoerper der Gebaeude (src/traffic/drive-model.js unveraendert)",
+    "Spielbarer Fahrmodus Selbst fahren (play=1): eigenes Fahrzeug mit W/A/S/D, Leertaste Handbremse, R zuruecksetzen, Esc beenden; Verfolgerkamera, HUD und Kollision mit Gebaeuden, Parkhaeusern und KI-Fahrzeugen",
+    "Button Stadtuebersicht: ganze Stadt von schraeg oben mit sichtbaren Gebaeuden, unabhaengig vom Fokusfahrzeug (erhalten)",
+    "Grundstuecke direkt in der 3D-Ansicht: farbige Grundstuecksflaechen (Flaechenart), duenne Grenzlinien; Umschalter Grundstuecke anzeigen (parcels=0 blendet aus)",
+    "Button Grundstuecksuebersicht (parcelView=1): ganze Stadt steil von oben, Gebaeude ausgeblendet, kraeftige Grundstuecksflaechen und -grenzen, zusaetzlich Baufenster (mogliche Gebaeudeflaechen) und Einrichtungsnamen; Legende der Flaechenarten und Liste der reservierten Einrichtungen im Panel",
+    "Varianten-, Seed- und Parameterwechsel direkt in der 3D-Ansicht (Karte laden / Neu starten); der Fahrmodus bleibt dabei aktiv; neuer Seed erzeugt einen neuen Grundstuecks- und Gebaeudeplan",
+    "Vorschau im Startmenue zeigt Grundstuecks- und Gebaeudekennzahlen (Anzahl Gebaeude, Typen, bebaute Grundstuecke, Gebaeudeplan-Version und -Signatur)",
+    "Anzeige der Stadtversion 1.2.0, des Grundstuecksplans (parcel-plan-1.1) und des Gebaeudeplans (building-plan-1.2) in Menue, Panel, Diagnose-API und URL-Parametern (map/variant/seed/play/parcelView/parcels)"
+  ],
+  "cityVersion": {
+    "id": "ruhrcity-citygen-1.2.0",
+    "version": "1.2.0",
+    "releaseDate": "2026-12-31",
+    "module": "src/releases/city-release.js",
+    "manifest": "releases/citygen-v1.2.0.json",
+    "history": [
+      {
+        "version": "1.0.0",
+        "id": "ruhrcity-citygen-1.0.0",
+        "manifest": "releases/citygen-v1.0.0.json"
+      },
+      {
+        "version": "1.1.0",
+        "id": "ruhrcity-citygen-1.1.0",
+        "manifest": "releases/citygen-v1.1.0.json"
+      }
+    ],
+    "parcelPlan": {
+      "id": "ruhrcity-parcels-1.1",
+      "version": "parcel-plan-1.1",
+      "module": "src/parcels/parcel-generator.js"
+    },
+    "buildingPlan": {
+      "id": "ruhrcity-buildings-1.2",
+      "version": "building-plan-1.2",
+      "module": "src/buildings/building-generator.js"
+    }
+  },
+  "files": {
+    "generator": {
+      "src/city/city-generator.js": {
+        "sha256": "2cd739cfb0add02ac43cc51cab1a37546e064fa88bc39a21f7352d83ffe324ad",
+        "bytes": 40924
+      },
+      "src/city/city-parameters.js": {
+        "sha256": "d0863236519f11cfebfccdc5bf14fd0d54a9b97c4d91132c8b48185144459b10",
+        "bytes": 5914
+      },
+      "src/city/organic-road-generator.js": {
+        "sha256": "392a9fab997f3e1560f8da5ee145e2e13f3fd262dc31f810eae913217242bf95",
+        "bytes": 203495
+      },
+      "src/parcels/parcel-generator.js": {
+        "sha256": "569e96e255f9f9c1eed384aaa348545ae20508d203e46b8999b89683f9e66c17",
+        "bytes": 63437
+      },
+      "src/buildings/building-generator.js": {
+        "sha256": "596c5ac93214b635a4c4ae90c1475bf249f7ec8f7c52a7d71aa8c118403295eb",
+        "bytes": 61065
+      }
+    },
+    "integration": {
+      "src/releases/city-release.js": {
+        "sha256": "4210d3741c38dd33f75939923442d54796d8b5ea9d720cf4c849c351408a5ecf",
+        "bytes": 2135
+      },
+      "src/maps/map-manager.js": {
+        "sha256": "50f0a79276506a1d8c820d13ea416004e6556ecbb655298b9b1b6ac107307142",
+        "bytes": 21789
+      },
+      "src/maps/map-menu-ui.js": {
+        "sha256": "98511b70095e2fcac613ba8d6f95f3160958848ca07dc741c46373add4720229",
+        "bytes": 22848
+      },
+      "src/maps/map-preview.js": {
+        "sha256": "3211e43a99f73ad80e15496099b08c0f4bcbaf4bcde5ea715845833a8d1336c4",
+        "bytes": 3730
+      },
+      "src/traffic/drive-model.js": {
+        "sha256": "3e18f59f4214ccf93a7ef0e5c5c7c9883bd6ea0c5d8ef09de1f1a70369a276de",
+        "bytes": 16745
+      },
+      "src/traffic/traffic-viewer.js": {
+        "sha256": "6110b23899b55919418e3086c86aa87da7834b2fa49ea09e73d7dbc671eab677",
+        "bytes": 146641
+      },
+      "src/traffic/traffic-camera.js": {
+        "sha256": "1230cf3ae50788ec6026637587b3d8f178dca9ac0354439c0cec3e0a7a77910e",
+        "bytes": 10818
+      },
+      "traffic-sim.html": {
+        "sha256": "bcdbaeb05328acb472cd4d31cd4f01845f0b733ecab9091ec1afd3430d56e570",
+        "bytes": 7580
+      }
+    }
+  },
+  "unchangedProtected": {
+    "note": "Legacy-Spielmodule, Fahrzeugphysik (src/traffic/drive-model.js), Server- und Stadtkerndateien wurden fuer diese Veroeffentlichung nicht geaendert; die Hash-Sperren in tests/city-phase2a.test.mjs bleiben gueltig. Stadtgenerierung 1.0.0 und Grundstuecksplan 1.1 haben unveraenderte Datei-Hashes und unveraenderte Signaturen; CityGen 1.2 ist eine additive Planungsschicht (city.buildingPlan), die keine vorhandenen Stadt- oder Grundstuecksfelder aendert.",
+    "ruhrCityHtmlSha256": "34b7a49f712f5bd9dd2f5e76181f042a7e9bc502795c7d5b6194ef34ba5d6000",
+    "cityCoreFilesUnchanged": true,
+    "cityCoreHashesUnchangedFrom": "ruhrcity-citygen-1.0.0",
+    "parcelPlanHashesUnchangedFrom": "ruhrcity-citygen-1.1.0",
+    "driveModelSha256UnchangedFrom": "ruhrcity-citygen-1.1.0"
+  },
+  "generationEnvironments": {
+    "note": "Der Generator ist deterministisch je JavaScript-Engine, aber nicht engine-uebergreifend byteidentisch (unterschiedliche Math.sin/cos-Ergebnisse in V8-Builds). Beide Messreihen sind daher getrennt aufgefuehrt; die Signatur ist ein Engine-Sollwert, kein engine-uebergreifender Schluessel.",
+    "node": {
+      "runtime": "Node.js v24.14.1",
+      "v8": "13.6.233.17-node.44"
+    },
+    "browser": {
+      "runtime": "Chrome 159.0.8154.113 (Headless, SwiftShader)",
+      "v8": "15.9.128.73"
+    }
+  },
+  "parcelPlan": {
+    "version": "parcel-plan-1.1",
+    "id": "ruhrcity-parcels-1.1",
+    "description": "Organische Grundstuecks- und Bauflaechenplanung als additive, reine Schicht auf dem bestehenden Stadtmodell (Stadtgenerierung 1.0.0). Blockkerne werden per Innen-Offset (Gehwegrand + Strassenabstand, Kreuzigungsradien beschnitten) gewonnen, rekursiv entlang der Blockhauptachse mit variabler Neigung und variablen Teilungsverhaeltnissen in organische Parzellen geteilt (jede Parzelle mit direkter Strassenfront und Zufahrt) und Einrichtungsgrundstuecke vorab auf geeigneten Bloecken reserviert. Jede bebaubare Parzelle (regulaer oder Restparzelle) muss ein nutzbares Baufenster haben (mindestens 100 m2 bzw. 30 % der Zonen-Mindestflaeche, Industrie 330 m2, Logistik 600 m2) und eine brauchbare Strassenfront; nicht bebaubare Restkerne werden verworfen und je Block als droppedArea/droppedCells sowie in den Kennzahlen als droppedResidualArea/droppedResidualCells ausgewiesen. Die Parzelle (Grundstuecksflaeche) ist strikt getrennt vom Baufenster (Envelope, Innenabstand 1,5 m, Fallback 0,99 m) und von spaeteren Gebaeuden; die Stadtgenerierung selbst (Strassen, Bloecke, Gebaeude, Signaturen) bleibt unveraendert. Das Arbeitsplatz-Potenzial umfasst Geschaefts- und Einrichtungsgrundstuecke.",
+    "settings": {
+      "streetGap": 0.2,
+      "intersectionGap": 0.6,
+      "envelopeSetback": 1.5,
+      "frontageMinEdge": 2,
+      "minCoreArea": 45,
+      "defaultSidewalk": 1.8,
+      "defaultRoadWidth": 7,
+      "curbLength": 6,
+      "miterLimit": 4,
+      "residualMinEnvelope": 100
+    },
+    "zones": {
+      "downtownCore": {
+        "kind": "downtown",
+        "minArea": 110,
+        "maxArea": 560,
+        "splitMin": 120,
+        "minFrontage": 7,
+        "ratioMin": 0.34,
+        "ratioMax": 0.66,
+        "coverage": 0.85,
+        "storeys": [
+          5,
+          8
+        ],
+        "jitterRad": 0.14,
+        "compactMin": 0.26
+      },
+      "commercial": {
+        "kind": "commercial",
+        "minArea": 180,
+        "maxArea": 950,
+        "splitMin": 190,
+        "minFrontage": 9,
+        "ratioMin": 0.3,
+        "ratioMax": 0.7,
+        "coverage": 0.72,
+        "storeys": [
+          3,
+          5
+        ],
+        "jitterRad": 0.17,
+        "compactMin": 0.24
+      },
+      "residential": {
+        "kind": "residential",
+        "minArea": 240,
+        "maxArea": 1250,
+        "splitMin": 250,
+        "minFrontage": 10,
+        "ratioMin": 0.3,
+        "ratioMax": 0.7,
+        "coverage": 0.5,
+        "storeys": [
+          3,
+          4
+        ],
+        "jitterRad": 0.19,
+        "compactMin": 0.22
+      },
+      "singleFamily": {
+        "kind": "singleFamily",
+        "minArea": 300,
+        "maxArea": 1000,
+        "splitMin": 310,
+        "minFrontage": 12,
+        "ratioMin": 0.32,
+        "ratioMax": 0.68,
+        "coverage": 0.33,
+        "storeys": [
+          2,
+          2
+        ],
+        "jitterRad": 0.21,
+        "compactMin": 0.22
+      },
+      "industrial": {
+        "kind": "industrial",
+        "minArea": 1100,
+        "maxArea": 5200,
+        "splitMin": 850,
+        "minFrontage": 18,
+        "ratioMin": 0.28,
+        "ratioMax": 0.72,
+        "coverage": 0.55,
+        "storeys": [
+          1,
+          2
+        ],
+        "jitterRad": 0.12,
+        "compactMin": 0.2
+      },
+      "logistics": {
+        "kind": "logistics",
+        "minArea": 2000,
+        "maxArea": 9000,
+        "splitMin": 1500,
+        "minFrontage": 24,
+        "ratioMin": 0.28,
+        "ratioMax": 0.72,
+        "coverage": 0.6,
+        "storeys": [
+          1,
+          1
+        ],
+        "jitterRad": 0.1,
+        "compactMin": 0.18
+      }
+    },
+    "kinds": [
+      {
+        "key": "downtown",
+        "label": "Innenstadtgrundstück",
+        "area": "Dichte Innenstadt",
+        "color": "#f472b6"
+      },
+      {
+        "key": "commercial",
+        "label": "Gewerbegrundstück",
+        "area": "Gewerbe- und Mischgebiet",
+        "color": "#60a5fa"
+      },
+      {
+        "key": "residential",
+        "label": "Wohngrundstück",
+        "area": "Wohnviertel",
+        "color": "#4ade80"
+      },
+      {
+        "key": "singleFamily",
+        "label": "Einfamilienhausgrundstück",
+        "area": "Einfamilienhausgebiet",
+        "color": "#bef264"
+      },
+      {
+        "key": "industrial",
+        "label": "Industriegrundstück",
+        "area": "Gewerbe- und Industriegebiet",
+        "color": "#fb923c"
+      },
+      {
+        "key": "logistics",
+        "label": "Hafen- und Logistikgrundstück",
+        "area": "Hafen- und Logistikbereich",
+        "color": "#f59e0b"
+      },
+      {
+        "key": "park",
+        "label": "Parkgrundstück",
+        "area": "Parkanlage",
+        "color": "#22c55e"
+      },
+      {
+        "key": "green",
+        "label": "Grünfläche",
+        "area": "Grünfläche",
+        "color": "#86efac"
+      },
+      {
+        "key": "square",
+        "label": "Stadtplatz",
+        "area": "Öffentlicher Platz",
+        "color": "#fde68a"
+      },
+      {
+        "key": "infrastructure",
+        "label": "Infrastrukturgrundstück",
+        "area": "Technische Infrastruktur",
+        "color": "#94a3b8"
+      },
+      {
+        "key": "civic",
+        "label": "Gemeinbedarfsgrundstück",
+        "area": "Öffentliche und institutionelle Fläche",
+        "color": "#a78bfa"
+      },
+      {
+        "key": "retail",
+        "label": "Einzelhandelsgrundstück",
+        "area": "Großer Einzelhandel",
+        "color": "#e879f9"
+      },
+      {
+        "key": "transport",
+        "label": "Verkehrsgrundstück",
+        "area": "Bahnhof und Verkehrsknoten",
+        "color": "#22d3ee"
+      }
+    ],
+    "facilityTypes": [
+      {
+        "key": "university",
+        "label": "Universität",
+        "kind": "civic",
+        "coverage": 0.45,
+        "storeys": 4
+      },
+      {
+        "key": "hospital",
+        "label": "Krankenhaus",
+        "kind": "civic",
+        "coverage": 0.5,
+        "storeys": 5
+      },
+      {
+        "key": "school",
+        "label": "Schule",
+        "kind": "civic",
+        "coverage": 0.45,
+        "storeys": 3
+      },
+      {
+        "key": "kindergarten",
+        "label": "Kindergarten",
+        "kind": "civic",
+        "coverage": 0.4,
+        "storeys": 1
+      },
+      {
+        "key": "station",
+        "label": "Bahnhof",
+        "kind": "transport",
+        "coverage": 0.6,
+        "storeys": 3
+      },
+      {
+        "key": "supermarket",
+        "label": "Supermarkt",
+        "kind": "retail",
+        "coverage": 0.55,
+        "storeys": 1
+      },
+      {
+        "key": "mall",
+        "label": "Einkaufszentrum",
+        "kind": "retail",
+        "coverage": 0.6,
+        "storeys": 2
+      },
+      {
+        "key": "administration",
+        "label": "Verwaltung",
+        "kind": "civic",
+        "coverage": 0.55,
+        "storeys": 5
+      },
+      {
+        "key": "logisticsHub",
+        "label": "Logistikzentrum",
+        "kind": "logistics",
+        "coverage": 0.55,
+        "storeys": 1
+      },
+      {
+        "key": "industryPark",
+        "label": "Industriepark",
+        "kind": "industrial",
+        "coverage": 0.55,
+        "storeys": 1
+      }
+    ],
+    "determinism": "Je Seed deterministisch: gleicher Seed -> gleiche Parzellen, Einrichtungen und Signatur; verschiedene Seeds -> andere Aufteilung. Signatur je JavaScript-Engine (Node/Chrome) getrennt aufgefuehrt (Gleitkomma in V8-Builds), wie bei der Stadtsignatur."
+  },
+  "cities": [
+    {
+      "key": "standard",
+      "variant": "standard",
+      "name": "Organische Stadt",
+      "seed": 20261218,
+      "params": {
+        "mapSize": 1700,
+        "seed": 20261218,
+        "roadDensity": 0.6,
+        "districtCount": 10,
+        "buildingCount": 850,
+        "averageBuildingHeight": 20,
+        "mainRoads": 6,
+        "sideRoads": 22,
+        "openSpaceShare": 0.16,
+        "infrastructureShare": 0.12
+      },
+      "node": {
+        "signature": "city-eb0ea0bc",
+        "valid": true,
+        "roads": 722,
+        "lanes": 4027,
+        "intersections": 402,
+        "blocks": 199,
+        "buildings": 850,
+        "districts": 10,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-6aef8b2d",
+          "parcels": 250,
+          "blocksWithParcels": 190,
+          "blocksWithoutParcels": 9,
+          "facilities": 30,
+          "totalArea": 514770.75,
+          "envelopeArea": 445857.62,
+          "residents": 3169,
+          "jobs": 9255,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "hospital": 2,
+            "university": 1,
+            "industryPark": 1,
+            "mall": 1,
+            "station": 2,
+            "school": 7,
+            "supermarket": 7,
+            "administration": 2,
+            "kindergarten": 4
+          },
+          "byKind": {
+            "logistics": 11,
+            "civic": 16,
+            "industrial": 15,
+            "park": 9,
+            "infrastructure": 17,
+            "green": 29,
+            "singleFamily": 38,
+            "retail": 8,
+            "transport": 2,
+            "residential": 64,
+            "commercial": 40,
+            "square": 1
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-e178b838",
+          "buildings": 189,
+          "builtParcels": 189,
+          "buildableParcels": 194,
+          "unplaced": 5,
+          "builtArea": 74365.25,
+          "gfa": 170261.18,
+          "withParking": 54,
+          "withDriveway": 100,
+          "withCourtyard": 23,
+          "parkingSpaces": 1072,
+          "gabledRoofs": 64,
+          "nonRectangular": 85,
+          "byType": {
+            "singleFamilyHouse": 38,
+            "apartmentHouse": 47,
+            "apartmentBlock": 18,
+            "officeBuilding": 11,
+            "shop": 24,
+            "supermarket": 7,
+            "industrialHall": 15,
+            "warehouse": 11,
+            "publicBuilding": 18
+          },
+          "byShape": {
+            "rect": 104,
+            "lShape": 58,
+            "tShape": 1,
+            "uShape": 19,
+            "courtyard": 4,
+            "campus": 3
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 7,
+            "kindergarten": 4,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-864fa121",
+        "valid": true,
+        "roads": 722,
+        "lanes": 4031,
+        "intersections": 402,
+        "blocks": 199,
+        "buildings": 850,
+        "districts": 10,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-fe5d6171",
+          "parcels": 258,
+          "blocksWithParcels": 192,
+          "blocksWithoutParcels": 7,
+          "facilities": 30,
+          "totalArea": 515905.21,
+          "envelopeArea": 445879.14,
+          "residents": 3927,
+          "jobs": 9334,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "hospital": 2,
+            "industryPark": 1,
+            "university": 1,
+            "mall": 1,
+            "station": 2,
+            "school": 7,
+            "administration": 2,
+            "supermarket": 7,
+            "kindergarten": 4
+          },
+          "byKind": {
+            "logistics": 9,
+            "civic": 16,
+            "industrial": 13,
+            "infrastructure": 15,
+            "residential": 70,
+            "retail": 8,
+            "park": 8,
+            "green": 31,
+            "singleFamily": 38,
+            "transport": 2,
+            "square": 1,
+            "commercial": 47
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-a9524066",
+          "buildings": 201,
+          "builtParcels": 201,
+          "buildableParcels": 203,
+          "unplaced": 2,
+          "builtArea": 76292.14,
+          "gfa": 194141.22,
+          "withParking": 66,
+          "withDriveway": 108,
+          "withCourtyard": 30,
+          "parkingSpaces": 1166,
+          "gabledRoofs": 66,
+          "nonRectangular": 102,
+          "byType": {
+            "singleFamilyHouse": 38,
+            "apartmentHouse": 52,
+            "apartmentBlock": 26,
+            "officeBuilding": 12,
+            "shop": 26,
+            "supermarket": 7,
+            "industrialHall": 11,
+            "warehouse": 11,
+            "publicBuilding": 18
+          },
+          "byShape": {
+            "rect": 99,
+            "lShape": 64,
+            "tShape": 5,
+            "uShape": 25,
+            "courtyard": 5,
+            "campus": 3
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 7,
+            "kindergarten": 4,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      }
+    },
+    {
+      "key": "metropolis",
+      "variant": "metropolis",
+      "name": "Ruhr-Metropole",
+      "seed": 71023,
+      "params": {
+        "mapSize": 1900,
+        "seed": 71023,
+        "roadDensity": 0.68,
+        "districtCount": 11,
+        "buildingCount": 950,
+        "averageBuildingHeight": 24,
+        "mainRoads": 7,
+        "sideRoads": 26,
+        "openSpaceShare": 0.14,
+        "infrastructureShare": 0.13
+      },
+      "node": {
+        "signature": "city-117b5b9e",
+        "valid": true,
+        "roads": 739,
+        "lanes": 3931,
+        "intersections": 413,
+        "blocks": 205,
+        "buildings": 950,
+        "districts": 11,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-6862f180",
+          "parcels": 327,
+          "blocksWithParcels": 197,
+          "blocksWithoutParcels": 8,
+          "facilities": 24,
+          "totalArea": 370714.11,
+          "envelopeArea": 305920.89,
+          "residents": 2318,
+          "jobs": 18208,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "hospital": 2,
+            "mall": 1,
+            "university": 1,
+            "supermarket": 6,
+            "school": 6,
+            "station": 2,
+            "administration": 2,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "park": 18,
+            "logistics": 1,
+            "infrastructure": 13,
+            "civic": 14,
+            "retail": 7,
+            "downtown": 149,
+            "green": 23,
+            "residential": 39,
+            "transport": 2,
+            "singleFamily": 24,
+            "square": 1,
+            "commercial": 36
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-43d05ae1",
+          "buildings": 266,
+          "builtParcels": 266,
+          "buildableParcels": 272,
+          "unplaced": 6,
+          "builtArea": 58713,
+          "gfa": 243983.44,
+          "withParking": 87,
+          "withDriveway": 141,
+          "withCourtyard": 31,
+          "parkingSpaces": 772,
+          "gabledRoofs": 37,
+          "nonRectangular": 106,
+          "byType": {
+            "singleFamilyHouse": 23,
+            "apartmentHouse": 30,
+            "apartmentBlock": 64,
+            "officeBuilding": 84,
+            "shop": 41,
+            "supermarket": 7,
+            "industrialHall": 0,
+            "warehouse": 1,
+            "publicBuilding": 16
+          },
+          "byShape": {
+            "rect": 160,
+            "lShape": 59,
+            "tShape": 13,
+            "uShape": 27,
+            "courtyard": 4,
+            "campus": 3
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 6,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-b41b5f5f",
+        "valid": true,
+        "roads": 739,
+        "lanes": 3933,
+        "intersections": 413,
+        "blocks": 205,
+        "buildings": 950,
+        "districts": 11,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-9ceb233e",
+          "parcels": 332,
+          "blocksWithParcels": 197,
+          "blocksWithoutParcels": 8,
+          "facilities": 24,
+          "totalArea": 363272.47,
+          "envelopeArea": 298853.57,
+          "residents": 2156,
+          "jobs": 18229,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "mall": 1,
+            "hospital": 2,
+            "administration": 2,
+            "school": 6,
+            "station": 2,
+            "university": 1,
+            "supermarket": 6,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "park": 18,
+            "logistics": 1,
+            "infrastructure": 13,
+            "commercial": 41,
+            "downtown": 151,
+            "retail": 7,
+            "civic": 14,
+            "green": 26,
+            "residential": 39,
+            "transport": 2,
+            "square": 1,
+            "singleFamily": 19
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-c44ea260",
+          "buildings": 270,
+          "builtParcels": 270,
+          "buildableParcels": 274,
+          "unplaced": 4,
+          "builtArea": 58671.34,
+          "gfa": 245824.53,
+          "withParking": 100,
+          "withDriveway": 149,
+          "withCourtyard": 31,
+          "parkingSpaces": 811,
+          "gabledRoofs": 44,
+          "nonRectangular": 107,
+          "byType": {
+            "singleFamilyHouse": 19,
+            "apartmentHouse": 31,
+            "apartmentBlock": 73,
+            "officeBuilding": 82,
+            "shop": 42,
+            "supermarket": 6,
+            "industrialHall": 0,
+            "warehouse": 1,
+            "publicBuilding": 16
+          },
+          "byShape": {
+            "rect": 163,
+            "lShape": 58,
+            "tShape": 15,
+            "uShape": 30,
+            "courtyard": 1,
+            "campus": 3
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 6,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      }
+    },
+    {
+      "key": "gardenCity",
+      "variant": "gardenCity",
+      "name": "Gartenstadt",
+      "seed": 42017,
+      "params": {
+        "mapSize": 1500,
+        "seed": 42017,
+        "roadDensity": 0.46,
+        "districtCount": 8,
+        "buildingCount": 520,
+        "averageBuildingHeight": 11,
+        "mainRoads": 5,
+        "sideRoads": 16,
+        "openSpaceShare": 0.3,
+        "infrastructureShare": 0.07
+      },
+      "node": {
+        "signature": "city-aeb261f0",
+        "valid": true,
+        "roads": 445,
+        "lanes": 2235,
+        "intersections": 217,
+        "blocks": 107,
+        "buildings": 520,
+        "districts": 8,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-f0fdec6a",
+          "parcels": 126,
+          "blocksWithParcels": 103,
+          "blocksWithoutParcels": 4,
+          "facilities": 20,
+          "totalArea": 242833.51,
+          "envelopeArea": 209862.93,
+          "residents": 412,
+          "jobs": 6722,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "hospital": 1,
+            "university": 1,
+            "industryPark": 1,
+            "station": 2,
+            "administration": 2,
+            "school": 4,
+            "supermarket": 4,
+            "mall": 1,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "logistics": 3,
+            "infrastructure": 5,
+            "civic": 11,
+            "park": 23,
+            "square": 1,
+            "industrial": 6,
+            "transport": 2,
+            "singleFamily": 11,
+            "green": 11,
+            "retail": 5,
+            "downtown": 25,
+            "residential": 6,
+            "commercial": 17
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-b8217b94",
+          "buildings": 85,
+          "builtParcels": 85,
+          "buildableParcels": 86,
+          "unplaced": 1,
+          "builtArea": 33472.35,
+          "gfa": 97927.55,
+          "withParking": 26,
+          "withDriveway": 47,
+          "withCourtyard": 6,
+          "parkingSpaces": 427,
+          "gabledRoofs": 20,
+          "nonRectangular": 29,
+          "byType": {
+            "singleFamilyHouse": 11,
+            "apartmentHouse": 12,
+            "apartmentBlock": 16,
+            "officeBuilding": 10,
+            "shop": 10,
+            "supermarket": 4,
+            "industrialHall": 5,
+            "warehouse": 4,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 56,
+            "lShape": 19,
+            "tShape": 2,
+            "uShape": 6,
+            "courtyard": 0,
+            "campus": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 1,
+            "school": 4,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-f7d9d015",
+        "valid": true,
+        "roads": 445,
+        "lanes": 2234,
+        "intersections": 217,
+        "blocks": 107,
+        "buildings": 520,
+        "districts": 8,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-ce56a978",
+          "parcels": 128,
+          "blocksWithParcels": 103,
+          "blocksWithoutParcels": 4,
+          "facilities": 20,
+          "totalArea": 244595.48,
+          "envelopeArea": 211589.56,
+          "residents": 417,
+          "jobs": 6724,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "industryPark": 1,
+            "hospital": 1,
+            "university": 1,
+            "station": 2,
+            "administration": 2,
+            "school": 4,
+            "supermarket": 4,
+            "mall": 1,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "logistics": 3,
+            "industrial": 6,
+            "civic": 11,
+            "park": 23,
+            "square": 1,
+            "infrastructure": 6,
+            "transport": 2,
+            "singleFamily": 11,
+            "green": 10,
+            "retail": 5,
+            "downtown": 26,
+            "residential": 7,
+            "commercial": 17
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-29684c3e",
+          "buildings": 85,
+          "builtParcels": 85,
+          "buildableParcels": 88,
+          "unplaced": 3,
+          "builtArea": 33676.91,
+          "gfa": 99659.69,
+          "withParking": 31,
+          "withDriveway": 48,
+          "withCourtyard": 7,
+          "parkingSpaces": 473,
+          "gabledRoofs": 15,
+          "nonRectangular": 30,
+          "byType": {
+            "singleFamilyHouse": 11,
+            "apartmentHouse": 9,
+            "apartmentBlock": 15,
+            "officeBuilding": 12,
+            "shop": 12,
+            "supermarket": 4,
+            "industrialHall": 4,
+            "warehouse": 5,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 55,
+            "lShape": 18,
+            "tShape": 3,
+            "uShape": 7,
+            "courtyard": 0,
+            "campus": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 1,
+            "school": 4,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      }
+    },
+    {
+      "key": "industryHub",
+      "variant": "industryHub",
+      "name": "Industrie- und Hafenstadt",
+      "seed": 90311,
+      "params": {
+        "mapSize": 2200,
+        "seed": 90311,
+        "roadDensity": 0.58,
+        "districtCount": 9,
+        "buildingCount": 650,
+        "averageBuildingHeight": 16,
+        "mainRoads": 7,
+        "sideRoads": 24,
+        "openSpaceShare": 0.16,
+        "infrastructureShare": 0.2
+      },
+      "node": {
+        "signature": "city-ff322636",
+        "valid": true,
+        "roads": 1240,
+        "lanes": 6971,
+        "intersections": 747,
+        "blocks": 372,
+        "buildings": 650,
+        "districts": 9,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-7f3c4c29",
+          "parcels": 622,
+          "blocksWithParcels": 361,
+          "blocksWithoutParcels": 11,
+          "facilities": 22,
+          "totalArea": 994249.9,
+          "envelopeArea": 850941.2,
+          "residents": 7094,
+          "jobs": 25085,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "university": 1,
+            "hospital": 2,
+            "industryPark": 1,
+            "school": 4,
+            "mall": 1,
+            "station": 2,
+            "administration": 2,
+            "supermarket": 4,
+            "kindergarten": 2
+          },
+          "byKind": {
+            "logistics": 10,
+            "infrastructure": 39,
+            "civic": 11,
+            "singleFamily": 71,
+            "park": 74,
+            "downtown": 153,
+            "industrial": 9,
+            "residential": 129,
+            "retail": 5,
+            "commercial": 103,
+            "transport": 2,
+            "green": 16
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-91809920",
+          "buildings": 479,
+          "builtParcels": 479,
+          "buildableParcels": 493,
+          "unplaced": 14,
+          "builtArea": 118644.35,
+          "gfa": 393738.74,
+          "withParking": 131,
+          "withDriveway": 254,
+          "withCourtyard": 50,
+          "parkingSpaces": 1461,
+          "gabledRoofs": 133,
+          "nonRectangular": 219,
+          "byType": {
+            "singleFamilyHouse": 68,
+            "apartmentHouse": 106,
+            "apartmentBlock": 100,
+            "officeBuilding": 95,
+            "shop": 74,
+            "supermarket": 4,
+            "industrialHall": 6,
+            "warehouse": 13,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 260,
+            "lShape": 152,
+            "tShape": 15,
+            "uShape": 42,
+            "courtyard": 8,
+            "campus": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 4,
+            "kindergarten": 2,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-92754430",
+        "valid": true,
+        "roads": 1240,
+        "lanes": 6971,
+        "intersections": 748,
+        "blocks": 372,
+        "buildings": 650,
+        "districts": 9,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.1",
+          "signature": "parcel-2139f3b7",
+          "parcels": 620,
+          "blocksWithParcels": 361,
+          "blocksWithoutParcels": 11,
+          "facilities": 22,
+          "totalArea": 994506.22,
+          "envelopeArea": 852271.86,
+          "residents": 7173,
+          "jobs": 24511,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "university": 1,
+            "hospital": 2,
+            "school": 4,
+            "industryPark": 1,
+            "administration": 2,
+            "mall": 1,
+            "station": 2,
+            "supermarket": 4,
+            "kindergarten": 2
+          },
+          "byKind": {
+            "logistics": 10,
+            "infrastructure": 36,
+            "civic": 11,
+            "singleFamily": 71,
+            "park": 74,
+            "downtown": 154,
+            "industrial": 10,
+            "residential": 133,
+            "commercial": 99,
+            "retail": 5,
+            "transport": 2,
+            "green": 15
+          }
+        },
+        "building": {
+          "version": "building-plan-1.2",
+          "signature": "build-1cefcaf2",
+          "buildings": 482,
+          "builtParcels": 482,
+          "buildableParcels": 495,
+          "unplaced": 13,
+          "builtArea": 119158.36,
+          "gfa": 399134.27,
+          "withParking": 125,
+          "withDriveway": 260,
+          "withCourtyard": 54,
+          "parkingSpaces": 1380,
+          "gabledRoofs": 146,
+          "nonRectangular": 219,
+          "byType": {
+            "singleFamilyHouse": 68,
+            "apartmentHouse": 114,
+            "apartmentBlock": 110,
+            "officeBuilding": 89,
+            "shop": 64,
+            "supermarket": 4,
+            "industrialHall": 7,
+            "warehouse": 13,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 263,
+            "lShape": 146,
+            "tShape": 17,
+            "uShape": 41,
+            "courtyard": 13,
+            "campus": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 4,
+            "kindergarten": 2,
+            "station": 2,
+            "administration": 2
+          }
+        }
+      }
+    }
+  ],
+  "verification": {
+    "nodeTests": [
+      "tests/city-release.test.mjs",
+      "tests/building-plan.test.mjs",
+      "tests/parcel-plan.test.mjs",
+      "tests/drive-model.test.mjs",
+      "tests/phase8-integration.test.mjs",
+      "tests/city-phase2a.test.mjs",
+      "tests/ruhrcity-modules.test.mjs",
+      "tests/traffic-routing.test.mjs",
+      "tests/ruhrcity-physics.test.mjs"
+    ],
+    "browserSmoke": "tests/phase8-browser-smoke.mjs",
+    "visualReview": "docs/reports/phase-citygen-v1.2.0-gebaeude.md",
+    "screenshots": "docs/reports/phase-citygen-v1.2.0/",
+    "browserMeasurements": "docs/reports/phase-citygen-v1.2.0-gebaeude.md"
+  },
+  "buildingPlan": {
+    "version": "building-plan-1.2",
+    "id": "ruhrcity-buildings-1.2",
+    "module": "src/buildings/building-generator.js",
+    "description": "Organische Gebaeudeplatzierung als additive, reine Schicht auf Stadtgenerierung 1.0.0 und Grundstuecksplan 1.1. Je bebaubarem Grundstueck (utility building oder facility) wird hoechstens ein Gebaeude geplant; freie Flaechen bleiben unbebaut. Das lokale Gebaeuderaster (frame) wird aus der Strassenfront bzw. der passenden Grundstueckskante gebildet (maximale Baufenster-Ausnutzung, Bonus fuer Strassenfront), sodass sich Gebaeude an Strasse und Grundstuecksgrenzen orientieren. Die aeussere Gebaeudehuelle (footprint) ist ein einfaches Polygon (Rechteck, L, T, U, Innenhof, Campus) und bleibt strikt getrennt von der Parzelle (Grundstuecksflaeche) und dem Baufenster; die Baukoerper (parts) sind achsenparallele Rechtecke im lokalen Raster und liegen vollstaendig in der Huelle. Die Platzierung sucht auf einem Ankerraster im Baufenster nach einer gueltigen Form (Stufen desired mit Vorflaechenreserve fuer Parken, street mit Abstaenden, compact mit Baufenster-Rueckfall); alle Huelle- und Baukoerperkanten werden gegen Grundstueck, Baufenster, Strassen und Kreuzungen geprueft, Baukoerper und Huelle paarweise auf innere Ueberlappung. Flaeche, Geschosse und Hoehe folgen Zone und Typ (Geschosse aus Parzellen-Zonenvorgabe), die bebaute Flaeche bleibt unter maxFootprintArea und Zonenausnutzung. Parkflaechen, Zufahrten (ab Strassenkante bis Parkflaeche/Gebaeude) und Innenhoefe sind eigene, gepruefte Polygone im Grundstueck. Einrichtungen erhalten grosse Grundstuecke und passende Gebaeudetypen: Universitaet, Krankenhaus, Schule, Kindergarten, Bahnhof, Verwaltung -> oeffentliches Gebaeude (mit Untertyp), Supermarkt -> Supermarkt, Einkaufszentrum -> Geschaeft mit Untertyp mall, Logistikzentrum -> Lagerhalle, Industriepark -> Industriehalle. Keine Aenderung an city.buildings (Altgebaeude 1.0.0), city.parcels, city.parcelPlan oder city.signature.",
+    "types": [
+      {
+        "key": "singleFamilyHouse",
+        "label": "Einfamilienhaus",
+        "category": "residential",
+        "color": "#e7c9a0"
+      },
+      {
+        "key": "apartmentHouse",
+        "label": "Mehrfamilienhaus",
+        "category": "residential",
+        "color": "#d2b08a"
+      },
+      {
+        "key": "apartmentBlock",
+        "label": "Wohnblock",
+        "category": "residential",
+        "color": "#c2ae96"
+      },
+      {
+        "key": "officeBuilding",
+        "label": "Bürogebäude",
+        "category": "commercial",
+        "color": "#8fa6bd"
+      },
+      {
+        "key": "shop",
+        "label": "Geschäft",
+        "category": "commercial",
+        "color": "#c9b79c"
+      },
+      {
+        "key": "supermarket",
+        "label": "Supermarkt",
+        "category": "retail",
+        "color": "#d8d2c6"
+      },
+      {
+        "key": "industrialHall",
+        "label": "Industriehalle",
+        "category": "industrial",
+        "color": "#9aa7b2"
+      },
+      {
+        "key": "warehouse",
+        "label": "Lagerhalle",
+        "category": "logistics",
+        "color": "#b8bcc0"
+      },
+      {
+        "key": "publicBuilding",
+        "label": "Öffentliches Gebäude",
+        "category": "public",
+        "color": "#e0d2b8"
+      }
+    ],
+    "publicSubtypes": [
+      {
+        "key": "university",
+        "label": "Universität"
+      },
+      {
+        "key": "hospital",
+        "label": "Krankenhaus"
+      },
+      {
+        "key": "school",
+        "label": "Schule"
+      },
+      {
+        "key": "kindergarten",
+        "label": "Kindergarten"
+      },
+      {
+        "key": "station",
+        "label": "Bahnhof"
+      },
+      {
+        "key": "administration",
+        "label": "Verwaltung"
+      }
+    ],
+    "shapes": [
+      {
+        "key": "rect",
+        "label": "Rechteck"
+      },
+      {
+        "key": "lShape",
+        "label": "L-Form"
+      },
+      {
+        "key": "tShape",
+        "label": "T-Form"
+      },
+      {
+        "key": "uShape",
+        "label": "U-Form"
+      },
+      {
+        "key": "courtyard",
+        "label": "Innenhof"
+      },
+      {
+        "key": "campus",
+        "label": "Campus"
+      }
+    ],
+    "facilityTypeMapping": {
+      "university": "publicBuilding/university",
+      "hospital": "publicBuilding/hospital",
+      "school": "publicBuilding/school",
+      "kindergarten": "publicBuilding/kindergarten",
+      "station": "publicBuilding/station",
+      "administration": "publicBuilding/administration",
+      "supermarket": "supermarket",
+      "mall": "shop/mall",
+      "logisticsHub": "warehouse",
+      "industryPark": "industrialHall"
+    },
+    "zoneRules": {
+      "singleFamily": [
+        "singleFamilyHouse"
+      ],
+      "residential": [
+        "apartmentHouse",
+        "apartmentBlock"
+      ],
+      "downtownCore": [
+        "officeBuilding",
+        "apartmentBlock",
+        "shop"
+      ],
+      "commercial": [
+        "officeBuilding",
+        "shop",
+        "apartmentHouse",
+        "supermarket"
+      ],
+      "industrial": [
+        "industrialHall",
+        "warehouse"
+      ],
+      "logistics": [
+        "warehouse",
+        "industrialHall"
+      ]
+    },
+    "specs": {
+      "singleFamilyHouse": {
+        "aspect": [
+          1,
+          1.55
+        ],
+        "maxAspect": 2.6,
+        "fill": [
+          0.62,
+          0.9
+        ],
+        "minArea": 50,
+        "maxArea": 160,
+        "frontSetback": 4.5,
+        "sideSetback": 2.4,
+        "minPartDim": 4.2,
+        "parkingDepth": 0,
+        "parking": "optional",
+        "driveway": "always",
+        "storeyHeight": 2.95,
+        "roof": "gabled"
+      },
+      "apartmentHouse": {
+        "aspect": [
+          1.15,
+          1.75
+        ],
+        "maxAspect": 4,
+        "fill": [
+          0.68,
+          0.92
+        ],
+        "minArea": 110,
+        "maxArea": 520,
+        "frontSetback": 3.4,
+        "sideSetback": 2.4,
+        "minPartDim": 4.5,
+        "parkingDepth": 0,
+        "parking": "optional",
+        "driveway": "often",
+        "storeyHeight": 3,
+        "roof": "mixed"
+      },
+      "apartmentBlock": {
+        "aspect": [
+          1.1,
+          1.65
+        ],
+        "maxAspect": 4.6,
+        "fill": [
+          0.72,
+          0.94
+        ],
+        "minArea": 200,
+        "maxArea": 1800,
+        "frontSetback": 2.6,
+        "sideSetback": 2,
+        "minPartDim": 4.5,
+        "parkingDepth": 0,
+        "parking": "optional",
+        "driveway": "often",
+        "storeyHeight": 3.25,
+        "roof": "flat"
+      },
+      "officeBuilding": {
+        "aspect": [
+          1.15,
+          1.8
+        ],
+        "maxAspect": 4.6,
+        "fill": [
+          0.7,
+          0.94
+        ],
+        "minArea": 160,
+        "maxArea": 2200,
+        "frontSetback": 2.4,
+        "sideSetback": 1.8,
+        "minPartDim": 4.8,
+        "parkingDepth": 4.5,
+        "parking": "preferred",
+        "driveway": "often",
+        "storeyHeight": 3.65,
+        "roof": "flat"
+      },
+      "shop": {
+        "aspect": [
+          1.25,
+          2.1
+        ],
+        "maxAspect": 5.5,
+        "fill": [
+          0.68,
+          0.92
+        ],
+        "minArea": 110,
+        "maxArea": 3600,
+        "frontSetback": 2.4,
+        "sideSetback": 1.8,
+        "minPartDim": 4.8,
+        "parkingDepth": 5.5,
+        "parking": "preferred",
+        "driveway": "often",
+        "storeyHeight": 3.9,
+        "roof": "flat"
+      },
+      "supermarket": {
+        "aspect": [
+          1.45,
+          2.3
+        ],
+        "maxAspect": 5.5,
+        "fill": [
+          0.74,
+          0.93
+        ],
+        "minArea": 320,
+        "maxArea": 2600,
+        "frontSetback": 4.6,
+        "sideSetback": 3,
+        "minPartDim": 5.5,
+        "parkingDepth": 9.5,
+        "parking": "required",
+        "driveway": "always",
+        "storeyHeight": 5.6,
+        "roof": "flat"
+      },
+      "industrialHall": {
+        "aspect": [
+          1.35,
+          2.25
+        ],
+        "maxAspect": 8,
+        "fill": [
+          0.72,
+          0.93
+        ],
+        "minArea": 380,
+        "maxArea": 5200,
+        "frontSetback": 5,
+        "sideSetback": 3.4,
+        "minPartDim": 5.5,
+        "parkingDepth": 7,
+        "parking": "required",
+        "driveway": "always",
+        "storeyHeight": 7.2,
+        "roof": "flat"
+      },
+      "warehouse": {
+        "aspect": [
+          1.5,
+          2.6
+        ],
+        "maxAspect": 8.5,
+        "fill": [
+          0.74,
+          0.94
+        ],
+        "minArea": 520,
+        "maxArea": 6500,
+        "frontSetback": 5.8,
+        "sideSetback": 3.8,
+        "minPartDim": 5.8,
+        "parkingDepth": 9,
+        "parking": "required",
+        "driveway": "always",
+        "storeyHeight": 8,
+        "roof": "flat"
+      },
+      "publicBuilding": {
+        "aspect": [
+          1.2,
+          1.9
+        ],
+        "maxAspect": 6,
+        "fill": [
+          0.66,
+          0.9
+        ],
+        "minArea": 140,
+        "maxArea": 4200,
+        "frontSetback": 3.4,
+        "sideSetback": 2.8,
+        "minPartDim": 4.8,
+        "parkingDepth": 5,
+        "parking": "preferred",
+        "driveway": "always",
+        "storeyHeight": 3.6,
+        "roof": "flat"
+      }
+    },
+    "subtypeSpecs": {
+      "university": {
+        "minArea": 520,
+        "storeyHeight": 3.95,
+        "aspect": [
+          1.15,
+          1.85
+        ],
+        "fill": [
+          0.62,
+          0.86
+        ],
+        "parkingDepth": 6,
+        "frontSetback": 4.2,
+        "sideSetback": 3.2
+      },
+      "hospital": {
+        "minArea": 540,
+        "storeyHeight": 3.8,
+        "aspect": [
+          1.15,
+          1.85
+        ],
+        "fill": [
+          0.64,
+          0.88
+        ],
+        "parkingDepth": 6.5,
+        "frontSetback": 4,
+        "sideSetback": 3
+      },
+      "school": {
+        "minArea": 270,
+        "storeyHeight": 3.55,
+        "aspect": [
+          1.25,
+          2
+        ],
+        "fill": [
+          0.62,
+          0.86
+        ],
+        "parkingDepth": 4.5,
+        "frontSetback": 3.6,
+        "sideSetback": 2.8
+      },
+      "kindergarten": {
+        "minArea": 130,
+        "storeyHeight": 3.35,
+        "aspect": [
+          1.1,
+          1.7
+        ],
+        "fill": [
+          0.58,
+          0.82
+        ],
+        "parkingDepth": 3.5,
+        "frontSetback": 3.2,
+        "sideSetback": 2.5
+      },
+      "station": {
+        "minArea": 330,
+        "storeyHeight": 5.4,
+        "aspect": [
+          1.9,
+          3.1
+        ],
+        "fill": [
+          0.66,
+          0.88
+        ],
+        "parkingDepth": 5,
+        "frontSetback": 3,
+        "sideSetback": 2.6
+      },
+      "administration": {
+        "minArea": 240,
+        "storeyHeight": 3.65,
+        "aspect": [
+          1.15,
+          1.75
+        ],
+        "fill": [
+          0.68,
+          0.9
+        ],
+        "parkingDepth": 4.5,
+        "frontSetback": 2.8,
+        "sideSetback": 2.2
+      },
+      "retailMall": {
+        "minArea": 760,
+        "storeyHeight": 5,
+        "aspect": [
+          1.45,
+          2.2
+        ],
+        "fill": [
+          0.7,
+          0.9
+        ],
+        "parkingDepth": 10,
+        "frontSetback": 4.8,
+        "sideSetback": 3.2
+      },
+      "logisticsHub": {
+        "minArea": 840,
+        "storeyHeight": 8.6,
+        "aspect": [
+          1.5,
+          2.5
+        ],
+        "fill": [
+          0.74,
+          0.93
+        ],
+        "parkingDepth": 9.5,
+        "frontSetback": 5.8,
+        "sideSetback": 3.8
+      },
+      "industryPark": {
+        "minArea": 340,
+        "storeyHeight": 7.4,
+        "aspect": [
+          1.35,
+          2.2
+        ],
+        "fill": [
+          0.7,
+          0.92
+        ],
+        "parkingDepth": 7,
+        "frontSetback": 5,
+        "sideSetback": 3.4
+      }
+    },
+    "limit": "Nicht jedes bebaubare Grundstueck erhaelt ein Gebaeude: sehr schmale oder keilfoermige Baufenster, in denen keine der sechs Formen mit Mindestgroesse und Abstaenden gueltig passt, bleiben unbebaut (unplacedBuildable, Grund \"keine passende Form im Baufenster\"). Alle Einrichtungsgrundstuecke werden bebaut. Die Kennzahlen je Stadt stehen unter cities[node|browser].building; die Abweichung zwischen Node und Chrome bleibt wie bei Stadt/Grundstuecken auf Gleitkomma-Grenzfaelle beschraenkt."
+  }
+}

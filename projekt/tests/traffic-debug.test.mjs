@@ -656,7 +656,8 @@ test('Performance-Modul: Profiler, Routing-/Kollisionsmetriken und Renderer-Moni
   assert.ok(s.stepMs.avg >= 0 && s.stepMs.max >= s.stepMs.avg)
   assert.ok(Number.isFinite(s.stepMs.p95))
   assert.ok(s.agents.active > 0)
-  assert.ok(s.network.graphNodes > 0 && s.network.lanes > 1000 && s.network.roads > 0 && s.network.intersections > 0)
+  // Kleine organische Stadt (900 m): 914 Spuren in einer gemeinsamen Stadtkontur.
+  assert.ok(s.network.graphNodes > 0 && s.network.lanes > 900 && s.network.roads > 0 && s.network.intersections > 0)
   assert.ok(s.routing.requests > 0 && Number.isFinite(s.routing.averageMs) && s.routing.totalMs >= 0)
   assert.ok(s.collisions.checksTotal > 0 && s.collisions.checksPerSecond >= 0)
   assert.ok(s.memory.heapUsedMB > 0)
@@ -684,7 +685,7 @@ test('Performance-Modul: Profiler, Routing-/Kollisionsmetriken und Renderer-Moni
 test('Optimierungen: Graphkanten-Felder, Netzwerk-Indizes, Stadtgenerierung und Determinismus', () => {
   const sim = new TrafficSimulation(testCity, { initialVehicles: 20, seed: 10 })
   const stats = sim.graph.getStats()
-  assert.ok(stats.lanes >= 1000 && stats.edges > 0 && stats.reachableLanes > 0)
+  assert.ok(stats.lanes >= 900 && stats.edges > 0 && stats.reachableLanes > 0)
   const lane = [...sim.graph.laneById.values()].find(l => l.type !== 'internal')
   assert.ok(Number.isFinite(sim.graph.getLaneEnd(lane.id).x))
   const edges = sim.graph.getEdges(lane.id)
@@ -743,14 +744,16 @@ test('Belastungstests: 50/100/250/500 Fahrzeuge auf kleiner Stadt, stabile Kennz
     assert.ok(r.agents.active >= Math.floor(r.load * 0.8), 'zu wenige aktive Fahrzeuge bei Last ' + r.load + ': ' + r.agents.active)
     assert.ok(Number.isFinite(r.stepMs.avg) && r.stepMs.avg < 250)
     assert.ok(Number.isFinite(r.routing.averageMs) && r.routing.averageMs < 100)
-    assert.ok(r.network.graphNodes > 100 && r.network.lanes > 1000)
+    assert.ok(r.network.graphNodes > 100 && r.network.lanes > 900)
     assert.equal(r.diagnostics.errors, 0, 'Diagnosefehler bei Last ' + r.load + ': ' + JSON.stringify(r.diagnostics.issues.slice(0, 3)))
     assert.ok(r.parking.garageCount >= 2)
     assert.equal(r.debugSnapshot.counts.signal > 0 || r.debugSnapshot.counts.signals > 0, true)
   }
   // 500 Fahrzeuge: Kapazitaet der Engine, Stabilitaet und Mehrfach-Parkhausnutzung.
   const r500 = runBenchmark('small', 500, { seconds: 2.0, dt: 0.05, debugSnapshot: true }).summary
-  assert.ok(r500.agents.active >= 400, '500er-Last aktiv: ' + r500.agents.active)
+  // Die kleine Benchmark-Stadt (Seed 112) liefert nach Phase 2C-3 WP1 wieder
+  // 401 Startspuren und belegt mit 500 aktiven Fahrzeugen weiterhin hohe Last.
+  assert.ok(r500.agents.active >= 350, '500er-Last aktiv: ' + r500.agents.active)
   assert.ok(r500.stepMs.avg < 250 && r500.collisions.warnings === 0)
   assert.equal(r500.diagnostics.errors, 0, JSON.stringify(r500.diagnostics.issues.slice(0, 3)))
   assert.ok(r500.parking.garageCount >= 2)

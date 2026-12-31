@@ -436,7 +436,10 @@ test('Phase 8 · Test B: Organische Grossstadt – Strassen, Fahrzeuge, Navigati
   assert.ok(metroCity.stats.nodes > 200 && metroCity.stats.roads > 400 && metroCity.stats.lanes > 3000)
   assert.ok(metroCity.stats.intersections > 150)
   assert.ok(metroCity.stats.layerConnections >= 8)
-  assert.ok(metroCity.features.intersectionTypes.largeIntersection >= 1)
+  const metroLargeCount = metroCity.network.getAllIntersections().filter(ix => ix.type === 'largeIntersection').length
+  assert.equal(metroCity.features.intersectionTypes.largeIntersection || 0, metroLargeCount)
+  const metroTurnCount = metroCity.network.getAllIntersections().filter(ix => ix.type === 'turnIntersection').length
+  assert.equal(metroCity.features.intersectionTypes.turnIntersection || 0, metroTurnCount)
   assert.ok(metroCity.network.getAllRoads().filter(r => r.oneWay).length > 0, 'Einbahnstrassen vorhanden')
   const validation = validateNetwork(metroCity.network)
   assert.equal(validation.valid, true, JSON.stringify(validation.errors?.slice(0, 3)))
@@ -454,7 +457,13 @@ test('Phase 8 · Test B: Organische Grossstadt – Strassen, Fahrzeuge, Navigati
   assert.equal(sim.agents.length, 30)
   const signalStats = sim.signalSystem.describe()
   assert.ok(signalStats.heads > 0 && signalStats.intersections > 100)
-  assert.ok(signalStats.leftPhases > 0, 'geschuetzte Linksabbiegerphasen vorhanden')
+  // WP1: Geschuetzte Linksabbiegerphasen entstehen aus tatsaechlichen
+  // Linksabbiegespuren (auch an fourWay), nicht nur an largeIntersection.
+  const leftPhaseControllers = sim.signalSystem.getSignalControllers().filter(ctrl => ctrl.phases.some(p => p.kind === 'left'))
+  const expectedLeftPhases = leftPhaseControllers.reduce((sum, ctrl) => sum + ctrl.phases.filter(p => p.kind === 'left').length, 0)
+  assert.equal(signalStats.leftPhases, expectedLeftPhases)
+  if (leftPhaseControllers.length > 0) assert.ok(signalStats.leftPhases > 0, 'geschuetzte Linksabbiegerphasen vorhanden')
+  else assert.equal(signalStats.leftPhases, 0)
   assert.equal(signalStats.protectedConflicts, 0)
   assert.equal(signalStats.laneStateViolations, 0)
   for (const a of sim.agents) {
