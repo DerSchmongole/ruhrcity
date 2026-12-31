@@ -8,6 +8,17 @@ Weitere Seiten:
 - Netzwerktestkarte: https://derschmongole.github.io/ruhrcity/network-testmap.html
 - Organische Stadt: https://derschmongole.github.io/ruhrcity/organic-city.html
 
+## CityGen 1.2 – Organische Gebäudeplatzierung und Stadtbebauung (31.12.2026)
+
+- **Gebäude auf Grundstücken:** Jedes bebaubare Grundstück erhält höchstens ein Gebäude (Building-Plan 1.2) mit neun Typen (Einfamilienhaus, Mehrfamilienhaus, Wohnblock, Bürogebäude, Geschäft, Supermarkt, Industriehalle, Lagerhalle, öffentliches Gebäude) und sechs Formen (Rechteck, L, T, U, Innenhof, Campus; 43 % keine reinen Rechtecke). Baukörper und Hülle liegen im Grundstück und Baufenster, ohne Überlappung mit Straßen, Nachbargrundstücken oder anderen Gebäuden; Grundstück, Baufenster und Gebäudefläche bleiben getrennte Daten und Geometrien. Stadt (1.0.0) und Grundstücksplan (1.1) bleiben unverändert.
+- **Zonen, Abstände, Freiraum:** Größen, Geschosse (1–8, bis 30 m) und Dichte folgen der Zone; Gebäude orientieren sich an Straße und Grundstücksgrenze. Vor-/Seitenabstände, Vorgärten, Parkflächen (298 Gebäude, 3.732 Stellplätze), Zufahrten (542) und Innenhöfe (110) werden geprüft. Einrichtungen (Universität, Krankenhaus, Schule, Kindergarten, Bahnhof, Verwaltung, Supermärkte, Einkaufszentrum, Logistikzentrum, Industriepark) sind vollständig bebaut (96/96); 26 von 1.045 bebaubaren Grundstücken bleiben wegen schmaler Baufenster unbebaut (Grund „keine passende Form im Baufenster“).
+- **Kennzahlen (Node.js, vier Städte):** 1.019 Gebäude, 285.195 m² Baufläche, 905.911 m² Geschossfläche; Signaturen `build-e178b838`, `build-43d05ae1`, `build-b8217b94`, `build-91809920`; deterministisch je Seed. Langfristziel 100.000–250.000 Einwohner bleibt bestehen und ist nicht erreicht (rund 13.000 Einwohner Flächenpotenzial unverändert).
+- **3D-Ansicht:** Platzierte Gebäude mit Fassaden-/Fensterbändern und Giebeldächern (Einfamilien-/Mehrfamilienhäuser) bzw. Flachdächern; die Stadtübersicht zeigt sie, die Grundstücksübersicht blendet sie aus; Panelzeile „Gebäude (CityGen 1.2): …“, Startmenü-Vorschau mit Gebäudekennzahlen, Fahrmodus kollidiert mit den Baukörpern (`drive-model.js` unverändert).
+- Version: `ruhrcity-citygen-1.2.0` (Stadtgenerierung 1.0.0 + Parcel-Plan 1.1 + Building-Plan 1.2); Manifest: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.2.0.json (im Projekt `RuhrCity/releases/citygen-v1.2.0.json`; ältere Manifeste bleiben als Historie).
+- Release-Notiz: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.2.0
+- Bericht und Screenshots: `projekt/docs/reports/phase-citygen-v1.2.0-gebaeude.md`, `projekt/docs/reports/phase-citygen-v1.2.0/`
+- Eigene Prüfung: `node tests/city-release.test.mjs`, `node tests/building-plan.test.mjs` (im Ordner `projekt/`), Browser-Smoke: `node tests/phase8-browser-smoke.mjs`
+
 ## CityGen 1.1 – Organische Grundstücke und Grundstücksübersicht (30.12.2026)
 
 - **Grundstücke:** Jede bebaubare Fläche wird organisch in Grundstücke (Parzellen) geteilt; die Grenzen folgen den Straßen und Blöcken, jedes Grundstück hat eine Zufahrt zur Straße. 13 Flächenarten: Innenstadt, Wohnen, Einfamilienhaus, Gewerbe, Industrie, Hafen/Logistik, Park, Grünfläche, Stadtplatz, Infrastruktur, Gemeinbedarf, Einzelhandel, Bahnhof/Verkehr.
