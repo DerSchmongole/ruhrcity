@@ -154,6 +154,7 @@ export function cameraTargetForLayer({
   center = { x: 0, z: 0 },
   followCamera = true,
   overviewCamera = false,
+  parcelOverview = false,
 } = {}) {
   const elevation = layerElevation(activeLayer)
   const focusLayerOk = focusPosition && (layerMode === LAYER_VIEW_MODE.AUTO || Math.abs((focusPosition.layer ?? activeLayer) - activeLayer) < 1e-6)
@@ -187,6 +188,21 @@ export function cameraTargetForLayer({
       layerElevation: elevation,
       distance: Math.min(230, Math.max(46, dim * 2.15)),
       polar: activeLayer < 0 ? 0.98 : 0.88,
+      cutaway: activeLayer < 0,
+    }
+  }
+  if (parcelOverview) {
+    // Grundstuecksuebersicht (CityGen 1.1): ganze Stadt steil von oben, damit
+    // Grundstuecksgrenzen, Flaechenarten und Baufenster lesbar sind.
+    return {
+      x: center.x,
+      y: elevation + 1.4,
+      z: center.z,
+      layer: activeLayer,
+      elevation,
+      layerElevation: elevation,
+      distance: Math.max(mapSize * 1.08, 130),
+      polar: activeLayer < 0 ? 0.98 : 0.3,
       cutaway: activeLayer < 0,
     }
   }

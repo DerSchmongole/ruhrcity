@@ -8,6 +8,17 @@ Weitere Seiten:
 - Netzwerktestkarte: https://derschmongole.github.io/ruhrcity/network-testmap.html
 - Organische Stadt: https://derschmongole.github.io/ruhrcity/organic-city.html
 
+## CityGen 1.1 – Organische Grundstücke und Grundstücksübersicht (30.12.2026)
+
+- **Grundstücke:** Jede bebaubare Fläche wird organisch in Grundstücke (Parzellen) geteilt; die Grenzen folgen den Straßen und Blöcken, jedes Grundstück hat eine Zufahrt zur Straße. 13 Flächenarten: Innenstadt, Wohnen, Einfamilienhaus, Gewerbe, Industrie, Hafen/Logistik, Park, Grünfläche, Stadtplatz, Infrastruktur, Gemeinbedarf, Einzelhandel, Bahnhof/Verkehr.
+- **Einrichtungen:** Universität, Krankenhäuser, Schulen, Kindergärten, Haupt- und Bezirksbahnhof, Supermärkte, Einkaufszentrum, Rathaus/Bezirksverwaltung, Logistikzentren und Industrieparks werden gezielt auf geeigneten Grundstücken reserviert. Die Gebäudefläche (Baufenster) ist strikt von der Grundstücksfläche getrennt; die bestehende Stadt (Straßen, Gebäude, Signaturen) bleibt unverändert.
+- **3D-Ansicht:** Grundstücksflächen und -grenzen sind direkt sichtbar. **Grundstücke anzeigen** blendet sie ein/aus (`parcels=0`). **Grundstücksübersicht** (`parcelView=1`) zeigt die ganze Stadt steil von oben ohne Gebäude, mit kräftigen Grenzen, Baufenstern, Legende und Einrichtungsliste. Die **Stadtübersicht** bleibt als normale Gesamtansicht mit Gebäuden erhalten.
+- **Startmenü:** Die Kartenvorschau zeigt zusätzlich die Grundstückskennzahlen (Anzahl, Blöcke, reservierte Einrichtungen, Signatur `parcel-XXXXXXXX`).
+- Version: `ruhrcity-citygen-1.1.0` (Stadtgenerierung 1.0.0 unverändert + Parcel-Plan 1.1); Manifest: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.1.0.json (im Projekt `RuhrCity/releases/citygen-v1.1.0.json`; `citygen-v1.0.0.json` bleibt als Historie).
+- Release-Notizen: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.1.0
+- Bericht und Screenshots: `projekt/docs/reports/phase-citygen-v1.1.0-grundstuecke.md`, `projekt/docs/reports/phase-citygen-v1.1.0/`
+- Eigenständige Prüfung: `node tests/city-release.test.mjs`, `node tests/parcel-plan.test.mjs` (im Ordner `projekt/`), Browser-Smoke: `node tests/phase8-browser-smoke.mjs`
+
 ## Stadtgenerierung 1.0.0 und Fahrmodus (30.12.2026)
 
 - **Start:** Dreistufiger Startbildschirm – Hauptmenü (**Singleplayer**, **Multiplayer**, **Einstellungen**) → **Stadt wählen** → **Spiel starten**. Die organische Stadt 1.0.0 (Ruhr-Metropole) ist beim frischen Start vorgewählt.
@@ -43,6 +54,8 @@ Alternativ ein GitHub-Release mit dem Asset `ruhrcity.zip` veröffentlichen; der
 Im Ordner `projekt/`:
 
 - `node tests/phase8-run.mjs` – 184 Node-Tests, Browser-Smoke und Reproduzierbarkeitslauf (Bericht: `docs/reports/phase8-testreport.json`).
+- `node tests/city-release.test.mjs`, `node tests/parcel-plan.test.mjs` und `node tests/drive-model.test.mjs` – Prüfungen der Stadtgenerierung 1.1.0/1.0.0 (Version, Manifest-Hashes, Sollwerte, Grundstücksplan, Startbildschirm, Fahrmodus).
+- `node tests/phase8-browser-smoke.mjs` – Browser-Smoke inkl. Grundstücksanzeige, Grundstücksübersicht, Startmenü und Fahrmodus (Bericht: `docs/reports/phase8-browser-smoke.json`).
 - `CHROME=/pfad/zu/chrome node tests/phase8-run.mjs` – Chrome/Chromium für den Browser-Smoke explizit setzen. Der Smoke steuert Chrome direkt über das DevTools-Protokoll (kein Playwright). Ohne `CHROME` nutzt das Skript den Windows-Standardpfad bzw. einen lokalen Linux-Pfad aus der Entwicklungsumgebung.
 - `node tests/phase8-benchmark.mjs` – Benchmark mit 50–500 Fahrzeugen und 120-s-Langzeitlauf.
 - `node tests/<name>.test.mjs` – einzelne Testdatei.

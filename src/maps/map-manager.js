@@ -3,6 +3,7 @@
 // Three.js und Spielmodulen, damit Menue, Verkehrsansicht und Tests dieselbe
 // Logik verwenden.
 import { generateCity } from '../city/city-generator.js'
+import { attachParcelPlan } from '../parcels/parcel-generator.js'
 import {
   CITY_GENERATION_ID,
   CITY_GENERATION_VERSION,
@@ -371,6 +372,19 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
   }))
   const selected = selection ? resolveMapSelection(selection) : resolveMapSelection({ kind: 'organic', params })
   const stats = city.stats || {}
+  // Grundstuecksplan (CityGen 1.1): additive Planungsschicht, sofern angehaengt.
+  const parcelPlan = city.parcelPlan || null
+  const parcelStats = parcelPlan ? {
+    version: parcelPlan.version,
+    signature: parcelPlan.signature,
+    parcels: parcelPlan.stats.parcels,
+    blocksWithParcels: parcelPlan.stats.blocksWithParcels,
+    blocks: parcelPlan.stats.blocks,
+    facilities: parcelPlan.facilities.length,
+    totalArea: parcelPlan.stats.totalArea,
+    byKind: { ...parcelPlan.stats.parcelsByKind },
+    facilityCounts: { ...parcelPlan.stats.facilityCounts },
+  } : null
   return {
     kind: MAP_KINDS.ORGANIC,
     key: getSelectionCacheKey(selected),
@@ -380,6 +394,7 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
     seed: params.seed,
     variant: selected.variant,
     signature: city.signature || null,
+    parcelStats,
     roads,
     garages,
     stats: {
@@ -398,6 +413,7 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
       (stats.lanes ?? 0) + ' Spuren',
       (stats.intersections ?? 0) + ' Kreuzungen',
       garages.length + ' Parkhaeuser/Tiefgaragen',
+      parcelStats ? parcelStats.parcels + ' Grundstuecke (' + parcelStats.facilities + ' reservierte Einrichtungen)' : 'Keine Grundstuecksplanung',
     ],
   }
 }
@@ -411,6 +427,7 @@ export function getMapPreview(selection, options = {}) {
   const key = getSelectionCacheKey(resolved)
   if (!options.force && previewCache.has(key)) return previewCache.get(key)
   const city = generateCity(buildOrganicGenerationInput(resolved))
+  attachParcelPlan(city)
   const preview = buildOrganicPreviewFromCity(city, resolved)
   previewCache.set(key, preview)
   if (previewCache.size > PREVIEW_CACHE_LIMIT) {

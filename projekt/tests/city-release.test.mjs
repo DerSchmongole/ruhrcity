@@ -1,6 +1,7 @@
-// Veroeffentlichungstest Stadtgenerierung 1.0.0: Version, Manifest, Hashes,
-// Sollwerte der vier Staedte, Variantendurchreichung in der Vorschau,
-// unveraenderte Legacy-Auswahl und Stadtuebersicht der Kamera.
+// Veroeffentlichungstest Stadtgenerierung 1.1.0: Version, Manifest, Hashes,
+// Sollwerte der vier Staedte (Stadt 1.0.0 unveraendert + Grundstuecksplan 1.1),
+// Variantendurchreichung in der Vorschau, unveraenderte Legacy-Auswahl,
+// Stadtuebersicht der Kamera und Einbindung der Grundstuecksansicht.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -15,8 +16,10 @@ import {
   CITY_GENERATION_BASE,
   CITY_RELEASE_MANIFEST,
   CITY_GENERATION_CITIES,
+  CITY_GENERATION_HISTORY,
   describeCityRelease,
 } from '../RuhrCity/src/releases/city-release.js'
+import { attachParcelPlan, PARCEL_PLAN_VERSION } from '../RuhrCity/src/parcels/parcel-generator.js'
 import {
   MAP_KINDS,
   LEGACY_MAP,
@@ -36,15 +39,22 @@ const sha256 = buf => crypto.createHash('sha256').update(buf).digest('hex')
 
 const manifest = JSON.parse(readUnity(CITY_RELEASE_MANIFEST))
 
-test('Stadtversion 1.0.0: Konstanten und Release-Modul sind konsistent', () => {
-  assert.equal(CITY_GENERATION_ID, 'ruhrcity-citygen-1.0.0')
-  assert.equal(CITY_GENERATION_VERSION, '1.0.0')
+test('Stadtversion 1.1.0: Konstanten und Release-Modul sind konsistent', () => {
+  assert.equal(CITY_GENERATION_ID, 'ruhrcity-citygen-1.1.0')
+  assert.equal(CITY_GENERATION_VERSION, '1.1.0')
   assert.equal(CITY_GENERATION_RELEASED_AT, '2026-12-30')
-  assert.equal(CITY_GENERATION_BASE, 'Phase 2C-3 WP2-2G-7H (G1 Variante A)')
-  assert.equal(CITY_RELEASE_MANIFEST, 'releases/citygen-v1.0.0.json')
-  assert.match(describeCityRelease(), /Stadtversion 1\.0\.0 \(ruhrcity-citygen-1\.0\.0, 2026-12-30\)/)
+  assert.equal(CITY_GENERATION_BASE, 'CityGen 1.0.0 (Phase 2C-3 WP2-2G-7H, G1 Variante A) + organische Grundstuecks- und Bauflaechengenerierung (Parcel-Plan 1.1)')
+  assert.equal(CITY_RELEASE_MANIFEST, 'releases/citygen-v1.1.0.json')
+  assert.match(describeCityRelease(), /Stadtversion 1\.1\.0 \(ruhrcity-citygen-1\.1\.0, 2026-12-30\)/)
   assert.equal(CITY_GENERATION_CITIES.length, 4)
   assert.deepEqual(CITY_GENERATION_CITIES.map(c => c.key), ['standard', 'metropolis', 'gardenCity', 'industryHub'])
+  // Vorgaengerversion bleibt als Historie erhalten.
+  assert.deepEqual(CITY_GENERATION_HISTORY.map(h => h.version), ['1.0.0'])
+  assert.equal(CITY_GENERATION_HISTORY[0].id, 'ruhrcity-citygen-1.0.0')
+  assert.equal(CITY_GENERATION_HISTORY[0].manifest, 'releases/citygen-v1.0.0.json')
+  const old = JSON.parse(readUnity(CITY_GENERATION_HISTORY[0].manifest))
+  assert.equal(old.version, '1.0.0')
+  assert.equal(old.id, CITY_GENERATION_HISTORY[0].id)
 })
 
 test('Release-Modul ist frei von DOM-, Three.js- und Spielabhaengigkeiten', () => {
@@ -59,6 +69,10 @@ test('Manifest: Schema, Version und SHA-256-Pruefsummen aller Generator- und Int
   assert.equal(manifest.releasedAt, CITY_GENERATION_RELEASED_AT)
   assert.equal(manifest.base, CITY_GENERATION_BASE)
   assert.equal(manifest.cityVersion.module, 'src/releases/city-release.js')
+  assert.equal(manifest.cityVersion.parcelPlan.version, PARCEL_PLAN_VERSION)
+  assert.equal(manifest.cityVersion.parcelPlan.module, 'src/parcels/parcel-generator.js')
+  assert.ok(manifest.files.generator['src/parcels/parcel-generator.js'], 'Grundstuecksmodul fehlt in der Generatorgruppe')
+  assert.ok(manifest.files.generator['src/city/city-generator.js'] && manifest.files.generator['src/city/city-parameters.js'] && manifest.files.generator['src/city/organic-road-generator.js'], 'Stadtgenerator-Dateien fehlen')
   const groups = [manifest.files.generator, manifest.files.integration]
   let checked = 0
   for (const group of groups) {
@@ -70,8 +84,13 @@ test('Manifest: Schema, Version und SHA-256-Pruefsummen aller Generator- und Int
       checked++
     }
   }
-  assert.ok(checked >= 9)
+  assert.ok(checked >= 10)
   assert.equal(sha256(readUnity('RuhrCity.html')), manifest.unchangedProtected.ruhrCityHtmlSha256)
+  // Der Stadtkern (Stadtgenerierung 1.0.0) ist unveraendert: gleiche Hashes wie im historischen Manifest.
+  const old = JSON.parse(readUnity(CITY_GENERATION_HISTORY[0].manifest))
+  for (const key of ['src/city/city-generator.js', 'src/city/city-parameters.js', 'src/city/organic-road-generator.js']) {
+    assert.deepEqual(manifest.files.generator[key], old.files.generator[key], 'Stadtkern unveraendert: ' + key)
+  }
 })
 
 test('Vier Staedte: Manifest fuehrt je Stadt Node- und Browser-Sollwerte', () => {
@@ -95,6 +114,18 @@ test('Vier Staedte: Manifest fuehrt je Stadt Node- und Browser-Sollwerte', () =>
     assert.equal(entry.node.buildings, entry.browser.buildings)
     assert.equal(entry.node.districts, entry.browser.districts)
     assert.notEqual(entry.node.signature, entry.browser.signature)
+    // Grundstuecksplan 1.1: eigene Sollwerte je Engine, Stadtwerte bleiben die der 1.0.0.
+    for (const env of ['node', 'browser']) {
+      const p = entry[env].parcel
+      assert.ok(p, entry.key + ' ' + env + ': Grundstuecks-Sollwerte fehlen')
+      assert.equal(p.version, PARCEL_PLAN_VERSION)
+      assert.match(p.signature, /^parcel-[0-9a-f]{8}$/)
+      assert.ok(p.parcels >= 100 && p.blocksWithParcels <= entry[env].blocks && p.blocksWithParcels / entry[env].blocks > 0.9)
+      assert.ok(p.facilities >= 15)
+      assert.ok(p.totalArea > 100000 && p.envelopeArea > 0 && p.envelopeArea < p.totalArea)
+      assert.ok(p.residents > 0 && p.jobs > 0)
+    }
+    assert.notEqual(entry.node.parcel.signature, entry.browser.parcel.signature)
   }
 })
 
@@ -114,6 +145,26 @@ test('Node-Sollwerte: alle vier Staedte werden gueltig und mit Manifest-Werten e
     assert.equal((city.parkingGarages || []).length, entry.node.garages)
     const spots = (city.parkingGarages || []).reduce((s, g) => s + (g.spots ? g.spots.length : 0), 0)
     assert.equal(spots, entry.node.parkingSpots)
+    // Grundstuecksplan (CityGen 1.1) auf der unveraenderten Stadt 1.0.0.
+    const baseStats = { ...city.stats }
+    delete baseStats.parcels
+    delete baseStats.parcelArea
+    delete baseStats.parcelFacilities
+    const plan = attachParcelPlan(city)
+    assert.ok(plan && plan.version === PARCEL_PLAN_VERSION)
+    assert.equal(city.signature, entry.node.signature, entry.key + ': Stadtsignatur bleibt die der 1.0.0')
+    assert.equal(city.stats.roads, entry.node.roads)
+    assert.equal(plan.signature, entry.node.parcel.signature, entry.key + ': Grundstueckssignatur')
+    assert.equal(plan.stats.parcels, entry.node.parcel.parcels)
+    assert.equal(plan.stats.blocksWithParcels, entry.node.parcel.blocksWithParcels)
+    assert.equal(plan.stats.blocksWithoutParcels, entry.node.parcel.blocksWithoutParcels)
+    assert.equal(plan.facilities.length, entry.node.parcel.facilities)
+    assert.equal(plan.stats.totalArea, entry.node.parcel.totalArea)
+    assert.equal(plan.stats.envelopeArea, entry.node.parcel.envelopeArea)
+    assert.equal(plan.stats.capacity.estimatedResidents, entry.node.parcel.residents)
+    assert.equal(plan.stats.capacity.estimatedJobs, entry.node.parcel.jobs)
+    assert.deepEqual(plan.stats.facilityCounts, entry.node.parcel.facilityCounts)
+    assert.deepEqual(plan.stats.parcelsByKind, entry.node.parcel.byKind)
   }
 })
 
@@ -195,6 +246,9 @@ test('Viewer-Integration: Startmenue, 3D-Ansicht und API sind auf die Stadtversi
   assert.match(viewer, /cityVersion: CITY_GENERATION_VERSION/)
   assert.match(viewer, /overviewCamera: state\.overviewCamera/)
   assert.match(viewer, /overviewBtn\.classList\.toggle\('active', !!state\.overviewCamera\)/)
+  assert.match(viewer, /attachParcelPlan\(nextCity\)/)
+  assert.match(viewer, /'Grundstücksübersicht'/)
+  assert.match(viewer, /getParcelState: \(\) =>/)
   assert.match(menu, /Stadtversion ' \+ CITY_GENERATION_VERSION/)
   assert.match(manager, /export function buildOrganicGenerationInput\(selection, extra = \{\}\)/)
   assert.match(manager, /generateCity\(buildOrganicGenerationInput\(resolved\)\)/)

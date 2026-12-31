@@ -57,6 +57,11 @@ import {
   CITY_GENERATION_VERSION,
   CITY_GENERATION_RELEASED_AT,
 } from '../releases/city-release.js'
+import {
+  attachParcelPlan,
+  PARCEL_KINDS,
+  PARCEL_KIND_ORDER,
+} from '../parcels/parcel-generator.js'
 
 const VEHICLE_CAPACITY = 500
 const VEHICLE_COUNT_OPTIONS = [10, 50, 100, 250, 500]
@@ -471,6 +476,119 @@ function buildBuildingMesh(city) {
   return mb.build()
 }
 
+// ---------------------------------------------------------------------------
+// Grundstuecks-Overlay (CityGen 1.1): Parzellenflaechen, Grenzen, Baufenster
+// ---------------------------------------------------------------------------
+const PARCEL_Y = 0.045
+const PARCEL_EDGE_Y = 0.072
+const PARCEL_THICK_EDGE_Y = 0.076
+const PARCEL_ENVELOPE_Y = 0.08
+
+function buildParcelOverlay(city) {
+  const plan = city && city.parcelPlan ? city.parcelPlan : null
+  const group = new THREE.Group()
+  group.name = 'parcels'
+  const empty = {
+    group, count: 0, fillMesh: null, edgeMesh: null, thickEdgeMesh: null, envelopeMesh: null,
+    fillMaterial: null, edgeMaterial: null, thickEdgeMaterial: null, envelopeMaterial: null,
+  }
+  if (!plan || !Array.isArray(plan.parcels) || !plan.parcels.length) return empty
+  const fillPos = []
+  const fillCol = []
+  const fillIdx = []
+  const edgePos = []
+  const edgeCol = []
+  const edgeIdx = []
+  const thickPos = []
+  const thickCol = []
+  const thickIdx = []
+  const envPos = []
+  const envIdx = []
+  const addRibbon = (pos, col, idx, a, b, width, y, color) => {
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    const len = Math.hypot(dx, dz)
+    if (len < 0.05) return
+    const nx = (-dz / len) * width / 2
+    const nz = (dx / len) * width / 2
+    const base = pos.length / 3
+    pos.push(
+      a.x + nx, y, a.z + nz,
+      a.x - nx, y, a.z - nz,
+      b.x - nx, y, b.z - nz,
+      b.x + nx, y, b.z + nz,
+    )
+    if (col && color) for (let k = 0; k < 4; k++) col.push(color.r, color.g, color.b)
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3)
+  }
+  for (const parcel of plan.parcels) {
+    const def = PARCEL_KINDS[parcel.kind] || PARCEL_KINDS.commercial
+    const color = hexColor(def.color)
+    const edgeColor = hexColor(shadeHex(def.color, 0.78))
+    const poly = parcel.polygon
+    const base = fillPos.length / 3
+    for (const p of poly) {
+      fillPos.push(p.x, PARCEL_Y, p.z)
+      fillCol.push(color.r, color.g, color.b)
+    }
+    let tris = []
+    try {
+      tris = THREE.ShapeUtils.triangulateShape(poly.map(p => new THREE.Vector2(p.x, p.z)), [])
+    } catch { tris = [] }
+    if (tris && tris.length) {
+      for (const t of tris) fillIdx.push(base + t[0], base + t[1], base + t[2])
+    } else {
+      // Notfall-Faecherung, falls die Triangulierung fehlschlaegt.
+      let cx = 0
+      let cz = 0
+      for (const p of poly) { cx += p.x; cz += p.z }
+      cx /= poly.length
+      cz /= poly.length
+      const cIdx = fillPos.length / 3
+      fillPos.push(cx, PARCEL_Y, cz)
+      fillCol.push(color.r, color.g, color.b)
+      for (let i = 0; i < poly.length; i++) fillIdx.push(cIdx, base + i, base + ((i + 1) % poly.length))
+    }
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i]
+      const b = poly[(i + 1) % poly.length]
+      addRibbon(edgePos, edgeCol, edgeIdx, a, b, 0.35, PARCEL_EDGE_Y, edgeColor)
+      addRibbon(thickPos, thickCol, thickIdx, a, b, 1.05, PARCEL_THICK_EDGE_Y, edgeColor)
+    }
+    const env = parcel.envelope && parcel.envelope.polygon
+    if (env && env.length >= 3) {
+      for (let i = 0; i < env.length; i++) addRibbon(envPos, null, envIdx, env[i], env[(i + 1) % env.length], 0.3, PARCEL_ENVELOPE_Y, null)
+    }
+  }
+  const makeMesh = (pos, col, idx, material, name) => {
+    if (!idx.length) return null
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    if (col && col.length) geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+    geo.setIndex(idx)
+    const mesh = new THREE.Mesh(geo, material)
+    mesh.name = name
+    mesh.frustumCulled = false
+    return mesh
+  }
+  const fillMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })
+  const edgeMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false, side: THREE.DoubleSide })
+  const thickEdgeMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })
+  const envelopeMaterial = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide })
+  const fillMesh = makeMesh(fillPos, fillCol, fillIdx, fillMaterial, 'parcel-fills')
+  const edgeMesh = makeMesh(edgePos, edgeCol, edgeIdx, edgeMaterial, 'parcel-edges')
+  const thickEdgeMesh = makeMesh(thickPos, thickCol, thickIdx, thickEdgeMaterial, 'parcel-thick-edges')
+  const envelopeMesh = makeMesh(envPos, null, envIdx, envelopeMaterial, 'parcel-envelopes')
+  if (fillMesh) { fillMesh.renderOrder = 2; group.add(fillMesh) }
+  if (edgeMesh) { edgeMesh.renderOrder = 3; group.add(edgeMesh) }
+  if (thickEdgeMesh) { thickEdgeMesh.visible = false; thickEdgeMesh.renderOrder = 4; group.add(thickEdgeMesh) }
+  if (envelopeMesh) { envelopeMesh.visible = false; envelopeMesh.renderOrder = 5; group.add(envelopeMesh) }
+  return {
+    group, count: plan.parcels.length,
+    fillMesh, fillMaterial, edgeMesh, edgeMaterial, thickEdgeMesh, thickEdgeMaterial, envelopeMesh, envelopeMaterial,
+  }
+}
+
 function buildWorld(city) {
   const group = new THREE.Group()
   const network = city.network
@@ -495,6 +613,10 @@ function buildWorld(city) {
   buildingsMesh.name = 'buildings'
   group.add(buildingsMesh)
 
+  // Grundstuecke liegen direkt auf dem Boden (unter den Gebaeuden).
+  const parcelOverlay = buildParcelOverlay(city)
+  if (parcelOverlay.group) group.add(parcelOverlay.group)
+
   const structures = buildGarageStructureMeshes(city)
   group.add(structures.group)
   const spots = buildGarageSpotMeshes(city)
@@ -502,7 +624,7 @@ function buildWorld(city) {
   const fixtures = buildGarageFixtureMeshes(city)
   group.add(fixtures.group)
 
-  return { group, lanes, lanesMesh: null, buildingsMesh, buildingsMaterial, ground, groundMaterial, structures, spots, fixtures, mapSize, center }
+  return { group, lanes, lanesMesh: null, buildingsMesh, buildingsMaterial, ground, groundMaterial, structures, spots, fixtures, parcelOverlay, mapSize, center }
 }
 
 // Sichtbare Ampeln: ein Gehaeusekopf je Zufahrtsspur an der Halteposition.
@@ -1019,6 +1141,31 @@ function buildPanel(root, state) {
   layerBox.append(focusText)
   panel.append(layerBox)
 
+  // Grundstuecke (CityGen 1.1): Sichtbarkeit, Uebersicht, Legende, Einrichtungen.
+  const parcelBox = el('div', 'control-box parcel-box')
+  parcelBox.append(el('h2', '', 'Grundstücke'))
+  const parcelRow = el('div', 'btn-row')
+  const parcelsLabel = el('label', 'toggle parcel-toggle')
+  const parcelsCheck = el('input')
+  parcelsCheck.type = 'checkbox'
+  parcelsCheck.checked = state.parcelsVisible !== false
+  parcelsCheck.addEventListener('change', () => state.onToggleParcels(parcelsCheck.checked))
+  parcelsLabel.append(parcelsCheck, el('span', '', 'Grundstücke anzeigen'))
+  parcelRow.append(parcelsLabel)
+  const parcelOverviewBtn = el('button', 'ctrl-btn parcel-overview-btn', 'Grundstücksübersicht')
+  parcelOverviewBtn.type = 'button'
+  parcelOverviewBtn.title = 'Grundstücksgrenzen, Flächenarten und Baufenster der ganzen Stadt von oben anzeigen'
+  parcelOverviewBtn.addEventListener('click', () => state.onShowParcelOverview())
+  parcelRow.append(parcelOverviewBtn)
+  parcelBox.append(parcelRow)
+  const parcelInfo = el('p', 'params', 'Grundstücksplan wird geladen …')
+  parcelBox.append(parcelInfo)
+  const parcelLegend = el('div', 'parcel-legend')
+  parcelBox.append(parcelLegend)
+  const parcelFacilities = el('p', 'note parcel-facilities', '')
+  parcelBox.append(parcelFacilities)
+  panel.append(parcelBox)
+
   // Kennzahlen
   const statsBox = el('div', 'stats')
   const fields = {
@@ -1134,6 +1281,7 @@ function buildPanel(root, state) {
   help.append(el('h2', '', 'Steuerung'))
   help.append(el('p', '', 'Linke Maustaste ziehen = drehen · Mausrad = zoomen · Shift+Ziehen oder rechte Maustaste = verschieben · Doppelklick = zurücksetzen · „Stadtübersicht“ = ganze Stadt von oben · „Fokus wechseln“ wählt ein anderes Fahrzeug'))
   help.append(el('p', '', '„Selbst fahren“: mit W/S (oder Pfeil hoch/runter) Gas und Bremse, mit A/D (oder Pfeil links/rechts) lenken, Leertaste = Handbremse, R = an den Startpunkt zurücksetzen, Esc = Fahrmodus beenden. Gebäude, Parkhäuser und Fahrzeuge sind feste Hindernisse.'))
+  help.append(el('p', '', '„Grundstücke“: Die farbigen Flächen sind Grundstücke (Parzellen), die Linien ihre Grenzen. „Grundstücksübersicht“ zeigt die ganze Stadt steil von oben, blendet die Gebäude aus und markiert zusätzlich die Baufenster (mögliche Gebäudeflächen). „Grundstücke anzeigen“ blendet die Grundstücke in der normalen Stadtansicht ein oder aus. „Stadtübersicht“ bleibt die normale Gesamtansicht mit Gebäuden.'))
   help.append(el('p', 'note', 'Stadtversion ' + CITY_GENERATION_VERSION + ' · Grundlage sind der organische Stadtgenerator, das Road-/Lane-System, die Verkehrs-KI, Parkhaus, Tiefgarage und Ebenensystem sowie Debug-System, Diagnose, Deadlock-Analyse und Performance-Monitor. Bei hoher Last werden Fahrzeuge per Sichtbarkeitspruefung und LOD vereinfacht dargestellt; Debug-Snapshots und Labels sind gedrosselt.'))
   panel.append(help)
 
@@ -1177,6 +1325,7 @@ function buildPanel(root, state) {
       layerNow.textContent = 'Aktive Ebene: ' + layerInfoNow.label + ' · Höhe ' + (layerInfoNow.elevation ?? 0).toFixed(1) + ' m' +
         (layerInfoNow.lighting?.underground ? ' · Untergeschoss (Kunstlicht)' : '') +
         (state.overviewCamera ? ' · Stadtübersicht' : '') +
+        (state.parcelOverview ? ' · Grundstücksübersicht' : '') +
         (state.playMode ? ' · Selbst fahren' : '')
       if (parking) {
         fields.parkingFree.value.textContent = parking.free + ' / ' + parking.total
@@ -1196,6 +1345,8 @@ function buildPanel(root, state) {
       }
       followCheck.checked = !!state.followCamera
       overviewBtn.classList.toggle('active', !!state.overviewCamera)
+      parcelsCheck.checked = state.parcelsVisible !== false
+      parcelOverviewBtn.classList.toggle('active', !!state.parcelOverview)
       driveBtn.classList.toggle('active', !!state.playMode)
       driveBtn.textContent = state.playMode ? 'Fahren beenden' : 'Selbst fahren'
       mapLink.href = buildViewerMenuUrl(root, state.mapSelection, state.playMode)
@@ -1207,11 +1358,13 @@ function buildPanel(root, state) {
         (layerInfoNow.lighting?.underground ? ' · Untergeschoss-Beleuchtung aktiv' : '')
       focusText.textContent = state.playMode
         ? 'Selbst fahren aktiv · Spielerfahrzeug' + (state.playerInfo ? ' · Start auf ' + state.playerInfo : '') + ' · Esc beendet den Fahrmodus'
-        : (state.overviewCamera
-          ? 'Stadtübersicht aktiv · Fokus: ' + (state.activeFocusId || '–')
-          : (state.activeFocusId
-            ? 'Fokusfahrzeug: ' + state.activeFocusId + ' (Ebene ' + layerLabel(layerInfoNow.focusLayer ?? 0) + ')'
-            : 'Kein Fokusfahrzeug aktiv'))
+        : (state.parcelOverview
+          ? 'Grundstücksübersicht aktiv · ' + (state.parcelsVisible ? 'Grenzen, Flächenarten und Baufenster sichtbar' : 'Grundstücke ausgeblendet')
+          : (state.overviewCamera
+            ? 'Stadtübersicht aktiv · Fokus: ' + (state.activeFocusId || '–')
+            : (state.activeFocusId
+              ? 'Fokusfahrzeug: ' + state.activeFocusId + ' (Ebene ' + layerLabel(layerInfoNow.focusLayer ?? 0) + ')'
+              : 'Kein Fokusfahrzeug aktiv')))
       fields.stepMs.value.textContent = perf.avgStepMs.toFixed(2) + ' ms'
       for (const s of TRAFFIC_STATE_LIST) stateFields[s].textContent = String(summary.states[s] || 0)
       state.lastSummary = summary
@@ -1253,6 +1406,30 @@ function buildPanel(root, state) {
           ' Parkhaeuser/Tiefgaragen (' + s.parkingSpots + ' Plaetze) · Signatur ' + (preview.signature || '-')
       }
       mapStatus.textContent = text
+      const plan = loadedCity ? loadedCity.parcelPlan : null
+      if (plan) {
+        const ps = plan.stats
+        parcelInfo.textContent = 'Grundstücke: ' + ps.parcels + ' auf ' + ps.blocksWithParcels + ' von ' + ps.blocks + ' Blöcken · ' +
+          Math.round(ps.totalArea).toLocaleString('de-DE') + ' m² Grundstücksfläche · ' + plan.facilities.length + ' reservierte Einrichtungen · Signatur ' + plan.signature + ' (' + plan.version + ')'
+        parcelLegend.innerHTML = ''
+        for (const kind of PARCEL_KIND_ORDER) {
+          const count = ps.parcelsByKind[kind] || 0
+          if (!count) continue
+          const def = PARCEL_KINDS[kind]
+          const row = el('div', 'parcel-legend-row')
+          const sw = el('span', 'parcel-swatch')
+          sw.style.background = def.color
+          row.title = def.area
+          row.append(sw, el('span', 'parcel-kind', def.label), el('b', '', String(count)))
+          parcelLegend.append(row)
+        }
+        const names = (plan.facilities || []).map(f => f.name + ' (' + f.label + ', ' + Math.round(f.area).toLocaleString('de-DE') + ' m²)')
+        parcelFacilities.textContent = names.length ? 'Reservierte Einrichtungen: ' + names.join(' · ') : 'Keine Einrichtungen reserviert.'
+      } else {
+        parcelInfo.textContent = 'Kein Grundstücksplan geladen.'
+        parcelLegend.innerHTML = ''
+        parcelFacilities.textContent = ''
+      }
     },
   }
 }
@@ -1331,6 +1508,8 @@ export function startTrafficViewer(root) {
     manualLayer: initialManualLayer,
     followCamera: params.get('follow') !== '0',
     overviewCamera: false,
+    parcelsVisible: params.get('parcels') !== '0',
+    parcelOverview: false,
     playMode: false,
     playerInfo: null,
     focusId: params.get('focus') || (debugSystem.focus?.kind === 'vehicle' ? debugSystem.focus.id : null),
@@ -1354,6 +1533,8 @@ export function startTrafficViewer(root) {
     onFocusNext() {},
     onShowOverview() {},
     onToggleFollow() {},
+    onToggleParcels() {},
+    onShowParcelOverview() {},
     onTogglePlay() {},
     onToggleDebug() {},
     onToggleDebugLayer() {},
@@ -1579,6 +1760,7 @@ export function startTrafficViewer(root) {
     if (!city || !sim) return false
     state.playMode = true
     state.overviewCamera = false
+    state.parcelOverview = false
     state.followCamera = true
     state.layerMode = LAYER_VIEW_MODE.AUTO
     state.manualLayer = 0
@@ -1588,6 +1770,7 @@ export function startTrafficViewer(root) {
     lastVisualLayer = null
     resetDriveCar()
     syncDriveUi()
+    applyParcelVisuals()
     // Tastaturfokus loesen, damit Leertaste die Handbremse und nicht einen
     // zuletzt geklickten Knopf ausloest.
     try { root.activeElement?.blur?.() } catch {}
@@ -1613,6 +1796,7 @@ export function startTrafficViewer(root) {
     camView = null
     lastVisualLayer = null
     state.cameraTransitionUntil = 0
+    applyParcelVisuals()
     syncUrl()
     refreshHud(true)
     return true
@@ -1770,11 +1954,36 @@ export function startTrafficViewer(root) {
 
   const collectWorldGeometries = w => {
     const list = [w.buildingsMesh?.geometry]
+    const po = w.parcelOverlay
+    if (po) for (const m of [po.fillMesh, po.edgeMesh, po.thickEdgeMesh, po.envelopeMesh]) if (m) list.push(m.geometry)
     for (const e of w.lanes.layers.values()) list.push(e.mesh.geometry)
     for (const e of w.structures.layers.values()) list.push(e.mesh.geometry)
     for (const e of w.spots.layers.values()) list.push(e.mesh.geometry)
     for (const entries of w.fixtures.layers.values()) for (const e of entries) list.push(e.mesh.geometry)
     return list.filter(Boolean)
+  }
+
+  // Grundstuecks-Darstellung: normale Ansicht (dezente Flaechen, duenne
+  // Grenzen) oder Grundstuecksuebersicht (steiler Blick, Gebaeude aus, kraeftige
+  // Flaechen und Grenzen, Baufenster sichtbar).
+  const applyParcelVisuals = () => {
+    if (!world || !city) return
+    if (world.buildingsMesh) world.buildingsMesh.visible = !state.parcelOverview
+    const overlay = world.parcelOverlay
+    if (!overlay || !overlay.group) return
+    const visible = !!state.parcelsVisible
+    // Ohne sichtbare Grundstuecke ist auch die Uebersicht aus; Unter-Meshes und
+    // Deckkraft folgen dem, damit der Zustand nie "dicke Grenzen sichtbar" meldet,
+    // obwohl die Gruppe ausgeblendet ist.
+    const overview = !!state.parcelOverview && visible
+    overlay.group.visible = visible
+    const underground = !!(state.lighting && state.lighting.underground)
+    const dim = underground ? 0.55 : 1
+    if (overlay.fillMaterial) overlay.fillMaterial.opacity = (overview ? 0.62 : 0.26) * dim
+    if (overlay.edgeMaterial) overlay.edgeMaterial.opacity = (overview ? 0.95 : 0.78) * dim
+    if (overlay.thickEdgeMaterial) overlay.thickEdgeMaterial.opacity = 0.95 * dim
+    if (overlay.thickEdgeMesh) overlay.thickEdgeMesh.visible = overview
+    if (overlay.envelopeMesh) overlay.envelopeMesh.visible = overview
   }
 
   const applyLayerVisuals = activeLayer => {
@@ -1817,6 +2026,7 @@ export function startTrafficViewer(root) {
     sun.intensity = lighting.sunIntensity
     state.lighting = lighting
     lastVisualLayer = activeLayer
+    applyParcelVisuals()
   }
 
   const updateParkingSpots = force => {
@@ -1848,6 +2058,7 @@ export function startTrafficViewer(root) {
     state.seed = selection.params.seed
     // Erst die neue Stadt erzeugen; erst danach die alte Welt freigeben.
     const nextCity = generateCity(buildOrganicGenerationInput(selection, { widthMode: state.widthMode }))
+    attachParcelPlan(nextCity)
     disposeWorld()
     city = nextCity
     world = buildWorld(city)
@@ -1864,6 +2075,7 @@ export function startTrafficViewer(root) {
     rig.setCity(city)
     resize()
     rig.apply()
+    applyParcelVisuals()
     return city
   }
 
@@ -1872,6 +2084,8 @@ export function startTrafficViewer(root) {
     sim = new TrafficSimulation(city, { seed: state.seed, initialVehicles: count, city })
     state.focusId = null
     state.overviewCamera = false
+    state.parcelOverview = false
+    applyParcelVisuals()
     state.activeLayer = 0
     state.activeFocusId = null
     state.lastLayerInfo = null
@@ -2002,6 +2216,10 @@ export function startTrafficViewer(root) {
       if (state.layerMode === LAYER_VIEW_MODE.MANUAL) url.searchParams.set('layer', String(state.manualLayer))
       else url.searchParams.set('layer', 'auto')
       url.searchParams.set('follow', state.followCamera ? '1' : '0')
+      if (state.parcelsVisible) url.searchParams.delete('parcels')
+      else url.searchParams.set('parcels', '0')
+      if (state.parcelOverview) url.searchParams.set('parcelView', '1')
+      else url.searchParams.delete('parcelView')
       if (state.playMode) url.searchParams.set('play', '1')
       else url.searchParams.delete('play')
       if (debugSystem.enabled) {
@@ -2068,9 +2286,11 @@ export function startTrafficViewer(root) {
       state.layerMode = LAYER_VIEW_MODE.MANUAL
       state.manualLayer = layer
       state.overviewCamera = false
+      state.parcelOverview = false
     } else {
       state.layerMode = LAYER_VIEW_MODE.AUTO
     }
+    applyParcelVisuals()
     state.cameraTransitionUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1400
     syncUrl()
     refreshHud(true)
@@ -2084,7 +2304,10 @@ export function startTrafficViewer(root) {
     if (state.overviewCamera) {
       state.overviewCamera = false
       state.followCamera = true
-      syncUrl()
+    }
+    if (state.parcelOverview) {
+      state.parcelOverview = false
+      applyParcelVisuals()
     }
     state.layerMode = LAYER_VIEW_MODE.AUTO
     state.cameraTransitionUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1400
@@ -2093,11 +2316,36 @@ export function startTrafficViewer(root) {
   state.onShowOverview = () => {
     if (state.playMode) exitPlayMode()
     state.overviewCamera = true
+    state.parcelOverview = false
     state.followCamera = false
     state.layerMode = LAYER_VIEW_MODE.AUTO
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
     if (camView) camView.transitioning = true
     state.cameraTransitionUntil = now + 1400
+    applyParcelVisuals()
+    syncUrl()
+    refreshHud(true)
+  }
+  state.onToggleParcels = checked => {
+    state.parcelsVisible = !!checked
+    if (!state.parcelsVisible) state.parcelOverview = false
+    applyParcelVisuals()
+    syncUrl()
+    refreshHud(true)
+  }
+  state.onShowParcelOverview = () => {
+    if (state.playMode) exitPlayMode()
+    state.parcelOverview = !state.parcelOverview
+    if (state.parcelOverview) {
+      state.parcelsVisible = true
+      state.overviewCamera = false
+      state.followCamera = false
+      state.layerMode = LAYER_VIEW_MODE.AUTO
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+      if (camView) camView.transitioning = true
+      state.cameraTransitionUntil = now + 1400
+    }
+    applyParcelVisuals()
     syncUrl()
     refreshHud(true)
   }
@@ -2106,8 +2354,10 @@ export function startTrafficViewer(root) {
     state.followCamera = checked
     if (checked) {
       state.overviewCamera = false
+      state.parcelOverview = false
       state.layerMode = LAYER_VIEW_MODE.AUTO
     }
+    applyParcelVisuals()
     state.cameraTransitionUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1200
     syncUrl()
     refreshHud(true)
@@ -2340,6 +2590,9 @@ export function startTrafficViewer(root) {
         manualLayer: state.manualLayer,
         followCamera: state.followCamera,
         playMode: !!state.playMode,
+        parcelsVisible: !!state.parcelsVisible,
+        parcelOverview: !!state.parcelOverview,
+        parcelPlan: city?.parcelPlan ? { version: city.parcelPlan.version, signature: city.parcelPlan.signature, parcels: city.parcelPlan.stats.parcels, blocksWithParcels: city.parcelPlan.stats.blocksWithParcels, facilities: city.parcelPlan.facilities.length } : null,
         player: driveCar ? {
           x: driveCar.state.x,
           z: driveCar.state.z,
@@ -2518,6 +2771,7 @@ export function startTrafficViewer(root) {
         center: city.layout.center,
         followCamera: state.followCamera,
         overviewCamera: state.overviewCamera,
+        parcelOverview: state.parcelOverview,
       })
       if (desired) {
         if (!camView) {
@@ -2607,6 +2861,7 @@ export function startTrafficViewer(root) {
 
   try {
     loadMapSelection(initialSelection, { initial: true, count: initialCount })
+    if (initialParams.get('parcelView') === '1' && state.parcelsVisible) state.onShowParcelOverview()
     // Direkt im Fahrmodus starten (z. B. aus dem Startmenue mit play=1).
     if (initialParams.get('play') === '1') enterPlayMode()
     loop()
@@ -2614,7 +2869,7 @@ export function startTrafficViewer(root) {
       getCity: () => city,
       getSimulation: () => sim,
       getMapSelection: () => mapSelection,
-      getMapInfo: () => ({ selection: mapSelection, name: mapSelection.name, variant: mapSelection.variant, mapSize: mapSelection.mapSize, seed: mapSelection.seed, widthMode: state.widthMode, signature: city?.signature || null, mapGeneration: mapSession.getGeneration(), mapSwitches: mapSession.getSwitchCount(), cityVersion: CITY_GENERATION_VERSION, cityReleaseId: CITY_GENERATION_ID, cityReleaseDate: CITY_GENERATION_RELEASED_AT }),
+      getMapInfo: () => ({ selection: mapSelection, name: mapSelection.name, variant: mapSelection.variant, mapSize: mapSelection.mapSize, seed: mapSelection.seed, widthMode: state.widthMode, signature: city?.signature || null, mapGeneration: mapSession.getGeneration(), mapSwitches: mapSession.getSwitchCount(), cityVersion: CITY_GENERATION_VERSION, cityReleaseId: CITY_GENERATION_ID, cityReleaseDate: CITY_GENERATION_RELEASED_AT, parcelPlan: city?.parcelPlan ? { version: city.parcelPlan.version, signature: city.parcelPlan.signature, parcels: city.parcelPlan.stats.parcels, blocksWithParcels: city.parcelPlan.stats.blocksWithParcels, facilities: city.parcelPlan.facilities.length } : null }),
       getWidthMode: () => state.widthMode,
       getMapSession: () => mapSession,
       loadMap: input => state.onLoadMap(input),
@@ -2628,6 +2883,38 @@ export function startTrafficViewer(root) {
       setFollow: checked => state.onToggleFollow(!!checked),
       showOverview: () => state.onShowOverview(),
       isOverviewCamera: () => state.overviewCamera,
+      setParcelsVisible: visible => state.onToggleParcels(!!visible),
+      areParcelsVisible: () => !!state.parcelsVisible,
+      toggleParcelOverview: () => state.onShowParcelOverview(),
+      setParcelOverview: flag => {
+        if (!!flag !== !!state.parcelOverview) state.onShowParcelOverview()
+        return !!state.parcelOverview
+      },
+      isParcelOverview: () => !!state.parcelOverview,
+      getParcelState: () => {
+        const plan = city && city.parcelPlan ? city.parcelPlan : null
+        const overlay = world && world.parcelOverlay ? world.parcelOverlay : null
+        return {
+          visible: !!state.parcelsVisible,
+          overview: !!state.parcelOverview,
+          buildingsHidden: !!(world && world.buildingsMesh && !world.buildingsMesh.visible),
+          fillOpacity: overlay && overlay.fillMaterial ? overlay.fillMaterial.opacity : 0,
+          thickEdgesVisible: !!(overlay && overlay.thickEdgeMesh && overlay.thickEdgeMesh.visible),
+          envelopesVisible: !!(overlay && overlay.envelopeMesh && overlay.envelopeMesh.visible),
+          rendered: overlay ? overlay.count : 0,
+          version: plan ? plan.version : null,
+          signature: plan ? plan.signature : null,
+          count: plan ? plan.stats.parcels : 0,
+          blocks: plan ? plan.stats.blocks : 0,
+          blocksWithParcels: plan ? plan.stats.blocksWithParcels : 0,
+          totalArea: plan ? plan.stats.totalArea : 0,
+          envelopeArea: plan ? plan.stats.envelopeArea : 0,
+          facilities: plan ? plan.facilities.length : 0,
+          byKind: plan ? { ...plan.stats.parcelsByKind } : {},
+          facilityCounts: plan ? { ...plan.stats.facilityCounts } : {},
+          facilityNames: plan ? plan.facilities.map(f => f.name) : [],
+        }
+      },
       toggleDriving: () => state.onTogglePlay(),
       startDriving: () => enterPlayMode(),
       stopDriving: () => exitPlayMode(),
@@ -2657,14 +2944,14 @@ export function startTrafficViewer(root) {
           const dy = driveCar.camPos.y
           const dz = driveCar.camPos.z - ds.z
           return {
-            playMode: true, chase: true, overviewCamera: false, layer: 0, transitioning: false, cutaway: false,
+            playMode: true, chase: true, overviewCamera: false, parcelOverview: false, layer: 0, transitioning: false, cutaway: false,
             target: { x: driveCar.camLook.x, y: driveCar.camLook.y, z: driveCar.camLook.z },
             distance: Math.hypot(dx, dy, dz),
             polar: Math.atan2(Math.hypot(dx, dz), Math.max(0.001, dy)),
             fov: camera.fov,
           }
         }
-        return camView ? { ...camView, overviewCamera: state.overviewCamera, playMode: false } : camView
+        return camView ? { ...camView, overviewCamera: state.overviewCamera, parcelOverview: !!state.parcelOverview, playMode: false } : camView
       },
       getLighting: () => state.lighting,
       getDebugSystem: () => debugSystem,

@@ -381,7 +381,12 @@ export function installMapMenu(ctx, root = document) {
           ' · Signatur ' + (preview.signature || '–') + '\n' +
           s.roads + ' Strassen · ' + s.lanes + ' Spuren · ' + s.intersections + ' Kreuzungen · ' +
           s.buildings + ' Gebaeude · ' + s.parkingGarages + ' Parkhaeuser/Tiefgaragen (' + s.parkingSpots + ' Plaetze) · ' +
-          s.oneWayRoads + ' Einbahnstrassen\n' + describeMapSelection(selection)
+          s.oneWayRoads + ' Einbahnstrassen' +
+          (preview.parcelStats
+            ? '\n' + preview.parcelStats.parcels + ' Grundstuecke auf ' + preview.parcelStats.blocksWithParcels + ' von ' + preview.parcelStats.blocks + ' Bloecken · ' +
+              preview.parcelStats.facilities + ' reservierte Einrichtungsgrundstuecke · Grundstuecksplan ' + preview.parcelStats.version + ' (' + preview.parcelStats.signature + ')'
+            : '') +
+          '\n' + describeMapSelection(selection)
       } else if (!isOrganic) {
         statsEl.textContent = 'Legacy-Grid: 302 × 302 m · 38-m-Raster · bestehendes Strassennetz mit Fuss- und Fahrspiel · ' +
           'keine Generierungsparameter noetig.'
@@ -393,7 +398,8 @@ export function installMapMenu(ctx, root = document) {
       if (preview) {
         noteEl.textContent = preview.kind === MAP_KINDS.LEGACY
           ? 'Schematische Vorschau · 38-m-Raster · 302 × 302 m'
-          : 'Stadtversion ' + CITY_GENERATION_VERSION + ' · spielbare 3D-Stadt (Selbst fahren) mit Live-Verkehr · Vorschau aus dem erzeugten Strassennetz · ' + preview.stats.roads + ' Strassen · ' + preview.stats.intersections + ' Kreuzungen · ' + preview.garages.length + ' Parkhaeuser'
+          : 'Stadtversion ' + CITY_GENERATION_VERSION + ' · spielbare 3D-Stadt (Selbst fahren) mit Live-Verkehr · Vorschau aus dem erzeugten Strassennetz · ' + preview.stats.roads + ' Strassen · ' + preview.stats.intersections + ' Kreuzungen · ' + preview.garages.length + ' Parkhaeuser' +
+            (preview.parcelStats ? ' · ' + preview.parcelStats.parcels + ' Grundstuecke' : '')
       } else {
         noteEl.textContent = ''
       }

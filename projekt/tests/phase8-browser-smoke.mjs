@@ -271,6 +271,7 @@ try {
     const out={
       selection:{kind:sel.kind,name:sel.name,variant:sel.variant,mapSize:sel.mapSize,seed:sel.seed,params:sel.params},
       preview:{roads:p&&p.roads.length,garages:p&&p.garages.length,stats:p&&p.stats,signature:p&&p.signature},
+      parcelStats:p&&p.parcelStats?{version:p.parcelStats.version,signature:p.parcelStats.signature,parcels:p.parcelStats.parcels,blocksWithParcels:p.parcelStats.blocksWithParcels,blocks:p.parcelStats.blocks,facilities:p.parcelStats.facilities,totalArea:p.parcelStats.totalArea}:null,
       previewData:c.toDataURL('image/png').length,
       summary:document.getElementById('mapSummary').textContent,
       statsText:document.getElementById('mapStats').textContent,
@@ -283,14 +284,15 @@ try {
       startText:document.getElementById('start').textContent,
       homeVisibleBefore, setupVisible, stepBefore, stepAfter:window.__RUHR_MAP__.getStep(),
       setupTitle:document.getElementById('setupTitle').textContent,
-      setupNote:document.getElementById('setupNote').textContent
+      setupNote:document.getElementById('setupNote').textContent,
+      previewNote:document.getElementById('mapPreviewNote').textContent
     };
     // Varianten-/Seed-Wechsel ueber die UI-API
     m.setSelection({kind:'organic',variant:'gardenCity',seed:4242});
     end=performance.now()+12000;
     while(performance.now()<end && !(m.getPreview() && m.getPreview().variant==='gardenCity' && m.getPreview().seed===4242)) await sleep(50);
     const sel2=m.getSelection();
-    out.afterVariant={variant:sel2.variant,seed:sel2.seed,mapSize:sel2.mapSize,seedValue:document.getElementById('mapSeed').value,sizeValue:document.getElementById('mapSize').value,search:location.search,previewKey:m.getPreview()&&m.getPreview().key};
+    out.afterVariant={variant:sel2.variant,seed:sel2.seed,mapSize:sel2.mapSize,seedValue:document.getElementById('mapSeed').value,sizeValue:document.getElementById('mapSize').value,search:location.search,previewKey:m.getPreview()&&m.getPreview().key,parcelSig:(()=>{const t=document.getElementById('mapStats').textContent;const i=t.indexOf('Grundstuecksplan ');if(i<0)return null;const r=t.slice(i+16);const lp=r.indexOf('(');const rp=r.indexOf(')',lp);return lp>=0&&rp>lp?r.slice(lp+1,rp):null})()};
     // Fuer den Start wieder die Metropole waehlen
     m.setSelection({kind:'organic',variant:'metropolis',seed:71023});
     end=performance.now()+12000;
@@ -302,6 +304,11 @@ try {
   report.checks.organicMenu = organicMenu
   if (!organicMenu.homeVisibleBefore || organicMenu.stepBefore !== 'home' || !organicMenu.setupVisible || organicMenu.stepAfter !== 'setup' || !organicMenu.setupTitle.includes('Singleplayer') || !organicMenu.setupNote.includes('Organische Stadt') || organicMenu.selection.kind !== 'organic' || organicMenu.selection.variant !== 'metropolis' || organicMenu.preview.roads < 100 || organicMenu.preview.garages < 2 || organicMenu.mapParamsHidden || organicMenu.inputCount < 10 || organicMenu.afterVariant.variant !== 'gardenCity' || organicMenu.afterVariant.seed !== 4242 || !organicMenu.afterVariant.search.includes('variant=gardenCity') || organicMenu.finalSelection.variant !== 'metropolis' || !organicMenu.startTextFinal.includes('ORGANISCHE STADT')) {
     throw new Error('Organische Map-Auswahl im Startmenue ungueltig: ' + JSON.stringify(organicMenu))
+  }
+  // CityGen 1.1: Grundstueckskennzahlen in der 2D-Vorschau des Startmenues.
+  const mps = organicMenu.parcelStats
+  if (!mps || mps.version !== 'parcel-plan-1.1' || !/^parcel-[0-9a-f]{8}$/.test(mps.signature) || !(mps.parcels > 0) || !(mps.facilities > 0) || mps.blocksWithParcels > mps.blocks || !organicMenu.statsText.includes('Grundstuecke auf') || !organicMenu.statsText.includes('reservierte Einrichtungsgrundstuecke') || !organicMenu.statsText.includes(mps.signature) || !organicMenu.previewNote.includes('Stadtversion 1.1.0') || !organicMenu.previewNote.includes(mps.parcels + ' Grundstuecke') || !organicMenu.setupNote.includes('1.1.0') || !organicMenu.afterVariant.parcelSig || organicMenu.afterVariant.parcelSig === mps.signature) {
+    throw new Error('Grundstueckskennzahlen im Startmenue ungueltig: ' + JSON.stringify({ parcelStats: mps, statsText: organicMenu.statsText, previewNote: organicMenu.previewNote, afterVariant: organicMenu.afterVariant }))
   }
 
   // Start -> organische Verkehrsansicht
@@ -334,6 +341,11 @@ try {
       playMode:t.playMode, driving:v.isDriving(), player:t.player, playerState:v.getPlayerState(),
       driveButton:[...document.querySelectorAll('#panel button')].find(b=>b.textContent==='Fahren beenden'||b.textContent==='Selbst fahren')?.textContent||null,
       driveHudHidden:document.querySelector('.drive-hud')?document.querySelector('.drive-hud').hidden:null,
+      parcel:v.getParcelState(),
+      parcelPlan:t.parcelPlan,
+      parcelBoxText:document.querySelector('.parcel-box')?.textContent||'',
+      parcelLegendRows:document.querySelectorAll('.parcel-legend-row').length,
+      parcelFacilitiesText:document.querySelector('.parcel-facilities')?.textContent||'',
       search:location.search,
       errors:window.__phase8Errors.slice()
     };
@@ -348,6 +360,11 @@ try {
   }
   if (viewerInitial.playMode !== true || viewerInitial.driving !== true || viewerInitial.driveButton !== 'Fahren beenden' || viewerInitial.driveHudHidden !== false || !viewerInitial.player || !viewerInitial.player.spawn || !viewerInitial.player.spawn.laneId || !viewerInitial.playerState || !Number.isFinite(viewerInitial.playerState.x) || Math.abs(viewerInitial.playerState.speedKmh) > 0.01) {
     throw new Error('Fahrmodus im Viewer nicht aktiv: ' + JSON.stringify({ playMode: viewerInitial.playMode, driving: viewerInitial.driving, driveButton: viewerInitial.driveButton, driveHudHidden: viewerInitial.driveHudHidden, player: viewerInitial.player }))
+  }
+  // CityGen 1.1: Grundstuecke sind in der normalen 3D-Ansicht sichtbar und dokumentiert.
+  const pv0 = viewerInitial.parcel
+  if (!pv0 || pv0.version !== 'parcel-plan-1.1' || !/^parcel-[0-9a-f]{8}$/.test(pv0.signature) || !(pv0.count > 0) || !(pv0.rendered > 0) || pv0.visible !== true || pv0.overview !== false || pv0.buildingsHidden !== false || pv0.thickEdgesVisible !== false || pv0.envelopesVisible !== false || !(pv0.fillOpacity > 0.15 && pv0.fillOpacity < 0.35) || !(pv0.facilities >= 15) || !(pv0.blocksWithParcels > 0) || pv0.blocksWithParcels > pv0.blocks || !viewerInitial.parcelPlan || viewerInitial.parcelPlan.signature !== pv0.signature || viewerInitial.parcelPlan.parcels !== pv0.count || !viewerInitial.parcelBoxText.includes('Grundstücke anzeigen') || !viewerInitial.parcelBoxText.includes('Grundstücksübersicht') || !viewerInitial.parcelBoxText.includes(pv0.signature) || viewerInitial.parcelBoxText.includes('wird geladen') || !(viewerInitial.parcelLegendRows >= 1) || !viewerInitial.parcelFacilitiesText.includes('Universität') || viewerInitial.errors.length) {
+    throw new Error('Grundstuecksanzeige im Viewer ungueltig: ' + JSON.stringify({ parcel: pv0, parcelPlan: viewerInitial.parcelPlan, box: viewerInitial.parcelBoxText.slice(0, 300), legendRows: viewerInitial.parcelLegendRows, facilities: viewerInitial.parcelFacilitiesText.slice(0, 200), errors: viewerInitial.errors }))
   }
 
   // -------------------------------------------------------------------------
@@ -401,6 +418,57 @@ try {
     throw new Error('Fahrmodus-Pruefung fehlgeschlagen: ' + JSON.stringify(driveResult))
   }
   await collectErrors('drive-mode')
+
+  // -------------------------------------------------------------------------
+  // 1c) Grundstuecksansicht: Sichtbarkeit, Uebersicht, Stadtuebersicht, Fahrmodus
+  // -------------------------------------------------------------------------
+  const parcelResult = await evaluate(`(async()=>{
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const v=window.__RUHR_VIEWER__, tr=()=>window.__RUHR_TRAFFIC__;
+    const out={};
+    out.initial=v.getParcelState();
+    const sigBefore=v.getCity().parcelPlan.signature;
+    const cb=document.querySelector('.parcel-box input[type=checkbox]');
+    out.checkboxChecked=cb?cb.checked:null;
+    cb.click(); await sleep(400);
+    out.off=v.getParcelState();
+    out.offSearch=location.search;
+    cb.click(); await sleep(400);
+    out.on=v.getParcelState();
+    out.onSearch=location.search;
+    const ovBtn=[...document.querySelectorAll('#panel button')].find(b=>b.textContent==='Grundstücksübersicht');
+    out.ovBtnFound=!!ovBtn;
+    ovBtn.click();
+    // Kamera faehrt weich in die Uebersicht; im Software-Renderer pro Frame begrenzt, daher auf das Einpendeln warten.
+    let end=performance.now()+14000;
+    while(performance.now()<end && !(v.getParcelState().overview && v.getParcelState().thickEdgesVisible && !v.isDriving() && ((v.getCameraState()&&v.getCameraState().distance)||0)>1900*0.95 && ((v.getCameraState()&&v.getCameraState().polar)||1)<0.45)) await sleep(150);
+    await sleep(350);
+    out.overview={p:v.getParcelState(), cam:v.getCameraState(), driving:v.isDriving(), search:location.search, layerText:document.querySelector('.layer-now')?.textContent||'', ovActive:ovBtn.classList.contains('active'), bodyText:document.querySelector('.parcel-box')?.textContent||'', thick:!!tr() && !!window.__RUHR_TRAFFIC__};
+    v.showOverview(); await sleep(1000);
+    out.stadt={p:v.getParcelState(), cam:v.getCameraState(), search:location.search, isOverview:v.isOverviewCamera(), layerText:document.querySelector('.layer-now')?.textContent||''};
+    v.setParcelOverview(true); await sleep(800);
+    out.again=v.getParcelState();
+    v.startDriving(); await sleep(1100);
+    out.driving={p:v.getParcelState(), cam:v.getCameraState(), driving:v.isDriving(), search:location.search, player:v.getPlayerState()};
+    out.sameSignature=v.getCity().parcelPlan.signature===sigBefore;
+    out.errors=window.__phase8Errors.slice();
+    return out;
+  })()`)
+  report.checks.parcelView = parcelResult
+  const pvOff = parcelResult.off, pvOv = parcelResult.overview.p, pvSt = parcelResult.stadt.p, pvDr = parcelResult.driving.p
+  if (parcelResult.checkboxChecked !== true || parcelResult.initial.visible !== true || parcelResult.initial.overview !== false || pvOff.visible !== false || pvOff.overview !== false || pvOff.buildingsHidden !== false || !parcelResult.offSearch.includes('parcels=0') || parcelResult.on.visible !== true || parcelResult.onSearch.includes('parcels=0') || !parcelResult.ovBtnFound) {
+    throw new Error('Grundstuecke ein-/ausblenden fehlgeschlagen: ' + JSON.stringify({ checkboxChecked: parcelResult.checkboxChecked, initial: parcelResult.initial, off: pvOff, on: parcelResult.on, offSearch: parcelResult.offSearch, onSearch: parcelResult.onSearch, ovBtnFound: parcelResult.ovBtnFound }))
+  }
+  if (pvOv.overview !== true || pvOv.visible !== true || pvOv.buildingsHidden !== true || pvOv.thickEdgesVisible !== true || pvOv.envelopesVisible !== true || !(pvOv.fillOpacity > 0.55) || parcelResult.overview.driving !== false || parcelResult.overview.search.includes('play=1') || parcelResult.overview.search.includes('parcelView=1') === false || parcelResult.overview.ovActive !== true || !parcelResult.overview.layerText.includes('Grundstücksübersicht') || parcelResult.overview.cam.parcelOverview !== true || parcelResult.overview.cam.overviewCamera !== false || !(parcelResult.overview.cam.distance >= 1900 * 0.92) || !(parcelResult.overview.cam.polar < 0.5) || !parcelResult.overview.bodyText.includes('Grundstück') || !parcelResult.overview.thick) {
+    throw new Error('Grundstuecksuebersicht fehlgeschlagen: ' + JSON.stringify({ state: pvOv, overview: { ...parcelResult.overview, bodyText: parcelResult.overview.bodyText.slice(0, 160) } }))
+  }
+  if (pvSt.overview !== false || pvSt.buildingsHidden !== false || pvSt.thickEdgesVisible !== false || pvSt.envelopesVisible !== false || parcelResult.stadt.isOverview !== true || parcelResult.stadt.search.includes('parcelView=1') || parcelResult.stadt.search.includes('play=1') || parcelResult.stadt.cam.parcelOverview !== false || parcelResult.stadt.cam.overviewCamera !== true || !parcelResult.stadt.layerText.includes('Stadtübersicht')) {
+    throw new Error('Stadtuebersicht nach Grundstuecksuebersicht fehlgeschlagen: ' + JSON.stringify({ state: pvSt, stadt: parcelResult.stadt }))
+  }
+  if (parcelResult.again.overview !== true || pvDr.overview !== false || pvDr.visible !== true || pvDr.buildingsHidden !== false || pvDr.overview === true || parcelResult.driving.driving !== true || !parcelResult.driving.search.includes('play=1') || parcelResult.driving.search.includes('parcelView=1') || !parcelResult.driving.player || !parcelResult.driving.player.playing || parcelResult.driving.player.collisions !== 0 || parcelResult.driving.cam.parcelOverview !== false || parcelResult.driving.cam.playMode !== true || parcelResult.sameSignature !== true || parcelResult.errors.length) {
+    throw new Error('Fahrmodus nach Grundstuecksuebersicht fehlgeschlagen: ' + JSON.stringify({ again: parcelResult.again, driving: parcelResult.driving, sameSignature: parcelResult.sameSignature, errors: parcelResult.errors }))
+  }
+  await collectErrors('parcel-view')
 
   // -------------------------------------------------------------------------
   // 2) Sauberer Map-Wechsel im Viewer (organisch -> organisch)
@@ -488,7 +556,7 @@ try {
   const restartSeed = await evaluate(`(async()=>{
     const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const v=window.__RUHR_VIEWER__, tr=()=>window.__RUHR_TRAFFIC__;
-    const oldSig=v.getCity().signature, oldCity=v.getCity();
+    const oldSig=v.getCity().signature, oldCity=v.getCity(), oldParcelSig=v.getCity().parcelPlan?v.getCity().parcelPlan.signature:null;
     const seedInput=document.querySelector('input[aria-label="Seed"]');
     seedInput.value='555';
     const btn=[...document.querySelectorAll('#panel button')].find(b=>b.textContent==='Neu starten');
@@ -496,11 +564,15 @@ try {
     let end=performance.now()+15000;
     while(performance.now()<end && !(tr().map && tr().map.switches===3 && tr().vehicles===50 && tr().map.seed===555 && tr().seed===555)) await sleep(50);
     const city=v.getCity(), sim=v.getSimulation();
-    return {map:tr().map, oldSig, newSig:city.signature, cityReplaced:city!==oldCity, citySeed:city.params.seed, simSeed:sim.seed, agents:sim.agents.length, vehicles:tr().vehicles, valid:city.validation.valid, search:location.search, errors:window.__phase8Errors.slice()};
+    return {map:tr().map, oldSig, newSig:city.signature, oldParcelSig, newParcelSig:city.parcelPlan?city.parcelPlan.signature:null, parcelCount:city.parcelPlan?city.parcelPlan.stats.parcels:0, parcelState:v.getParcelState(), parcelPlan:tr().parcelPlan, cityReplaced:city!==oldCity, citySeed:city.params.seed, simSeed:sim.seed, agents:sim.agents.length, vehicles:tr().vehicles, valid:city.validation.valid, search:location.search, errors:window.__phase8Errors.slice()};
   })()`)
   report.checks.viewerSeedRestart = restartSeed
   if (restartSeed.map.switches !== 3 || restartSeed.map.seed !== 555 || restartSeed.citySeed !== 555 || restartSeed.simSeed !== 555 || !restartSeed.cityReplaced || restartSeed.oldSig === restartSeed.newSig || restartSeed.agents !== 50 || !restartSeed.valid || !restartSeed.search.includes('seed=555')) {
     throw new Error('Seed-Neustart im Viewer fehlgeschlagen: ' + JSON.stringify(restartSeed))
+  }
+  // CityGen 1.1: Neuer Seed erzeugt einen neuen Grundstuecksplan; Anzeige bleibt synchron.
+  if (!restartSeed.oldParcelSig || !/^parcel-[0-9a-f]{8}$/.test(restartSeed.newParcelSig || '') || restartSeed.oldParcelSig === restartSeed.newParcelSig || !(restartSeed.parcelCount > 0) || !restartSeed.parcelState || restartSeed.parcelState.signature !== restartSeed.newParcelSig || restartSeed.parcelState.count !== restartSeed.parcelCount || restartSeed.parcelState.rendered <= 0 || restartSeed.parcelState.overview !== false || restartSeed.parcelState.buildingsHidden !== false || !restartSeed.parcelPlan || restartSeed.parcelPlan.signature !== restartSeed.newParcelSig) {
+    throw new Error('Grundstuecksplan nach Seed-Neustart falsch: ' + JSON.stringify({ oldParcelSig: restartSeed.oldParcelSig, newParcelSig: restartSeed.newParcelSig, parcelCount: restartSeed.parcelCount, parcelState: restartSeed.parcelState, parcelPlan: restartSeed.parcelPlan }))
   }
 
   // Performance-Messung im Browser bei 500 Fahrzeugen (Headless-Software-Renderer)
@@ -544,14 +616,87 @@ try {
       camDuringPlay:!!(camDuring&&camDuring.playMode===true), camAfterPlay:!!(camAfter&&camAfter.playMode===true), playerSet:!!(p&&p.spawn&&p.spawn.laneId),
       hudHidden:document.querySelector('.drive-hud').hidden,
       driveButton:[...document.querySelectorAll('#panel button')].find(b=>b.textContent==='Fahren beenden'||b.textContent==='Selbst fahren')?.textContent||null,
-      playParam:new URLSearchParams(location.search).get('play'), errors:window.__phase8Errors.slice()};
+      playParam:new URLSearchParams(location.search).get('play'), parcelViewParam:new URLSearchParams(location.search).get('parcelView'),
+      parcelState:v.getParcelState(), errors:window.__phase8Errors.slice()};
   })()`)
   report.checks.exitDrive = exitDrive
+  if (!exitDrive.parcelState || exitDrive.parcelState.overview !== false || exitDrive.parcelState.visible !== true || exitDrive.parcelState.buildingsHidden !== false || exitDrive.parcelViewParam !== null) {
+    throw new Error('Grundstuecksanzeige nach Fahrmodus-Ende falsch: ' + JSON.stringify(exitDrive.parcelState))
+  }
   if (exitDrive.before !== true || exitDrive.stopped !== true || exitDrive.after !== false || exitDrive.started !== true || exitDrive.again !== true || exitDrive.finalStop !== true || exitDrive.final !== false || exitDrive.camDuringPlay !== true || exitDrive.camAfterPlay !== false || !exitDrive.playerSet || exitDrive.hudHidden !== true || exitDrive.driveButton !== 'Selbst fahren' || exitDrive.playParam !== null || exitDrive.errors.length) {
     throw new Error('Fahrmodus beenden/starten fehlgeschlagen: ' + JSON.stringify(exitDrive))
   }
 
   await collectErrors('viewer-final')
+
+  // Direktstart ueber URL: parcelView=1 oeffnet die Grundstuecksuebersicht, parcels=0 blendet Grundstuecke aus.
+  const urlParcelOverview = await (async () => {
+    await navigate(base + 'traffic-sim.html?vehicles=40&map=organic&variant=gardenCity&seed=42017&parcelView=1')
+    await waitFor('!!(window.__RUHR_VIEWER__ && window.__RUHR_TRAFFIC__ && window.__RUHR_TRAFFIC__.ready && window.__RUHR_VIEWER__.getParcelState && window.__RUHR_VIEWER__.getParcelState().overview)', 90000, 'Grundstuecksuebersicht ueber URL')
+    await sleep(1800)
+    const ov = await evaluate(`({p:window.__RUHR_VIEWER__.getParcelState(), cam:window.__RUHR_VIEWER__.getCameraState(), driving:window.__RUHR_VIEWER__.isDriving(), search:location.search, layerText:document.querySelector('.layer-now')?.textContent||'', ovActive:document.querySelector('.parcel-overview-btn')?.classList.contains('active')||false, legendRows:document.querySelectorAll('.parcel-legend-row').length, errors:window.__phase8Errors.slice()})`)
+    await navigate(base + 'traffic-sim.html?vehicles=40&map=organic&variant=gardenCity&seed=42017&parcelView=1&parcels=0')
+    await waitFor('!!(window.__RUHR_VIEWER__ && window.__RUHR_TRAFFIC__ && window.__RUHR_TRAFFIC__.ready && window.__RUHR_VIEWER__.getParcelState && window.__RUHR_VIEWER__.getParcelState().rendered > 0)', 90000, 'Viewer mit parcels=0')
+    await sleep(700)
+    const off = await evaluate(`({p:window.__RUHR_VIEWER__.getParcelState(), cam:window.__RUHR_VIEWER__.getCameraState(), checkbox:document.querySelector('.parcel-box input[type=checkbox]')?.checked, search:location.search, errors:window.__phase8Errors.slice()})`)
+    return { ov, off }
+  })()
+  report.checks.urlParcelParams = urlParcelOverview
+  if (urlParcelOverview.ov.p.overview !== true || urlParcelOverview.ov.p.buildingsHidden !== true || urlParcelOverview.ov.p.thickEdgesVisible !== true || urlParcelOverview.ov.driving !== false || !urlParcelOverview.ov.search.includes('parcelView=1') || urlParcelOverview.ov.search.includes('play=1') || !urlParcelOverview.ov.layerText.includes('Grundstücksübersicht') || urlParcelOverview.ov.ovActive !== true || !urlParcelOverview.ov.cam.parcelOverview || urlParcelOverview.ov.legendRows < 1 || urlParcelOverview.ov.errors.length) {
+    throw new Error('Grundstuecksuebersicht ueber URL-Parameter fehlgeschlagen: ' + JSON.stringify(urlParcelOverview.ov))
+  }
+  if (urlParcelOverview.off.p.visible !== false || urlParcelOverview.off.p.overview !== false || urlParcelOverview.off.p.buildingsHidden !== false || urlParcelOverview.off.cam.parcelOverview !== false || urlParcelOverview.off.checkbox !== false || urlParcelOverview.off.errors.length) {
+    throw new Error('parcels=0 ueber URL-Parameter fehlgeschlagen: ' + JSON.stringify({ p: urlParcelOverview.off.p, cam: urlParcelOverview.off.cam, checkbox: urlParcelOverview.off.checkbox, errors: urlParcelOverview.off.errors }))
+  }
+
+  // Kartenwechsel aus der Grundstuecksuebersicht und "Grundstuecke anzeigen" waehrend der Uebersicht.
+  const overviewTransitions = await (async () => {
+    await navigate(base + 'traffic-sim.html?vehicles=40&map=organic&variant=metropolis&seed=71023&parcelView=1')
+    await waitFor('!!(window.__RUHR_VIEWER__ && window.__RUHR_TRAFFIC__ && window.__RUHR_TRAFFIC__.ready && window.__RUHR_VIEWER__.getParcelState && window.__RUHR_VIEWER__.getParcelState().overview && window.__RUHR_VIEWER__.getParcelState().rendered > 0)', 90000, 'Grundstuecksuebersicht Metropole vor Kartenwechsel')
+    await sleep(600)
+    return await evaluate(`(async()=>{
+      const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+      const v=window.__RUHR_VIEWER__, tr=()=>window.__RUHR_TRAFFIC__;
+      const snap=()=>({p:v.getParcelState(), search:location.search, layerText:document.querySelector('.layer-now')?.textContent||'', ovActive:document.querySelector('.parcel-overview-btn')?.classList.contains('active')||false, cb:document.querySelector('.parcel-box input[type=checkbox]')?.checked, legendRows:document.querySelectorAll('.parcel-legend-row').length});
+      const before=snap();
+      const oldCity=v.getCity(), oldSig=oldCity.signature, oldParcelSig=oldCity.parcelPlan?oldCity.parcelPlan.signature:null;
+      const ok=v.loadMap({kind:'organic',variant:'gardenCity',seed:42017});
+      const t0=performance.now();
+      while(performance.now()-t0<25000 && !(tr().map && tr().map.switches===1 && v.getCity().params.seed===42017 && v.getCity().params.variant==='gardenCity' && tr().vehicles>0)) await sleep(100);
+      await sleep(600);
+      const afterSwitch=snap();
+      const city=v.getCity();
+      const sw={ok, switches:tr().map.switches, vehicles:tr().vehicles, cityReplaced:city!==oldCity, oldSig, newSig:city.signature, oldParcelSig, newParcelSig:city.parcelPlan?city.parcelPlan.signature:null, citySeed:city.params.seed, cityVariant:city.params.variant, mapName:v.getMapInfo().name, ...afterSwitch};
+      document.querySelector('.parcel-overview-btn')?.click();
+      await sleep(600);
+      const ovAgain=snap();
+      const cb=document.querySelector('.parcel-box input[type=checkbox]');
+      if (cb && cb.checked) cb.click();
+      await sleep(600);
+      const offInOv=snap();
+      if (cb && !cb.checked) cb.click();
+      await sleep(500);
+      const onAgain=snap();
+      return {before, sw, ovAgain, offInOv, onAgain, errors:window.__phase8Errors.slice()};
+    })()`)
+  })()
+  report.checks.overviewTransitions = overviewTransitions
+  const ot = overviewTransitions
+  if (ot.before.p.overview !== true || ot.before.p.buildingsHidden !== true || ot.before.legendRows < 1 || ot.sw.ok !== true || ot.sw.switches !== 1 || ot.sw.cityReplaced !== true || ot.sw.citySeed !== 42017 || ot.sw.mapName !== 'Gartenstadt' || !(ot.sw.vehicles > 0) || !(ot.sw.newParcelSig && ot.sw.newParcelSig !== ot.sw.oldParcelSig) || ot.sw.p.overview !== false || ot.sw.p.visible !== true || ot.sw.p.buildingsHidden !== false || ot.sw.p.thickEdgesVisible !== false || ot.sw.ovActive !== false || ot.sw.search.includes('parcelView=1') || ot.sw.search.includes('play=1') || ot.sw.layerText.includes('Grundstücksübersicht') || ot.sw.p.rendered < 1) {
+    throw new Error('Kartenwechsel aus der Grundstuecksuebersicht fehlgeschlagen: ' + JSON.stringify(ot.sw))
+  }
+  if (ot.ovAgain.p.overview !== true || ot.ovAgain.p.buildingsHidden !== true || ot.ovAgain.ovActive !== true || !ot.ovAgain.search.includes('parcelView=1') || !ot.ovAgain.layerText.includes('Grundstücksübersicht')) {
+    throw new Error('Grundstuecksuebersicht nach Kartenwechsel nicht wieder einschaltbar: ' + JSON.stringify(ot.ovAgain))
+  }
+  if (ot.offInOv.p.overview !== false || ot.offInOv.p.visible !== false || ot.offInOv.p.buildingsHidden !== false || ot.offInOv.p.thickEdgesVisible !== false || ot.offInOv.cb !== false || ot.offInOv.ovActive !== false || !ot.offInOv.search.includes('parcels=0') || ot.offInOv.search.includes('parcelView=1') || ot.offInOv.search.includes('play=1') || ot.offInOv.layerText.includes('Grundstücksübersicht')) {
+    throw new Error('"Grundstuecke anzeigen" aus waehrend der Uebersicht fehlgeschlagen: ' + JSON.stringify(ot.offInOv))
+  }
+  if (ot.onAgain.p.visible !== true || ot.onAgain.p.overview !== false || ot.onAgain.p.buildingsHidden !== false || ot.onAgain.cb !== true || ot.onAgain.search.includes('parcels=0') || ot.onAgain.search.includes('parcelView=1')) {
+    throw new Error('"Grundstuecke anzeigen" wieder einschalten fehlgeschlagen: ' + JSON.stringify(ot.onAgain))
+  }
+  if (ot.errors.length) throw new Error('Seitenfehler bei Uebersichtswechseln: ' + JSON.stringify(ot.errors))
+
+  await collectErrors('url-parcel-params')
   const finalErrors = await evaluate('window.__phase8Errors.slice()')
   if (finalErrors.length) throw new Error('Seitenfehler im Viewer: ' + JSON.stringify(finalErrors))
   if (report.errors.length) throw new Error('Seitenfehler gesammelt: ' + JSON.stringify(report.errors))
