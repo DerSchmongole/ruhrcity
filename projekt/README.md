@@ -1,74 +1,31 @@
-# Ruhr City
+# RuhrCity – interaktive Stadt- und Verkehrssimulation
 
-Spielbar unter: https://derschmongole.github.io/ruhrcity/
+RuhrCity erzeugt vier benannte, deterministisch generierte Städte (Standardstadt, Ruhr-Metropole, Gartenstadt, Industrie- und Hafenstadt) und zeigt sie als 3D-Stadtansicht mit Live-Verkehr und spielbarem Fahrmodus. Die organische Stadtgenerierung 1.0.0 bleibt unverändert; Grundstücke, Gebäude und Stadtmorphologie sind additive Planungsschichten.
 
-Weitere Seiten:
+## Aktueller Stand: CityGen 1.2.1 (Stadtmorphologie 1.2.1, Building-Plan 1.2.2)
 
-- Verkehrssimulation: https://derschmongole.github.io/ruhrcity/traffic-sim.html
-- Netzwerktestkarte: https://derschmongole.github.io/ruhrcity/network-testmap.html
-- Organische Stadt: https://derschmongole.github.io/ruhrcity/organic-city.html
+- Stadtversion `1.2.1` (`ruhrcity-citygen-1.2.1`): Parcel-Plan `1.2`, Building-Plan `1.2.2` (`ruhrcity-buildings-1.2.2`), Morphologie `1.2.1`.
+- Manifest: [`RuhrCity/releases/citygen-v1.2.1.json`](RuhrCity/releases/citygen-v1.2.1.json); Release-Übersicht: [`RuhrCity/releases/README.md`](RuhrCity/releases/README.md).
+- Aktueller Bericht mit Gebäudegrundrissen, Laufzeit, Vorher/Nachher und Node-/Chrome-Werten: [`docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md`](docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md). Morphologie-Bericht (Baseline 1.2.1 + Nachtrag): [`docs/reports/phase-citygen-v1.2.1-stadtmorphologie.md`](docs/reports/phase-citygen-v1.2.1-stadtmorphologie.md).
+- **Erreicht (Node.js):** Reguläre Hallen ≥ 60 % Baufenster 0,931 / – / 1,000 / 1,000 (Ziel 0,80); Einrichtungen mittlere Baufensterausnutzung 0,578 / 0,637 / 0,566 / 0,569 (Ziel ≥ 0,55); Gewerbe ≥ 60 % Baufenster 0,727 / 0,974 / 0,905 / 0,901 (Ziel 0,70); funktionale Freifläche Mittel 0,691 / – / 0,678 / 0,711 mit 100 % der Gebäude ≥ 55 %; 96/96 Einrichtungen, 0 Flächendeckel-Überschreitungen, 55/55 Ladezonen mit Rangieren und Lager, 0 fehlende Yard-Pflichtfälle. 2.4 A Zeilendeckung: Metropole 0,740 / Hub 0,679 erreicht.
+- **Weiterhin offen:** nur 2.4 A Zeilendeckung in Standard (0,625–0,627) und Gartenstadt (0,601–0,603) (Widerspruch zum 2.5-B-Deckungsband; Parzellentiefe begrenzt geometrisch). In Chrome sind alle 2.5-E-Ziele erfüllt (Einrichtungen Hub 0,552, Gewerbe 0,745/0,896/0,722/0,893, Hallen 0,909/–/1,000/1,000); offen bleibt dort nur die Zeilendeckung Standard/Gartenstadt. Diese Punkte stehen im Bericht und im Todo-Test, nicht als erreicht dargestellt.
+- Laufzeit Node (Gebäudeplanung, Einzelmessung): 30,2 / 16,3 / 11,6 / 27,9 s – alle unter dem Budget +25 %; Tests: 89 Tests, 88 bestanden, 0 Fehler, 1 Todo (279,9 s); Details im Bericht Abschnitt 8.
+- Es ist kein CityGen 1.3 umgesetzt. Veröffentlichungsstand 1.2.1/Building-Plan 1.2.2: siehe Abschnitt „Veröffentlichung“ unten bzw. Bericht Abschnitt 10.
 
-## CityGen 1.2 – Organische Gebäudeplatzierung und Stadtbebauung (31.12.2026)
+## Start
 
-- **Gebäude auf Grundstücken:** Jedes bebaubare Grundstück erhält höchstens ein Gebäude (Building-Plan 1.2) mit neun Typen (Einfamilienhaus, Mehrfamilienhaus, Wohnblock, Bürogebäude, Geschäft, Supermarkt, Industriehalle, Lagerhalle, öffentliches Gebäude) und sechs Formen (Rechteck, L, T, U, Innenhof, Campus; 43 % keine reinen Rechtecke). Baukörper und Hülle liegen im Grundstück und Baufenster, ohne Überlappung mit Straßen, Nachbargrundstücken oder anderen Gebäuden; Grundstück, Baufenster und Gebäudefläche bleiben getrennte Daten und Geometrien. Stadt (1.0.0) und Grundstücksplan (1.1) bleiben unverändert.
-- **Zonen, Abstände, Freiraum:** Größen, Geschosse (1–8, bis 30 m) und Dichte folgen der Zone; Gebäude orientieren sich an Straße und Grundstücksgrenze. Vor-/Seitenabstände, Vorgärten, Parkflächen (298 Gebäude, 3.732 Stellplätze), Zufahrten (542) und Innenhöfe (110) werden geprüft. Einrichtungen (Universität, Krankenhaus, Schule, Kindergarten, Bahnhof, Verwaltung, Supermärkte, Einkaufszentrum, Logistikzentrum, Industriepark) sind vollständig bebaut (96/96); 26 von 1.045 bebaubaren Grundstücken bleiben wegen schmaler Baufenster unbebaut (Grund „keine passende Form im Baufenster“).
-- **Kennzahlen (Node.js, vier Städte):** 1.019 Gebäude, 285.195 m² Baufläche, 905.911 m² Geschossfläche; Signaturen `build-e178b838`, `build-43d05ae1`, `build-b8217b94`, `build-91809920`; deterministisch je Seed. Langfristziel 100.000–250.000 Einwohner bleibt bestehen und ist nicht erreicht (rund 13.000 Einwohner Flächenpotenzial unverändert).
-- **3D-Ansicht:** Platzierte Gebäude mit Fassaden-/Fensterbändern und Giebeldächern (Einfamilien-/Mehrfamilienhäuser) bzw. Flachdächern; die Stadtübersicht zeigt sie, die Grundstücksübersicht blendet sie aus; Panelzeile „Gebäude (CityGen 1.2): …“, Startmenü-Vorschau mit Gebäudekennzahlen, Fahrmodus kollidiert mit den Baukörpern (`drive-model.js` unverändert).
-- Version: `ruhrcity-citygen-1.2.0` (Stadtgenerierung 1.0.0 + Parcel-Plan 1.1 + Building-Plan 1.2); Manifest: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.2.0.json (im Projekt `RuhrCity/releases/citygen-v1.2.0.json`; ältere Manifeste bleiben als Historie).
-- Release-Notiz: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.2.0
-- Bericht und Screenshots: `projekt/docs/reports/phase-citygen-v1.2.0-gebaeude.md`, `projekt/docs/reports/phase-citygen-v1.2.0/`
-- Eigene Prüfung: `node tests/city-release.test.mjs`, `node tests/building-plan.test.mjs` (im Ordner `projekt/`), Browser-Smoke: `node tests/phase8-browser-smoke.mjs`
+1. `RuhrCity.html` öffnen (lokal über `server.mjs` oder auf der veröffentlichten Website).
+2. Im Hauptmenü **Singleplayer** wählen, im Schritt **Stadt wählen** Variante und Seed prüfen und **ORGANISCHE STADT SPIELEN** starten.
 
-## CityGen 1.1 – Organische Grundstücke und Grundstücksübersicht (30.12.2026)
+Details zur Bedienung und zu den Versionen stehen in [`RuhrCity/releases/README.md`](RuhrCity/releases/README.md) und in [`PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md) (Abschnitt 36 für CityGen 1.2.1 inkl. Building-Plan 1.2.2).
 
-- **Grundstücke:** Jede bebaubare Fläche wird organisch in Grundstücke (Parzellen) geteilt; die Grenzen folgen den Straßen und Blöcken, jedes Grundstück hat eine Zufahrt zur Straße. 13 Flächenarten: Innenstadt, Wohnen, Einfamilienhaus, Gewerbe, Industrie, Hafen/Logistik, Park, Grünfläche, Stadtplatz, Infrastruktur, Gemeinbedarf, Einzelhandel, Bahnhof/Verkehr.
-- **Einrichtungen:** Universität, Krankenhäuser, Schulen, Kindergärten, Haupt- und Bezirksbahnhof, Supermärkte, Einkaufszentrum, Rathaus/Bezirksverwaltung, Logistikzentren und Industrieparks werden gezielt auf geeigneten Grundstücken reserviert. Die Gebäudefläche (Baufenster) ist strikt von der Grundstücksfläche getrennt; die bestehende Stadt (Straßen, Gebäude, Signaturen) bleibt unverändert.
-- **3D-Ansicht:** Grundstücksflächen und -grenzen sind direkt sichtbar. **Grundstücke anzeigen** blendet sie ein/aus (`parcels=0`). **Grundstücksübersicht** (`parcelView=1`) zeigt die ganze Stadt steil von oben ohne Gebäude, mit kräftigen Grenzen, Baufenstern, Legende und Einrichtungsliste. Die **Stadtübersicht** bleibt als normale Gesamtansicht mit Gebäuden erhalten.
-- **Startmenü:** Die Kartenvorschau zeigt zusätzlich die Grundstückskennzahlen (Anzahl, Blöcke, reservierte Einrichtungen, Signatur `parcel-XXXXXXXX`).
-- Version: `ruhrcity-citygen-1.1.0` (Stadtgenerierung 1.0.0 unverändert + Parcel-Plan 1.1); Manifest: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.1.0.json (im Projekt `RuhrCity/releases/citygen-v1.1.0.json`; `citygen-v1.0.0.json` bleibt als Historie).
-- Release-Notizen: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.1.0
-- Bericht und Screenshots: `projekt/docs/reports/phase-citygen-v1.1.0-grundstuecke.md`, `projekt/docs/reports/phase-citygen-v1.1.0/`
-- Eigenständige Prüfung: `node tests/city-release.test.mjs`, `node tests/parcel-plan.test.mjs` (im Ordner `projekt/`), Browser-Smoke: `node tests/phase8-browser-smoke.mjs`
+## Prüfen
 
-## Stadtgenerierung 1.0.0 und Fahrmodus (30.12.2026)
+- Hallen-/Einrichtungs-Messung: `node tests/measure-hall-fit.mjs > hall-fit.json`
+- Morphologie messen: `node tests/measure-morphology.mjs`
+- Node-Tests: `node --test tests/parcel-plan.test.mjs tests/building-plan.test.mjs tests/city-morphology.test.mjs tests/city-release.test.mjs`
+- Manifest neu bauen: `node tests/helpers/build-release-manifest.mjs`
+- Browser-Smoke: `node tests/phase8-browser-smoke.mjs`
+- Screenshots: `node tests/helpers/capture-citygen-screenshots.mjs`
 
-- **Start:** Dreistufiger Startbildschirm – Hauptmenü (**Singleplayer**, **Multiplayer**, **Einstellungen**) → **Stadt wählen** → **Spiel starten**. Die organische Stadt 1.0.0 (Ruhr-Metropole) ist beim frischen Start vorgewählt.
-- **Selbst fahren:** **ORGANISCHE STADT SPIELEN** öffnet die 3D-Stadtansicht (`traffic-sim.html`, `play=1`) direkt im Fahrmodus: W/S Gas und Bremse, A/D lenken, Leertaste Handbremse, R zurücksetzen, Esc beendet den Fahrmodus. Dazu HUD (km/h, Gang) und Verfolgerkamera, Kollision mit Gebäuden, Parkhäusern und KI-Fahrzeugen.
-- **Stadtansicht:** Button **Stadtübersicht** (ganze Stadt von schräg oben), Variante wechseln mit **Karte laden**, **Fokus wechseln** / **Folgen**, Button **Selbst fahren / Fahren beenden**.
-- **Legacy-Grid:** bleibt im Startmenü unverändert auswählbar und spielbar; Multiplayer ist nur mit dem Legacy-Grid verfügbar (Hinweis im Startmenü).
-- Version: `ruhrcity-citygen-1.0.0`; Manifest: https://derschmongole.github.io/ruhrcity/projekt/RuhrCity/releases/citygen-v1.0.0.json (im Projekt `RuhrCity/releases/citygen-v1.0.0.json`).
-- Release-Notizen: https://github.com/DerSchmongole/ruhrcity/releases/tag/citygen-v1.0.0
-- Berichte und Screenshots: `projekt/docs/reports/phase-start-fahrmodus.md`, `projekt/docs/reports/phase-start-fahrmodus/`, `projekt/docs/reports/phase-citygen-v1.0.0-veroeffentlichung.md`, `projekt/docs/reports/phase-citygen-v1.0.0/`
-- Eigenständige Prüfung: `node tests/city-release.test.mjs` und `node tests/drive-model.test.mjs` (im Ordner `projekt/`)
-
-## Aufbau
-
-- `index.html` – leitet auf `RuhrCity.html` weiter.
-- `RuhrCity.html`, `src/`, `styles/`, `assets/`, `vendor/` – aktueller Spielstand als native ES-Module (kein Build).
-- `traffic-sim.html`, `network-testmap.html`, `organic-city.html` – Zusatzansichten.
-- `PROJECT_DOCUMENTATION.md` – zentrale Gesamtdokumentation (Kopie aus `projekt/`).
-- `projekt/` – vollständiges Projekt mit `RuhrCity/` (inkl. `RuhrCity/releases/` mit Manifest und Kurzbeschreibung der Stadtgenerierung), `PROJECT_DOCUMENTATION.md`, `docs/`, `tests/`, `tools/`, `server.mjs` und `site/`. Tests werden relativ zu diesem Ordner ausgeführt. Persönliche Pfade in historischen Arbeitsplänen sind im öffentlichen Archiv durch Platzhalter (`<Projektordner>`, `<Benutzerprofil>`) ersetzt.
-- Zum vollständigen Archiv gehören bewusst auch ältere Bestände: die Monolithen `RuhrCity.html_Panzer.html` und `RuhrCity-Fahrzeugpaket.html` sowie `tools/cloudflared.exe` für den Legacy-Multiplayer-Tunnel.
-- `.github/workflows/sync.yml` – einziger Upload-Workflow für vollständige Projekt-ZIPs; aktualisiert Website und `projekt/` gemeinsam.
-
-## Projekt aktualisieren
-
-1. ZIP-Archiv des vollständigen Projektordners bereitstellen (direkter Download; tmpfiles.org-Seiten werden erkannt). Im Archiv muss `RuhrCity/RuhrCity.html` an der Wurzel liegen – also ZIP aus dem lokalen Projektordner oder aus `projekt/`; ein ZIP des gesamten Repo-Stamms wird ebenfalls erkannt.
-2. GitHub → Actions → „RuhrCity hochladen“ → „Run workflow“ mit `url` (Download-URL) und optional `message`.
-3. Der Workflow verlangt Pflichtdateien aus Spiel, Tests, Berichten, Tools und Server, prüft HTML-Referenzen und Modulgraphen aller vier Seiten, übernimmt die Website in den Repo-Stamm und das vollständige Projekt nach `projekt/`, prüft die Gleichheit beider Website-Kopien und committet auf `main`. GitHub Pages baut die Seite danach neu.
-4. Reine Website-Archive werden abgelehnt; der Workflow nennt dann den fehlenden Projektpfad.
-
-Alternativ ein GitHub-Release mit dem Asset `ruhrcity.zip` veröffentlichen; der Workflow startet dann automatisch.
-
-## Tests
-
-Im Ordner `projekt/`:
-
-- `node tests/phase8-run.mjs` – 184 Node-Tests, Browser-Smoke und Reproduzierbarkeitslauf (Bericht: `docs/reports/phase8-testreport.json`).
-- `node tests/city-release.test.mjs`, `node tests/parcel-plan.test.mjs` und `node tests/drive-model.test.mjs` – Prüfungen der Stadtgenerierung 1.1.0/1.0.0 (Version, Manifest-Hashes, Sollwerte, Grundstücksplan, Startbildschirm, Fahrmodus).
-- `node tests/phase8-browser-smoke.mjs` – Browser-Smoke inkl. Grundstücksanzeige, Grundstücksübersicht, Startmenü und Fahrmodus (Bericht: `docs/reports/phase8-browser-smoke.json`).
-- `CHROME=/pfad/zu/chrome node tests/phase8-run.mjs` – Chrome/Chromium für den Browser-Smoke explizit setzen. Der Smoke steuert Chrome direkt über das DevTools-Protokoll (kein Playwright). Ohne `CHROME` nutzt das Skript den Windows-Standardpfad bzw. einen lokalen Linux-Pfad aus der Entwicklungsumgebung.
-- `node tests/phase8-benchmark.mjs` – Benchmark mit 50–500 Fahrzeugen und 120-s-Langzeitlauf.
-- `node tests/<name>.test.mjs` – einzelne Testdatei.
-
-Voraussetzung: Node.js; für den Browser-Smoke zusätzlich Chrome oder Chromium.
+Die Node-Tests prüfen die Planziele 2.5 A–F und die Building-Plan-1.2.2-Regeln (Verbindung, Hülle, Flächendeckel, Ladezonen, Zufahrten, Ausrichtung); verbleibende Abweichungen am Planwortlaut stehen als Todo-Test (`tests/helpers/morphology-targets.mjs`, `unmetTargetsForMetrics`) und im Bericht.

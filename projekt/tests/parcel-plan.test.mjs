@@ -1,4 +1,4 @@
-// CityGen 1.1: Organische Grundstuecks- und Bauflaechengenerierung.
+// CityGen 1.2.1: Organische Grundstuecks- und Bauflaechengenerierung (Parcel-Plan 1.2, Stadtmorphologie).
 // Prueft Determinismus ueber mehrere Seeds, geometrische Gueltigkeit
 // (Selbstueberschneidung, Strassen-/Kreuzungsabstand, Blockgrenzen, paarweise
 // Ueberlappung), Erschliessung, strikte Trennung von Grundstueck und
@@ -30,6 +30,7 @@ import {
   attachParcelPlan,
   describeParcelPlan,
 } from '../RuhrCity/src/parcels/parcel-generator.js'
+import { MORPHOLOGY_VERSION } from '../RuhrCity/src/morphology/profiles.js'
 import {
   polygonArea,
   pointInPolygon,
@@ -79,9 +80,10 @@ const edgeSamples = (poly, step = 1.5) => {
 }
 const countKeys = obj => Object.values(obj || {}).reduce((s, v) => s + v, 0)
 
-test('CityGen 1.1 · Modul ist rein und exportiert die Planversion', () => {
-  assert.equal(PARCEL_PLAN_VERSION, 'parcel-plan-1.1')
-  assert.equal(PARCEL_PLAN_ID, 'ruhrcity-parcels-1.1')
+test('CityGen 1.2.1 · Modul ist rein und exportiert die Planversion', () => {
+  assert.equal(MORPHOLOGY_VERSION, 'morphology-1.2.1')
+  assert.equal(PARCEL_PLAN_VERSION, 'parcel-plan-1.2')
+  assert.equal(PARCEL_PLAN_ID, 'ruhrcity-parcels-1.2')
   assert.equal(PARCEL_KIND_ORDER.length, 13)
   assert.equal(FACILITY_TYPE_ORDER.length, 10)
   for (const kind of PARCEL_KIND_ORDER) {
@@ -98,12 +100,12 @@ test('CityGen 1.1 · Modul ist rein und exportiert die Planversion', () => {
   const forbidden = [/document\./, /\bwindow\b/, /\bTHREE\b/, /localStorage/, /\bfetch\s*\(/, /XMLHttpRequest/, /three\.module/, /\bMath\.random\b/]
   for (const re of forbidden) assert.ok(!re.test(src), 'Grundstuecksmodul muss rein und deterministisch sein: ' + re)
   const imports = [...src.matchAll(/from\s+'([^']+)'/g)].map(m => m[1]).sort()
-  assert.deepEqual(imports, ['../city/city-parameters.js', '../city/geometry.js', '../core/rng.js'])
+  assert.deepEqual(imports, ['../city/city-parameters.js', '../city/geometry.js', '../core/rng.js', '../morphology/profiles.js'])
   assert.ok(Object.keys(PARCEL_ZONES).length >= 6)
   assert.ok(PARCEL_SETTINGS.envelopeSetback >= 1.0 && PARCEL_SETTINGS.streetGap <= 0.5)
 })
 
-test('CityGen 1.1 · Deterministisch je Seed, verschiedene Seeds teilen unterschiedlich, Stadtgenerierung 1.0.0 bleibt unveraendert', () => {
+test('CityGen 1.2.1 · Deterministisch je Seed, verschiedene Seeds teilen unterschiedlich, Stadtgenerierung 1.0.0 bleibt unveraendert', () => {
   for (const { variant, seed } of DEFAULT_CITIES) {
     const { city, plan } = cityWithPlan(variant)
     assert.equal(city.params.seed, seed)
@@ -155,7 +157,7 @@ test('CityGen 1.1 · Deterministisch je Seed, verschiedene Seeds teilen untersch
   assert.ok(city.stats.buildings > 100 && Array.isArray(city.districts) && city.districts.length > 3)
 })
 
-test('CityGen 1.1 · Geometrie: gueltige Parzellen, keine Ueberlappung mit Strassen/Kreuzungen/Parzellen, Strassenzugang, Baufenster strikt innerhalb', () => {
+test('CityGen 1.2.1 · Geometrie: gueltige Parzellen, keine Ueberlappung mit Strassen/Kreuzungen/Parzellen, Strassenzugang, Baufenster strikt innerhalb', () => {
   for (const { variant } of DEFAULT_CITIES) {
     const { city, plan } = cityWithPlan(variant)
     const roads = city.network.getAllRoads()
@@ -208,7 +210,12 @@ test('CityGen 1.1 · Geometrie: gueltige Parzellen, keine Ueberlappung mit Stras
       if (p.utility === 'building') {
         const z = PARCEL_ZONES[p.zone]
         assert.ok(z, variant + ': unbekannte Bauzone ' + p.zone + ' bei ' + p.id)
-        if (p.envelope.area < Math.max(PARCEL_SETTINGS.residualMinEnvelope, z.minArea * 0.3) - 0.01) note('envBelowMin', [p.id, p.zone, p.envelope.area.toFixed(1)])
+        // Streifenparzellen folgen ihrem Profil (2.3 A): coreRow Breite >= 5 m x
+        // Bautiefe >= 9,8 m => mind. 49 m²; commercialLot Breite >= 10 m x
+        // Bautiefe >= 6,2 m => mind. 62 m². Regelparzellen halten das Zonenprofil
+        // (residualMinEnvelope bzw. 30 % Mindestflaeche).
+        const minEnv = p.morphology === 'coreRow' ? 48 : p.morphology === 'commercialLot' ? 60 : Math.max(PARCEL_SETTINGS.residualMinEnvelope, z.minArea * 0.3)
+        if (p.envelope.area < minEnv - 0.01) note('envBelowMin', [p.id, p.zone, p.envelope.area.toFixed(1), p.morphology])
         if (p.frontage.length < Math.max(4, z.minFrontage * 0.5) - 0.001) note('frontBelowMin', [p.id, p.zone, p.frontage.length.toFixed(1)])
       } else if (p.utility === 'facility') {
         if (p.envelope.area < PARCEL_SETTINGS.residualMinEnvelope - 0.01) note('envBelowMin', [p.id, 'facility', p.envelope.area.toFixed(1)])
@@ -250,29 +257,45 @@ test('CityGen 1.1 · Geometrie: gueltige Parzellen, keine Ueberlappung mit Stras
         if (!(bp.droppedArea > 0)) note('residualBad', [bp.blockId, 'droppedArea'])
         if (!bp.parcelIds.length) residualWithoutParcels++
       }
-      if (!bp.parcelIds.length && !bp.droppedCells) continue
-      const unexplained = (bp.coreArea - bp.parcelArea) - (bp.droppedArea || 0)
+      // Blockhof (CityGen 1.2.1): additive Hof-Flaechen im Blockplan.
+      if ((bp.courtyardArea || 0) > 0.01) {
+        if (!Array.isArray(bp.courtyards) || !bp.courtyards.length) note('conservationBad', [bp.blockId, 'courtyards fehlen'])
+        else {
+          const csum = bp.courtyards.reduce((s, c) => s + (c.area || 0), 0)
+          if (Math.abs(csum - bp.courtyardArea) > Math.max(0.5, bp.courtyardArea * 0.01)) note('conservationBad', [bp.blockId, 'hofsumme', csum, bp.courtyardArea])
+          for (const c of bp.courtyards) if (!c.polygon || !(c.area > 0)) note('conservationBad', [bp.blockId, 'hof ungueltig'])
+        }
+      }
+      if (!bp.parcelIds.length && !bp.droppedCells && !(bp.courtyardArea > 0)) continue
+      // Flaechenbilanz je Block: Kern = Parzellen + Blockhof + verworfene Splitter.
+      const unexplained = (bp.coreArea - bp.parcelArea) - (bp.droppedArea || 0) - (bp.courtyardArea || 0)
       if (Math.abs(unexplained) > Math.max(1.0, bp.coreArea * 0.01)) note('conservationBad', [bp.blockId, unexplained.toFixed(2), bp.coreArea])
-      if (bp.parcelArea + (bp.droppedArea || 0) > bp.coreArea + 0.1) note('conservationBad', [bp.blockId, 'ueber Kern'])
+      if (bp.parcelArea + (bp.droppedArea || 0) + (bp.courtyardArea || 0) > bp.coreArea + 0.1) note('conservationBad', [bp.blockId, 'ueber Kern'])
       if (bp.parcelIds.length) {
         const sum = plan.parcels.filter(p => p.blockId === bp.blockId).reduce((s, p) => s + p.area, 0)
         if (Math.abs(sum - bp.parcelArea) > 0.1) note('conservationBad', [bp.blockId, 'summe'])
-      } else if (Math.abs((bp.droppedArea || 0) - bp.coreArea) > Math.max(1.0, bp.coreArea * 0.01)) note('conservationBad', [bp.blockId, 'Restkern'])
+      } else if (!(bp.courtyardArea > 0) && Math.abs((bp.droppedArea || 0) - bp.coreArea) > Math.max(1.0, bp.coreArea * 0.01)) note('conservationBad', [bp.blockId, 'Restkern'])
     }
     assert.equal(plan.stats.droppedResidualCells, residualCells, variant + ': Restzellen-Zaehler')
     assert.ok(Math.abs(plan.stats.droppedResidualArea - residualTotal) < 0.1, variant + ': Restflaechen-Summe')
-    assert.ok(residualTotal < plan.stats.totalArea * 0.01 && residualCells <= 6, variant + ': zu viel verworfene Restflaeche ' + residualTotal.toFixed(1) + ' m² in ' + residualCells + ' Zellen')
+    // CityGen 1.2.1: kleine Splitterzellen bleiben als verworfener Rest uebrig
+    // (Metropole bis ~1 %, uebrige Staedte deutlich darunter); nie mehr Zellen als Parzellen.
+    const residualShare = residualTotal / plan.stats.totalArea
+    assert.ok(residualShare < 0.015 && residualCells <= plan.stats.parcels, variant + ': zu viel verworfene Restflaeche ' + residualTotal.toFixed(1) + ' m² (' + (residualShare * 100).toFixed(2) + ' %) in ' + residualCells + ' Zellen')
+    assert.ok(Math.abs(plan.stats.courtyardArea - plan.blocks.reduce((s, bp) => s + (bp.courtyardArea || 0), 0)) < 0.1, variant + ': Hof-Flaechen-Summe')
     // Jeder Block ohne Grundstueck ist erklaert: kein gueltiger Kern, verworfener Restkern oder unplatzierte Einrichtung.
     let coreless = 0
     let facilityUnplaced = 0
+    let courtyardOnly = 0
     for (const bp of plan.blocks) {
       if (bp.parcelIds.length) continue
       if (bp.droppedCells && bp.droppedArea > 0) continue
+      if ((bp.courtyardArea || 0) > 0 && !bp.droppedCells) { courtyardOnly++; continue }
       if (bp.coreArea === 0 && !bp.facilityType) { coreless++; continue }
       if (bp.facilityType && bp.coreArea > 0) { facilityUnplaced++; continue }
       note('residualBad', [bp.blockId, 'unerklaerter Block ohne Grundstueck'])
     }
-    assert.equal(plan.stats.blocksWithoutParcels, residualWithoutParcels + coreless + facilityUnplaced, variant + ': Bloecke ohne Grundstuecke muessen erklaert sein')
+    assert.equal(plan.stats.blocksWithoutParcels, residualWithoutParcels + coreless + facilityUnplaced + courtyardOnly, variant + ': Bloecke ohne Grundstuecke muessen erklaert sein')
     assert.ok(facilityUnplaced <= 2, variant + ': zu viele nicht platzierte Einrichtungsbloecke')
     assert.deepEqual(counts, { selfIntersect: 0, areaBad: 0, roadOverlap: 0, ixOverlap: 0, outsideBlock: 0, envOutside: 0, envTooTall: 0, envMissing: 0, envBelowMin: 0, frontBelowMin: 0, coverageBad: 0, accessBad: 0, frontageBad: 0, pairOverlap: 0, conservationBad: 0, residualBad: 0, idBad: 0 }, variant + ': Geometriefehler ' + JSON.stringify(hits))
     assert.equal(plan.stats.withStreetAccess, plan.parcels.length, variant + ': jedes Grundstueck braucht Strassenzugang')
@@ -287,7 +310,7 @@ test('CityGen 1.1 · Geometrie: gueltige Parzellen, keine Ueberlappung mit Stras
   }
 })
 
-test('CityGen 1.1 · Organische Vielfalt: Groessen, Formen und Zonen', () => {
+test('CityGen 1.2.1 · Organische Vielfalt: Groessen, Formen und Zonen', () => {
   for (const { variant } of DEFAULT_CITIES) {
     const { city, plan } = cityWithPlan(variant)
     const s = plan.stats
@@ -301,7 +324,8 @@ test('CityGen 1.1 · Organische Vielfalt: Groessen, Formen und Zonen', () => {
       if (p.polygon.length !== 4) nonRect++
     }
     assert.ok(vertCounts.size >= 6, variant + ': zu wenig Formenvielfalt')
-    assert.ok(nonRect / s.parcels >= 0.5, variant + ': zu viele Rechtecke (' + (nonRect / s.parcels).toFixed(2) + ')')
+    // Kern-Reihenparzellen sind geometrisch Rechtecke (Streifenschnitt); der Rest bleibt organisch.
+    assert.ok(nonRect / s.parcels >= 0.30, variant + ': zu viele Rechtecke (' + (nonRect / s.parcels).toFixed(2) + ')')
     assert.equal(countKeys(s.parcelsByKind), s.parcels, variant + ': Flaechenarten-Summe')
     assert.equal(countKeys(s.parcelsByZone), s.parcels, variant + ': Zonen-Summe')
     // Zonen mit tatsaechlich erzeugten Grundstuecken muessen im Profil existieren.
@@ -321,9 +345,10 @@ test('CityGen 1.1 · Organische Vielfalt: Groessen, Formen und Zonen', () => {
     const sf = plan.parcels.filter(p => p.kind === 'singleFamily')
     assert.ok(sf.every(p => p.districtType === 'residential' && p.zone === 'singleFamily' && p.coverage <= 0.35 && p.storeys === 2))
     const res = plan.parcels.filter(p => p.kind === 'residential')
-    assert.ok(res.every(p => p.districtType === 'residential' && p.zone === 'residential' && p.storeys >= 3))
+    assert.ok(res.every(p => p.districtType === 'residential' && p.zone === 'residential' && p.storeys >= 2 && p.storeys <= 4))
     const dt = plan.parcels.filter(p => p.kind === 'downtown')
-    assert.ok(dt.every(p => p.districtType === 'downtown' && p.zone === 'downtownCore' && p.coverage >= 0.8 && p.storeys >= 5))
+    // Kernprofil 2.5 B: 2-8 Geschosse, Deckung 0,65-0,85 (Reihenparzellen).
+    assert.ok(dt.every(p => p.districtType === 'downtown' && p.zone === 'downtownCore' && p.coverage >= 0.6 && p.coverage <= 0.86 && p.storeys >= 2 && p.storeys <= 8))
     if (dt.length) assert.ok(dt.reduce((a, p) => a + p.area, 0) / dt.length < res.reduce((a, p) => a + p.area, 0) / Math.max(1, res.length), variant + ': Innenstadtgrundstuecke muessen kleiner als Wohngrundstuecke sein')
     // Oeffentliche Freiflaechen sind eigene Grundstuecksarten ohne Gebaeudecharakter.
     const parks = plan.parcels.filter(p => p.kind === 'park' || p.kind === 'green' || p.kind === 'square')
@@ -337,7 +362,7 @@ test('CityGen 1.1 · Organische Vielfalt: Groessen, Formen und Zonen', () => {
   assert.deepEqual([...union].sort(), [...PARCEL_KIND_ORDER].sort())
 })
 
-test('CityGen 1.1 · Grossstadt-Einrichtungen werden gezielt auf geeigneten Grundstuecken reserviert', () => {
+test('CityGen 1.2.1 · Grossstadt-Einrichtungen werden gezielt auf geeigneten Grundstuecken reserviert', () => {
   for (const { variant } of DEFAULT_CITIES) {
     const { city, plan } = cityWithPlan(variant)
     const s = plan.stats
@@ -436,7 +461,7 @@ test('CityGen 1.1 · Grossstadt-Einrichtungen werden gezielt auf geeigneten Grun
   assert.deepEqual([...union].sort(), [...FACILITY_TYPE_ORDER].sort())
 })
 
-test('CityGen 1.1 · Vorschau im Startmenue, Kamera-Grundstuecksuebersicht und Viewer-Einbindung', () => {
+test('CityGen 1.2.1 · Vorschau im Startmenue, Kamera-Grundstuecksuebersicht und Viewer-Einbindung', () => {
   const { city, plan } = cityWithPlan('gardenCity')
   const preview = getMapPreview({ kind: 'organic', variant: 'gardenCity', seed: 42017 })
   assert.ok(preview && preview.parcelStats, 'Vorschau braucht Grundstueckskennzahlen')

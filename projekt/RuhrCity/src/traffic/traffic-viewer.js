@@ -442,9 +442,10 @@ function buildGarageFixtureMeshes(city) {
   return { group, layers }
 }
 
-// CityGen 1.2: Gebaeude aus dem Gebaeudeplan (organische Platzierung).
+// CityGen 1.2.1: Gebaeude aus dem Gebaeudeplan (organische Platzierung).
 // Waende mit Sockelband, Fensterbaender je Geschoss (Hallen: Lichtband),
-// Giebeldach fuer Einfamilien-/Mehrfamilienhaeuser, sonst Flachdach.
+// Giebel-, Walm- oder Flachdach; zusaetzlich Zufahrt, Parken, Yard-Teile,
+// Terrasse, Garage und Balkone.
 function buildPlacedBuildingMesh(plan) {
   const mb = new MeshBuilder()
   const buildings = (plan && plan.buildings) || []
@@ -461,6 +462,33 @@ function buildPlacedBuildingMesh(plan) {
     const sh = H / storeys
     const hall = b.category === 'industrial' || b.category === 'logistics' || b.type === 'supermarket'
     const bandH = Math.min(H, hall ? 2.8 : 3.3)
+    // Bodenflaechen und Nebengebaeude als duenne Platten bzw. Quader.
+    const addSlab = (poly, y0, y1, topC, sideC) => {
+      if (!Array.isArray(poly) || poly.length < 3) return
+      let sx = 0, sz = 0
+      for (const p of poly) { sx += p.x; sz += p.z }
+      sx /= poly.length; sz /= poly.length
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length]
+        mb.addQuad({ x: p.x, y: y0, z: p.z }, { x: q.x, y: y0, z: q.z }, { x: q.x, y: y1, z: q.z }, { x: p.x, y: y1, z: p.z }, sideC)
+        mb.addTriangle({ x: sx, y: y1, z: sz }, { x: p.x, y: y1, z: p.z }, { x: q.x, y: y1, z: q.z }, topC)
+      }
+    }
+    const driveC = hexColor('#4b5563')
+    const parkC = hexColor('#7b8794')
+    const yardC = hexColor('#9aa39c')
+    const terraceC = hexColor('#b08a62')
+    const balcC = hexColor('#d6d3d1')
+    if (b.driveway && b.driveway.polygon) addSlab(b.driveway.polygon, 0.02, 0.05, driveC, driveC)
+    if (b.parking && b.parking.polygon) addSlab(b.parking.polygon, 0.02, 0.06, parkC, parkC)
+    const yardPolys = (b.yardParts && b.yardParts.length) ? b.yardParts.map(y => y.polygon) : (b.yard ? [b.yard.polygon] : [])
+    for (const yp of yardPolys) addSlab(yp, 0.02, 0.07, yardC, yardC)
+    if (b.terrace && b.terrace.polygon) addSlab(b.terrace.polygon, 0.02, 0.12, terraceC, terraceC)
+    if (b.garage && b.garage.polygon) addSlab(b.garage.polygon, 0, Math.min(2.6, (b.garage && b.garage.height) || 2.6), roofC, hexColor(shadeHex(wallHex, 0.8)))
+    for (const bal of b.balconies || []) {
+      const by = Math.max(0.4, bal.y || 3)
+      addSlab(bal.polygon, Math.max(0.2, by - 0.16), by, balcC, hexColor(shadeHex('#d6d3d1', 0.82)))
+    }
     for (const part of b.parts || []) {
       const n = part.length
       if (n < 3) continue
@@ -502,7 +530,9 @@ function buildPlacedBuildingMesh(plan) {
           }
         }
       }
-      const gable = b.roof && b.roof.type === 'gabled' && n === 4
+      const roofType = b.roof && b.roof.type
+      const gable = roofType === 'gabled' && n === 4
+      const hip = roofType === 'hip' && n === 4
       if (gable) {
         const d01 = Math.hypot(part[1].x - part[0].x, part[1].z - part[0].z)
         const d12 = Math.hypot(part[2].x - part[1].x, part[2].z - part[1].z)
@@ -517,6 +547,13 @@ function buildPlacedBuildingMesh(plan) {
         mb.addQuad({ x: l1b.x, y: H, z: l1b.z }, { x: l1a.x, y: H, z: l1a.z }, { x: rA.x, y: H + rh, z: rA.z }, { x: rB.x, y: H + rh, z: rB.z }, roofC)
         mb.addTriangle({ x: l0a.x, y: H, z: l0a.z }, { x: l1a.x, y: H, z: l1a.z }, { x: rA.x, y: H + rh, z: rA.z }, wall)
         mb.addTriangle({ x: l1b.x, y: H, z: l1b.z }, { x: l0b.x, y: H, z: l0b.z }, { x: rB.x, y: H + rh, z: rB.z }, wall)
+      } else if (hip) {
+        const rh = Math.min(3.4, Math.max(1.2, (b.roof && b.roof.height) || 2.2))
+        for (let i = 0; i < n; i++) {
+          const p = part[i]
+          const q = part[(i + 1) % n]
+          mb.addTriangle({ x: p.x, y: H, z: p.z }, { x: q.x, y: H, z: q.z }, { x: cx, y: H + rh, z: cz }, roofC)
+        }
       } else {
         const ry = H + 0.03
         for (let i = 0; i < n; i++) {
@@ -701,7 +738,7 @@ function buildWorld(city) {
   group.add(lanes.group)
 
   const buildingsMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 1 })
-  // CityGen 1.2: Der Gebaeudeplan ersetzt die sichtbare Gebaeudehuelle der
+  // CityGen 1.2.1: Der Gebaeudeplan ersetzt die sichtbare Gebaeudehuelle der
   // Stadtgenerierung 1.0.0 (die Daten city.buildings bleiben unveraendert).
   const buildingPlan = city && city.buildingPlan ? city.buildingPlan : null
   const placedBuildings = !!(buildingPlan && Array.isArray(buildingPlan.buildings) && buildingPlan.buildings.length)
@@ -1506,7 +1543,7 @@ function buildPanel(root, state) {
       if (mapBuildingPlan) {
         const bs = mapBuildingPlan.stats
         const typeSummary = BUILDING_TYPE_ORDER.filter(k => bs.byType[k] > 0).map(k => BUILDING_TYPES[k].label + ' ' + bs.byType[k]).join(', ')
-        text += '\nGebäude (CityGen 1.2): ' + bs.buildings + ' auf ' + bs.builtParcels + ' von ' + bs.buildableParcels + ' bebaubaren Grundstücken (' + bs.unplacedBuildable + ' ohne passende Form) · ' + typeSummary + ' · Signatur ' + mapBuildingPlan.signature + ' (' + mapBuildingPlan.version + ')'
+        text += '\nGebäude (CityGen 1.2.1): ' + bs.buildings + ' auf ' + bs.builtParcels + ' von ' + bs.buildableParcels + ' bebaubaren Grundstücken (' + bs.unplacedBuildable + ' ohne passende Form) · ' + typeSummary + ' · ' + bs.withRow + ' Reihenhäuser, ' + ((bs.bySubtype && bs.bySubtype.villa) || 0) + ' Villen, ' + bs.withYard + ' mit Yard, ' + bs.hipRoofs + ' Walmdächer · Signatur ' + mapBuildingPlan.signature + ' (' + mapBuildingPlan.version + ')'
       }
       mapStatus.textContent = text
       const plan = loadedCity ? loadedCity.parcelPlan : null
@@ -1839,7 +1876,7 @@ export function startTrafficViewer(root) {
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
     if (!driveCar || driveCar.city !== city) {
       const spawn = findDriveSpawn(city)
-      // Kollisionen im Fahrmodus: Bei CityGen 1.2 sind die Baukoerper des
+      // Kollisionen im Fahrmodus: Bei CityGen 1.2.1 sind die Baukoerper des
       // Gebaeudeplans die Hindernisse (Innenhoefe bleiben befahrbar); die
       // Fahrphysik selbst (drive-model.js) bleibt unveraendert.
       const colliderCity = city && city.buildingPlan && Array.isArray(city.buildingPlan.buildings) && city.buildingPlan.buildings.length

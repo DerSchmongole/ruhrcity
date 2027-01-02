@@ -1,0 +1,1859 @@
+{
+  "createdAt": "2027-01-01T16:53:17.559Z",
+  "node": "v24.14.1",
+  "variants": {
+    "standard": {
+      "citySignature": "city-eb0ea0bc",
+      "parcelSignature": "parcel-2c6b4bd6",
+      "buildingSignature": "build-fcb2a53c",
+      "buildingStats": {
+        "parcelsTotal": 290,
+        "buildableParcels": 233,
+        "builtParcels": 230,
+        "unbuiltParcels": 60,
+        "facilityParcels": 30,
+        "facilitiesBuilt": 30,
+        "withParking": 14,
+        "parkingSpaces": 282,
+        "withDriveway": 86,
+        "withCourtyard": 11,
+        "withYard": 33,
+        "withGarage": 12,
+        "withTerrace": 7,
+        "withBalcony": 9,
+        "withRow": 13,
+        "gabledRoofs": 84,
+        "hipRoofs": 20,
+        "flatRoofs": 126,
+        "nonRectangular": 69,
+        "unplacedBuildable": 3,
+        "unplacedFacilities": 0,
+        "unplacedByReason": {
+          "keine passende Form im Baufenster": 3
+        },
+        "buildings": 230,
+        "builtArea": 132618.82,
+        "footprintArea": 134544.37,
+        "gfa": 281620.63,
+        "courtyardArea": 1286.63,
+        "openSpaceArea": 203472.27,
+        "builtShareOfParcels": 0.26456999999999997,
+        "coverageOfEnvelope": 0.307,
+        "byType": {
+          "singleFamilyHouse": 53,
+          "apartmentHouse": 66,
+          "apartmentBlock": 20,
+          "officeBuilding": 10,
+          "shop": 23,
+          "supermarket": 7,
+          "industrialHall": 15,
+          "warehouse": 18,
+          "publicBuilding": 18
+        },
+        "bySubtype": {
+          "logisticsHub": 3,
+          "hospital": 2,
+          "university": 1,
+          "industryPark": 1,
+          "hall": 14,
+          "warehouse": 15,
+          "villa": 14,
+          "house": 88,
+          "mall": 1,
+          "townhouse": 6,
+          "compactHouse": 8,
+          "station": 2,
+          "school": 7,
+          "urbanBlock": 20,
+          "facility": 7,
+          "shop": 20,
+          "administration": 2,
+          "kindergarten": 4,
+          "office": 10,
+          "rowHouse": 3,
+          "rowShop": 2
+        },
+        "byCategory": {
+          "residential": 139,
+          "commercial": 33,
+          "retail": 7,
+          "industrial": 15,
+          "logistics": 18,
+          "public": 18
+        },
+        "byShape": {
+          "rect": 161,
+          "lShape": 45,
+          "tShape": 6,
+          "uShape": 11,
+          "courtyard": 0,
+          "campus": 7
+        },
+        "byZone": {
+          "civic": 30,
+          "logistics": 11,
+          "singleFamily": 51,
+          "industrial": 18,
+          "residential": 76,
+          "commercial": 44
+        },
+        "publicBuildings": {
+          "university": 1,
+          "hospital": 2,
+          "school": 7,
+          "kindergarten": 4,
+          "station": 2,
+          "administration": 2
+        },
+        "builtAreaByType": {
+          "singleFamilyHouse": 10990.119999999999,
+          "apartmentHouse": 9373.67,
+          "apartmentBlock": 5882.660000000001,
+          "officeBuilding": 1572.92,
+          "shop": 6085.350000000001,
+          "supermarket": 7177.43,
+          "industrialHall": 27966.97000000001,
+          "warehouse": 37350.840000000004,
+          "publicBuilding": 26218.859999999997
+        },
+        "storeysMin": 1,
+        "storeysMax": 6,
+        "heightMin": 3.3,
+        "heightMax": 21.5,
+        "heightAvg": 9.9,
+        "signatures": {
+          "city": "city-eb0ea0bc",
+          "parcel": "parcel-2c6b4bd6",
+          "buildings": "build-fcb2a53c"
+        }
+      },
+      "planningMs": 42401,
+      "morphology": {
+        "variant": "standard",
+        "parcelSignature": "parcel-2c6b4bd6",
+        "buildingSignature": "build-fcb2a53c",
+        "core": {
+          "built": 14,
+          "parcels": 14,
+          "plazas": 1,
+          "plazaShare": 0.067,
+          "coverageMean": 0.622,
+          "envelopeUseMean": 0.982,
+          "maxFootprintUseMean": 0.982,
+          "rowShare": 0.929,
+          "rowShareMulti": 0.929,
+          "singleRowBuildings": 0,
+          "multiRowBuildings": 13,
+          "standaloneCount": 1,
+          "standaloneShare": 0.071,
+          "attachedBuildingsShare": 0.929,
+          "rowDepthMin": 11.17,
+          "rowDepthMean": 11.17,
+          "rowDepthMax": 11.17,
+          "rowCoverageMin": 0.625,
+          "rowCoverageMean": 0.626,
+          "rowCoverageMax": 0.627,
+          "minFrontSetback": 0.41,
+          "frontBelow03": 0,
+          "pairs": 7,
+          "attachedPairs": 7,
+          "attachedShare": 1,
+          "maxRowGap": null,
+          "storeysMean": 4.214,
+          "storeysMin": 3,
+          "storeysMax": 6,
+          "heightMean": 14.043,
+          "heightMax": 21.5,
+          "lowRiseShare": 0.143,
+          "eightShare": 0,
+          "types": [
+            "apartmentBlock",
+            "apartmentHouse",
+            "officeBuilding",
+            "shop",
+            "singleFamilyHouse"
+          ],
+          "subtypes": [
+            "office",
+            "rowHouse",
+            "rowShop",
+            "shop",
+            "townhouse",
+            "urbanBlock"
+          ],
+          "blocks": 6,
+          "blocksWithCourtOrPlaza": 6
+        },
+        "sfBuckets": {
+          "small": {
+            "n": 12,
+            "parcelMedian": 402.59,
+            "builtMedian": 98.225,
+            "ratioMedian": 0.242,
+            "villaShare": 0,
+            "minBuilt": 72.61,
+            "gardenMedian": 289.455
+          },
+          "medium": {
+            "n": 21,
+            "parcelMedian": 602.55,
+            "builtMedian": 149.98,
+            "ratioMedian": 0.25,
+            "villaShare": 0,
+            "minBuilt": 107.63,
+            "gardenMedian": 447.66
+          },
+          "large": {
+            "n": 5,
+            "parcelMedian": 1238.86,
+            "builtMedian": 245.04,
+            "ratioMedian": 0.193,
+            "villaShare": 0.8,
+            "minBuilt": 211.69,
+            "gardenMedian": 915.46
+          },
+          "estate": {
+            "n": 13,
+            "parcelMedian": 1824,
+            "builtMedian": 437.14,
+            "ratioMedian": 0.211,
+            "villaShare": 0.769,
+            "minBuilt": 283.19,
+            "gardenMedian": 1477.49
+          }
+        },
+        "sfAll": {
+          "n": 51,
+          "parcelMedian": 670.46,
+          "share800": 0.353,
+          "coverageMean": 0.231,
+          "ratioMedian": 0.233,
+          "large1000": 17,
+          "large1000BuiltMedian": 412.25,
+          "large1000RatioMedian": 0.2,
+          "large1000Under180": 0,
+          "large1000Villas": 13,
+          "gardenMedian": 523.01,
+          "gardenPositive": true,
+          "smallMinBuilt": 72.61,
+          "smallUnder70": 0,
+          "bucketMedians": [
+            98.225,
+            149.98,
+            245.04,
+            437.14
+          ]
+        },
+        "resBuckets": {
+          "small": {
+            "n": 37,
+            "parcelMedian": 320.93,
+            "builtMedian": 104.28,
+            "ratioMedian": 0.33
+          },
+          "medium": {
+            "n": 29,
+            "parcelMedian": 630.73,
+            "builtMedian": 205.42,
+            "ratioMedian": 0.364
+          },
+          "large": {
+            "n": 10,
+            "parcelMedian": 1084.615,
+            "builtMedian": 420.345,
+            "ratioMedian": 0.383
+          }
+        },
+        "resAll": {
+          "n": 76,
+          "coverageMean": 0.331,
+          "storeysMean": 3.513,
+          "builtMedians": [
+            104.28,
+            205.42,
+            420.345
+          ]
+        },
+        "indBuckets": {
+          "small": {
+            "n": 6,
+            "parcelMedian": 1446.945,
+            "builtMedian": 692.67,
+            "ratioMedian": 0.454
+          },
+          "medium": {
+            "n": 14,
+            "parcelMedian": 2378.92,
+            "builtMedian": 1117.665,
+            "ratioMedian": 0.486
+          },
+          "large": {
+            "n": 8,
+            "parcelMedian": 4046.79,
+            "builtMedian": 2207.985,
+            "ratioMedian": 0.545
+          },
+          "estate": {
+            "n": 1,
+            "parcelMedian": 6531.64,
+            "builtMedian": 2523.26,
+            "ratioMedian": 0.386
+          }
+        },
+        "indAll": {
+          "n": 33,
+          "regularN": 29,
+          "facilityN": 4,
+          "coverageMean": 0.485,
+          "coverageMeanAll": 0.48,
+          "envelopeUseMedian": 0.795,
+          "envelopeUseMedianAll": 0.787,
+          "bucketMedians": [
+            692.67,
+            1117.665,
+            2207.985,
+            2523.26
+          ],
+          "bucketMediansAll": [
+            692.67,
+            1117.665,
+            2207.985,
+            5292.92
+          ],
+          "large3000": 13,
+          "large3000Under1000": 0,
+          "large3000Under500": 0,
+          "functionalShareMean": 0.584,
+          "functionalMin": 0.272,
+          "functionalShare55": 0.655,
+          "yardCount": 29,
+          "yardCountFacility": 4,
+          "yardPartCount": 172,
+          "yardRequired": 13,
+          "yardRequiredMissing": 0,
+          "hallN": 29,
+          "hallBelow60": [
+            {
+              "id": "bldg-block-5-parcel-1",
+              "builtArea": 1862.91,
+              "envelopeArea": 3470.09,
+              "maxFootprintArea": 2545.51,
+              "share": 0.537
+            },
+            {
+              "id": "bldg-block-9-parcel-1",
+              "builtArea": 1921.72,
+              "envelopeArea": 3330.58,
+              "maxFootprintArea": 2410.58,
+              "share": 0.577
+            },
+            {
+              "id": "bldg-block-21-parcel-0",
+              "builtArea": 1338.7,
+              "envelopeArea": 3106.59,
+              "maxFootprintArea": 2286.53,
+              "share": 0.431
+            },
+            {
+              "id": "bldg-block-22-parcel-0",
+              "builtArea": 2523.26,
+              "envelopeArea": 5958.81,
+              "maxFootprintArea": 4245.57,
+              "share": 0.423
+            },
+            {
+              "id": "bldg-block-25-parcel-1",
+              "builtArea": 1220.36,
+              "envelopeArea": 2779.39,
+              "maxFootprintArea": 2056.3,
+              "share": 0.439
+            },
+            {
+              "id": "bldg-block-35-parcel-0",
+              "builtArea": 421.91,
+              "envelopeArea": 1017.98,
+              "maxFootprintArea": 910.62,
+              "share": 0.414
+            },
+            {
+              "id": "bldg-block-47-parcel-0",
+              "builtArea": 742.16,
+              "envelopeArea": 1542.82,
+              "maxFootprintArea": 1248.73,
+              "share": 0.481
+            },
+            {
+              "id": "bldg-block-47-parcel-1",
+              "builtArea": 563.69,
+              "envelopeArea": 1169.33,
+              "maxFootprintArea": 956.47,
+              "share": 0.482
+            },
+            {
+              "id": "bldg-block-52-parcel-0",
+              "builtArea": 2109.02,
+              "envelopeArea": 3705.16,
+              "maxFootprintArea": 2680.2,
+              "share": 0.569
+            },
+            {
+              "id": "bldg-block-57-parcel-0",
+              "builtArea": 948.09,
+              "envelopeArea": 1975.03,
+              "maxFootprintArea": 1605.29,
+              "share": 0.48
+            },
+            {
+              "id": "bldg-block-62-parcel-0",
+              "builtArea": 1107.06,
+              "envelopeArea": 1868.45,
+              "maxFootprintArea": 1392.9,
+              "share": 0.593
+            },
+            {
+              "id": "bldg-block-67-parcel-0",
+              "builtArea": 1011.2,
+              "envelopeArea": 2121.97,
+              "maxFootprintArea": 1616.69,
+              "share": 0.477
+            },
+            {
+              "id": "bldg-block-80-parcel-0",
+              "builtArea": 980.15,
+              "envelopeArea": 1955.12,
+              "maxFootprintArea": 1519.88,
+              "share": 0.501
+            },
+            {
+              "id": "bldg-block-97-parcel-0",
+              "builtArea": 778.83,
+              "envelopeArea": 1797.73,
+              "maxFootprintArea": 1353.09,
+              "share": 0.433
+            },
+            {
+              "id": "bldg-block-102-parcel-0",
+              "builtArea": 836.33,
+              "envelopeArea": 1514.34,
+              "maxFootprintArea": 1195.19,
+              "share": 0.552
+            },
+            {
+              "id": "bldg-block-107-parcel-0",
+              "builtArea": 229.56,
+              "envelopeArea": 702.25,
+              "maxFootprintArea": 684.02,
+              "share": 0.327
+            }
+          ],
+          "hallEnvelope60Share": 0.448,
+          "facilityHallN": 4,
+          "facilityHallEnvelope60Share": 0.25,
+          "hallEnvelope60ShareInclFacilities": 0.424
+        },
+        "commercial": {
+          "n": 44,
+          "coverageMean": 0.487,
+          "envelope60Share": 0.659,
+          "envelopeUseMean": 0.745
+        },
+        "facilities": {
+          "n": 30,
+          "envelopeUseMean": 0.479,
+          "maxFootprintUseMean": 0.652
+        },
+        "overall": {
+          "buildings": 230,
+          "builtArea": 132618.82,
+          "gfa": 281620.63,
+          "storeysMean": 2.8,
+          "heightMean": 9.917,
+          "villaShareAll": 0.061,
+          "villaCount": 14,
+          "villa3Share": 0.214,
+          "sfShareOfResidential": 0.402,
+          "villaGarageShare": 0.857,
+          "villaTerraceShare": 0.5,
+          "villaBalconyShare": 0.643,
+          "villaShapes": [
+            "campus",
+            "lShape",
+            "rect",
+            "tShape",
+            "uShape"
+          ],
+          "villaRoofs": [
+            "gabled",
+            "hip"
+          ],
+          "withYard": 33,
+          "withGarage": 12,
+          "withTerrace": 7,
+          "withBalcony": 9,
+          "unplaced": 3,
+          "unplacedByReason": {
+            "keine passende Form im Baufenster": 3
+          },
+          "parcels": 290,
+          "builtParcels": 230,
+          "buildableParcels": 233,
+          "droppedResidualArea": 614.98,
+          "droppedResidualCells": 66,
+          "courtyardArea": 13448.69,
+          "courtyardBlocks": 19
+        },
+        "uses": {
+          "residential": 139,
+          "commercial": 40,
+          "industrial": 33,
+          "public": 18
+        },
+        "buildingTypes": {
+          "singleFamilyHouse": 53,
+          "apartmentHouse": 66,
+          "apartmentBlock": 20,
+          "officeBuilding": 10,
+          "shop": 23,
+          "supermarket": 7,
+          "industrialHall": 15,
+          "warehouse": 18,
+          "publicBuilding": 18
+        },
+        "buildingShapes": {
+          "rect": 161,
+          "lShape": 45,
+          "tShape": 6,
+          "uShape": 11,
+          "courtyard": 0,
+          "campus": 7
+        },
+        "rawAreaCheck": 134544.303
+      }
+    },
+    "metropolis": {
+      "citySignature": "city-117b5b9e",
+      "parcelSignature": "parcel-cbbe0340",
+      "buildingSignature": "build-9f5d3a1e",
+      "buildingStats": {
+        "parcelsTotal": 395,
+        "buildableParcels": 330,
+        "builtParcels": 326,
+        "unbuiltParcels": 69,
+        "facilityParcels": 24,
+        "facilitiesBuilt": 24,
+        "withParking": 6,
+        "parkingSpaces": 59,
+        "withDriveway": 47,
+        "withCourtyard": 12,
+        "withYard": 1,
+        "withGarage": 5,
+        "withTerrace": 5,
+        "withBalcony": 6,
+        "withRow": 159,
+        "gabledRoofs": 69,
+        "hipRoofs": 18,
+        "flatRoofs": 239,
+        "nonRectangular": 59,
+        "unplacedBuildable": 4,
+        "unplacedFacilities": 0,
+        "unplacedByReason": {
+          "keine passende Form im Baufenster": 4
+        },
+        "buildings": 326,
+        "builtArea": 87133.89,
+        "footprintArea": 88354.7,
+        "gfa": 343524.97,
+        "courtyardArea": 1023.86,
+        "openSpaceArea": 107134.89,
+        "builtShareOfParcels": 0.27929000000000004,
+        "coverageOfEnvelope": 0.337,
+        "byType": {
+          "singleFamilyHouse": 20,
+          "apartmentHouse": 98,
+          "apartmentBlock": 65,
+          "officeBuilding": 84,
+          "shop": 36,
+          "supermarket": 6,
+          "industrialHall": 0,
+          "warehouse": 1,
+          "publicBuilding": 16
+        },
+        "bySubtype": {
+          "logisticsHub": 1,
+          "hospital": 2,
+          "mall": 1,
+          "urbanBlock": 61,
+          "office": 84,
+          "university": 1,
+          "facility": 6,
+          "house": 64,
+          "school": 6,
+          "station": 2,
+          "rowHouse": 45,
+          "villa": 7,
+          "rowShop": 17,
+          "administration": 2,
+          "shop": 13,
+          "kindergarten": 3,
+          "mixed": 5,
+          "block": 4,
+          "compactHouse": 2
+        },
+        "byCategory": {
+          "residential": 183,
+          "commercial": 120,
+          "retail": 6,
+          "industrial": 0,
+          "logistics": 1,
+          "public": 16
+        },
+        "byShape": {
+          "rect": 267,
+          "lShape": 35,
+          "tShape": 8,
+          "uShape": 12,
+          "courtyard": 0,
+          "campus": 4
+        },
+        "byZone": {
+          "civic": 24,
+          "downtownCore": 180,
+          "residential": 64,
+          "singleFamily": 20,
+          "commercial": 38
+        },
+        "publicBuildings": {
+          "university": 1,
+          "hospital": 2,
+          "school": 6,
+          "kindergarten": 3,
+          "station": 2,
+          "administration": 2
+        },
+        "builtAreaByType": {
+          "singleFamilyHouse": 3970.3399999999997,
+          "apartmentHouse": 14552.13,
+          "apartmentBlock": 13086.239999999998,
+          "officeBuilding": 11860.300000000001,
+          "shop": 6665.020000000002,
+          "supermarket": 8333.82,
+          "industrialHall": 0,
+          "warehouse": 3955.21,
+          "publicBuilding": 24710.829999999998
+        },
+        "storeysMin": 1,
+        "storeysMax": 8,
+        "heightMin": 3.3,
+        "heightMax": 31.6,
+        "heightAvg": 16.8,
+        "signatures": {
+          "city": "city-117b5b9e",
+          "parcel": "parcel-cbbe0340",
+          "buildings": "build-9f5d3a1e"
+        }
+      },
+      "planningMs": 19403,
+      "morphology": {
+        "variant": "metropolis",
+        "parcelSignature": "parcel-cbbe0340",
+        "buildingSignature": "build-9f5d3a1e",
+        "core": {
+          "built": 166,
+          "parcels": 166,
+          "plazas": 10,
+          "plazaShare": 0.057,
+          "coverageMean": 0.724,
+          "envelopeUseMean": 0.978,
+          "maxFootprintUseMean": 0.978,
+          "rowShare": 0.958,
+          "rowShareMulti": 0.958,
+          "singleRowBuildings": 0,
+          "multiRowBuildings": 159,
+          "standaloneCount": 7,
+          "standaloneShare": 0.042,
+          "attachedBuildingsShare": 0.958,
+          "rowDepthMin": 13.37,
+          "rowDepthMean": 13.37,
+          "rowDepthMax": 13.37,
+          "rowCoverageMin": 0.574,
+          "rowCoverageMean": 0.734,
+          "rowCoverageMax": 0.742,
+          "minFrontSetback": 0.41,
+          "frontBelow03": 0,
+          "pairs": 99,
+          "attachedPairs": 99,
+          "attachedShare": 1,
+          "maxRowGap": null,
+          "storeysMean": 6.175,
+          "storeysMin": 2,
+          "storeysMax": 8,
+          "heightMean": 20.852,
+          "heightMax": 31.6,
+          "lowRiseShare": 0.114,
+          "eightShare": 0.247,
+          "types": [
+            "apartmentBlock",
+            "apartmentHouse",
+            "officeBuilding",
+            "shop"
+          ],
+          "subtypes": [
+            "mixed",
+            "office",
+            "rowHouse",
+            "rowShop",
+            "urbanBlock"
+          ],
+          "blocks": 49,
+          "blocksWithCourtOrPlaza": 49
+        },
+        "sfBuckets": {
+          "small": {
+            "n": 2,
+            "parcelMedian": 400.365,
+            "builtMedian": 85.695,
+            "ratioMedian": 0.213,
+            "villaShare": 0,
+            "minBuilt": 73.71,
+            "gardenMedian": 310.61
+          },
+          "medium": {
+            "n": 10,
+            "parcelMedian": 629.35,
+            "builtMedian": 146.13,
+            "ratioMedian": 0.231,
+            "villaShare": 0,
+            "minBuilt": 102.52,
+            "gardenMedian": 455.93
+          },
+          "large": {
+            "n": 6,
+            "parcelMedian": 1031.765,
+            "builtMedian": 254.37,
+            "ratioMedian": 0.24,
+            "villaShare": 0.833,
+            "minBuilt": 184.48,
+            "gardenMedian": 744.77
+          },
+          "estate": {
+            "n": 2,
+            "parcelMedian": 2065.095,
+            "builtMedian": 417.62,
+            "ratioMedian": 0.202,
+            "villaShare": 1,
+            "minBuilt": 391.83,
+            "gardenMedian": 1580.665
+          }
+        },
+        "sfAll": {
+          "n": 20,
+          "parcelMedian": 737.64,
+          "share800": 0.4,
+          "coverageMean": 0.233,
+          "ratioMedian": 0.222,
+          "large1000": 5,
+          "large1000BuiltMedian": 292.76,
+          "large1000RatioMedian": 0.217,
+          "large1000Under180": 0,
+          "large1000Villas": 4,
+          "gardenMedian": 567.595,
+          "gardenPositive": true,
+          "smallMinBuilt": 73.71,
+          "smallUnder70": 0,
+          "bucketMedians": [
+            85.695,
+            146.13,
+            254.37,
+            417.62
+          ]
+        },
+        "resBuckets": {
+          "small": {
+            "n": 23,
+            "parcelMedian": 336.65,
+            "builtMedian": 126.63,
+            "ratioMedian": 0.37
+          },
+          "medium": {
+            "n": 30,
+            "parcelMedian": 592.25,
+            "builtMedian": 228.415,
+            "ratioMedian": 0.375
+          },
+          "large": {
+            "n": 11,
+            "parcelMedian": 1168.06,
+            "builtMedian": 475.66,
+            "ratioMedian": 0.365
+          }
+        },
+        "resAll": {
+          "n": 64,
+          "coverageMean": 0.355,
+          "storeysMean": 3.688,
+          "builtMedians": [
+            126.63,
+            228.415,
+            475.66
+          ]
+        },
+        "indBuckets": {
+          "small": {
+            "n": 0,
+            "parcelMedian": null,
+            "builtMedian": null,
+            "ratioMedian": null
+          },
+          "medium": {
+            "n": 0,
+            "parcelMedian": null,
+            "builtMedian": null,
+            "ratioMedian": null
+          },
+          "large": {
+            "n": 0,
+            "parcelMedian": null,
+            "builtMedian": null,
+            "ratioMedian": null
+          },
+          "estate": {
+            "n": 0,
+            "parcelMedian": null,
+            "builtMedian": null,
+            "ratioMedian": null
+          }
+        },
+        "indAll": {
+          "n": 1,
+          "regularN": 0,
+          "facilityN": 1,
+          "coverageMean": null,
+          "coverageMeanAll": 0.443,
+          "envelopeUseMedian": null,
+          "envelopeUseMedianAll": 0.672,
+          "bucketMedians": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "bucketMediansAll": [
+            null,
+            null,
+            null,
+            3955.21
+          ],
+          "large3000": 0,
+          "large3000Under1000": 0,
+          "large3000Under500": 0,
+          "functionalShareMean": null,
+          "functionalMin": null,
+          "functionalShare55": 0,
+          "yardCount": 0,
+          "yardCountFacility": 1,
+          "yardPartCount": 0,
+          "yardRequired": 0,
+          "yardRequiredMissing": 0,
+          "hallN": 0,
+          "hallBelow60": [],
+          "hallEnvelope60Share": null,
+          "facilityHallN": 1,
+          "facilityHallEnvelope60Share": 0,
+          "hallEnvelope60ShareInclFacilities": 0
+        },
+        "commercial": {
+          "n": 38,
+          "coverageMean": 0.58,
+          "envelope60Share": 0.974,
+          "envelopeUseMean": 0.847
+        },
+        "facilities": {
+          "n": 24,
+          "envelopeUseMean": 0.516,
+          "maxFootprintUseMean": 0.703
+        },
+        "overall": {
+          "buildings": 326,
+          "builtArea": 87133.89,
+          "gfa": 343524.97,
+          "storeysMean": 4.979,
+          "heightMean": 16.824,
+          "villaShareAll": 0.021,
+          "villaCount": 7,
+          "villa3Share": 0.143,
+          "sfShareOfResidential": 0.238,
+          "villaGarageShare": 0.714,
+          "villaTerraceShare": 0.714,
+          "villaBalconyShare": 0.857,
+          "villaShapes": [
+            "lShape",
+            "rect",
+            "uShape"
+          ],
+          "villaRoofs": [
+            "flat",
+            "gabled",
+            "hip"
+          ],
+          "withYard": 1,
+          "withGarage": 5,
+          "withTerrace": 5,
+          "withBalcony": 6,
+          "unplaced": 4,
+          "unplacedByReason": {
+            "keine passende Form im Baufenster": 4
+          },
+          "parcels": 395,
+          "builtParcels": 326,
+          "buildableParcels": 330,
+          "droppedResidualArea": 2892.3,
+          "droppedResidualCells": 332,
+          "courtyardArea": 56496.1,
+          "courtyardBlocks": 70
+        },
+        "uses": {
+          "residential": 183,
+          "commercial": 126,
+          "industrial": 1,
+          "public": 16
+        },
+        "buildingTypes": {
+          "singleFamilyHouse": 20,
+          "apartmentHouse": 98,
+          "apartmentBlock": 65,
+          "officeBuilding": 84,
+          "shop": 36,
+          "supermarket": 6,
+          "industrialHall": 0,
+          "warehouse": 1,
+          "publicBuilding": 16
+        },
+        "buildingShapes": {
+          "rect": 267,
+          "lShape": 35,
+          "tShape": 8,
+          "uShape": 12,
+          "courtyard": 0,
+          "campus": 4
+        },
+        "rawAreaCheck": 88354.69
+      }
+    },
+    "gardenCity": {
+      "citySignature": "city-aeb261f0",
+      "parcelSignature": "parcel-8345742b",
+      "buildingSignature": "build-c9b90c4a",
+      "buildingStats": {
+        "parcelsTotal": 142,
+        "buildableParcels": 100,
+        "builtParcels": 100,
+        "unbuiltParcels": 42,
+        "facilityParcels": 20,
+        "facilitiesBuilt": 20,
+        "withParking": 5,
+        "parkingSpaces": 106,
+        "withDriveway": 18,
+        "withCourtyard": 1,
+        "withYard": 10,
+        "withGarage": 4,
+        "withTerrace": 4,
+        "withBalcony": 6,
+        "withRow": 36,
+        "gabledRoofs": 34,
+        "hipRoofs": 5,
+        "flatRoofs": 61,
+        "nonRectangular": 12,
+        "unplacedBuildable": 0,
+        "unplacedFacilities": 0,
+        "unplacedByReason": {},
+        "buildings": 100,
+        "builtArea": 59222.26,
+        "footprintArea": 60110.27,
+        "gfa": 147876.78,
+        "courtyardArea": 81.75,
+        "openSpaceArea": 76675.15,
+        "builtShareOfParcels": 0.25382,
+        "coverageOfEnvelope": 0.294,
+        "byType": {
+          "singleFamilyHouse": 18,
+          "apartmentHouse": 27,
+          "apartmentBlock": 6,
+          "officeBuilding": 7,
+          "shop": 15,
+          "supermarket": 4,
+          "industrialHall": 6,
+          "warehouse": 4,
+          "publicBuilding": 13
+        },
+        "bySubtype": {
+          "logisticsHub": 1,
+          "hospital": 1,
+          "university": 1,
+          "industryPark": 1,
+          "station": 2,
+          "villa": 6,
+          "warehouse": 3,
+          "administration": 2,
+          "school": 4,
+          "hall": 5,
+          "facility": 4,
+          "rowShop": 4,
+          "rowHouse": 18,
+          "urbanBlock": 4,
+          "townhouse": 7,
+          "mixed": 2,
+          "house": 13,
+          "mall": 1,
+          "office": 7,
+          "kindergarten": 3,
+          "shop": 8,
+          "compactHouse": 1,
+          "block": 2
+        },
+        "byCategory": {
+          "residential": 51,
+          "commercial": 22,
+          "retail": 4,
+          "industrial": 6,
+          "logistics": 4,
+          "public": 13
+        },
+        "byShape": {
+          "rect": 88,
+          "lShape": 7,
+          "tShape": 1,
+          "uShape": 1,
+          "courtyard": 0,
+          "campus": 3
+        },
+        "byZone": {
+          "civic": 20,
+          "singleFamily": 12,
+          "logistics": 2,
+          "downtownCore": 34,
+          "industrial": 6,
+          "residential": 5,
+          "commercial": 21
+        },
+        "publicBuildings": {
+          "university": 1,
+          "hospital": 1,
+          "school": 4,
+          "kindergarten": 3,
+          "station": 2,
+          "administration": 2
+        },
+        "builtAreaByType": {
+          "singleFamilyHouse": 3621.0499999999997,
+          "apartmentHouse": 3369.5099999999993,
+          "apartmentBlock": 1080.9,
+          "officeBuilding": 978.5100000000001,
+          "shop": 3627.389999999999,
+          "supermarket": 4817.24,
+          "industrialHall": 8156.7,
+          "warehouse": 8798.730000000001,
+          "publicBuilding": 24772.23
+        },
+        "storeysMin": 1,
+        "storeysMax": 5,
+        "heightMin": 3.3,
+        "heightMax": 19.5,
+        "heightAvg": 10.3,
+        "signatures": {
+          "city": "city-aeb261f0",
+          "parcel": "parcel-8345742b",
+          "buildings": "build-c9b90c4a"
+        }
+      },
+      "planningMs": 14041,
+      "morphology": {
+        "variant": "gardenCity",
+        "parcelSignature": "parcel-8345742b",
+        "buildingSignature": "build-c9b90c4a",
+        "core": {
+          "built": 37,
+          "parcels": 37,
+          "plazas": 2,
+          "plazaShare": 0.051,
+          "coverageMean": 0.602,
+          "envelopeUseMean": 0.991,
+          "maxFootprintUseMean": 0.991,
+          "rowShare": 0.973,
+          "rowShareMulti": 0.973,
+          "singleRowBuildings": 0,
+          "multiRowBuildings": 36,
+          "standaloneCount": 1,
+          "standaloneShare": 0.027,
+          "attachedBuildingsShare": 0.973,
+          "rowDepthMin": 11.17,
+          "rowDepthMean": 11.17,
+          "rowDepthMax": 11.17,
+          "rowCoverageMin": 0.601,
+          "rowCoverageMean": 0.602,
+          "rowCoverageMax": 0.603,
+          "minFrontSetback": 0.41,
+          "frontBelow03": 0,
+          "pairs": 24,
+          "attachedPairs": 24,
+          "attachedShare": 1,
+          "maxRowGap": null,
+          "storeysMean": 3.703,
+          "storeysMin": 2,
+          "storeysMax": 4,
+          "heightMean": 11.886,
+          "heightMax": 15.7,
+          "lowRiseShare": 0.243,
+          "eightShare": 0,
+          "types": [
+            "apartmentBlock",
+            "apartmentHouse",
+            "officeBuilding",
+            "shop",
+            "singleFamilyHouse"
+          ],
+          "subtypes": [
+            "mixed",
+            "office",
+            "rowHouse",
+            "rowShop",
+            "townhouse",
+            "urbanBlock"
+          ],
+          "blocks": 7,
+          "blocksWithCourtOrPlaza": 7
+        },
+        "sfBuckets": {
+          "small": {
+            "n": 2,
+            "parcelMedian": 389.47,
+            "builtMedian": 102.375,
+            "ratioMedian": 0.267,
+            "villaShare": 0,
+            "minBuilt": 102.33,
+            "gardenMedian": 287.095
+          },
+          "medium": {
+            "n": 3,
+            "parcelMedian": 614.94,
+            "builtMedian": 180.83,
+            "ratioMedian": 0.294,
+            "villaShare": 0,
+            "minBuilt": 178.89,
+            "gardenMedian": 422.83
+          },
+          "large": {
+            "n": 5,
+            "parcelMedian": 1260.78,
+            "builtMedian": 238.66,
+            "ratioMedian": 0.204,
+            "villaShare": 0.8,
+            "minBuilt": 178.33,
+            "gardenMedian": 975.08
+          },
+          "estate": {
+            "n": 2,
+            "parcelMedian": 4022.11,
+            "builtMedian": 435.825,
+            "ratioMedian": 0.145,
+            "villaShare": 1,
+            "minBuilt": 425.58,
+            "gardenMedian": 3523.925
+          }
+        },
+        "sfAll": {
+          "n": 12,
+          "parcelMedian": 987.44,
+          "share800": 0.583,
+          "coverageMean": 0.228,
+          "ratioMedian": 0.226,
+          "large1000": 6,
+          "large1000BuiltMedian": 298.16,
+          "large1000RatioMedian": 0.195,
+          "large1000Under180": 0,
+          "large1000Villas": 6,
+          "gardenMedian": 712.83,
+          "gardenPositive": true,
+          "smallMinBuilt": 102.33,
+          "smallUnder70": 0,
+          "bucketMedians": [
+            102.375,
+            180.83,
+            238.66,
+            435.825
+          ]
+        },
+        "resBuckets": {
+          "small": {
+            "n": 3,
+            "parcelMedian": 387.1,
+            "builtMedian": 132.45,
+            "ratioMedian": 0.36
+          },
+          "medium": {
+            "n": 2,
+            "parcelMedian": 535.06,
+            "builtMedian": 155.52,
+            "ratioMedian": 0.294
+          },
+          "large": {
+            "n": 0,
+            "parcelMedian": null,
+            "builtMedian": null,
+            "ratioMedian": null
+          }
+        },
+        "resAll": {
+          "n": 5,
+          "coverageMean": 0.304,
+          "storeysMean": 2.4,
+          "builtMedians": [
+            132.45,
+            155.52,
+            null
+          ]
+        },
+        "indBuckets": {
+          "small": {
+            "n": 4,
+            "parcelMedian": 1510.05,
+            "builtMedian": 730.405,
+            "ratioMedian": 0.446
+          },
+          "medium": {
+            "n": 2,
+            "parcelMedian": 2369.335,
+            "builtMedian": 1151.995,
+            "ratioMedian": 0.488
+          },
+          "large": {
+            "n": 2,
+            "parcelMedian": 4337.985,
+            "builtMedian": 2018.43,
+            "ratioMedian": 0.468
+          },
+          "estate": {
+            "n": 0,
+            "parcelMedian": null,
+            "builtMedian": null,
+            "ratioMedian": null
+          }
+        },
+        "indAll": {
+          "n": 10,
+          "regularN": 8,
+          "facilityN": 2,
+          "coverageMean": 0.471,
+          "coverageMeanAll": 0.458,
+          "envelopeUseMedian": 0.687,
+          "envelopeUseMedianAll": 0.685,
+          "bucketMedians": [
+            730.405,
+            1151.995,
+            2018.43,
+            null
+          ],
+          "bucketMediansAll": [
+            730.405,
+            1151.995,
+            2018.43,
+            3868.33
+          ],
+          "large3000": 2,
+          "large3000Under1000": 0,
+          "large3000Under500": 0,
+          "functionalShareMean": 0.593,
+          "functionalMin": 0.447,
+          "functionalShare55": 0.75,
+          "yardCount": 8,
+          "yardCountFacility": 2,
+          "yardPartCount": 58,
+          "yardRequired": 2,
+          "yardRequiredMissing": 0,
+          "hallN": 8,
+          "hallBelow60": [
+            {
+              "id": "bldg-block-15-parcel-0",
+              "builtArea": 2084.69,
+              "envelopeArea": 4256.45,
+              "maxFootprintArea": 3096.78,
+              "share": 0.49
+            },
+            {
+              "id": "bldg-block-19-parcel-0",
+              "builtArea": 1952.17,
+              "envelopeArea": 3515.24,
+              "maxFootprintArea": 2542.61,
+              "share": 0.555
+            },
+            {
+              "id": "bldg-block-26-parcel-0",
+              "builtArea": 598.44,
+              "envelopeArea": 1133.97,
+              "maxFootprintArea": 927.97,
+              "share": 0.528
+            },
+            {
+              "id": "bldg-block-26-parcel-1",
+              "builtArea": 676.88,
+              "envelopeArea": 1261.5,
+              "maxFootprintArea": 982.77,
+              "share": 0.537
+            },
+            {
+              "id": "bldg-block-40-parcel-0",
+              "builtArea": 1110.87,
+              "envelopeArea": 2161.76,
+              "maxFootprintArea": 1621.37,
+              "share": 0.514
+            },
+            {
+              "id": "bldg-block-44-parcel-0",
+              "builtArea": 783.93,
+              "envelopeArea": 1404.88,
+              "maxFootprintArea": 1148.07,
+              "share": 0.558
+            }
+          ],
+          "hallEnvelope60Share": 0.25,
+          "facilityHallN": 2,
+          "facilityHallEnvelope60Share": 0,
+          "hallEnvelope60ShareInclFacilities": 0.2
+        },
+        "commercial": {
+          "n": 21,
+          "coverageMean": 0.548,
+          "envelope60Share": 0.905,
+          "envelopeUseMean": 0.825
+        },
+        "facilities": {
+          "n": 20,
+          "envelopeUseMean": 0.528,
+          "maxFootprintUseMean": 0.725
+        },
+        "overall": {
+          "buildings": 100,
+          "builtArea": 59222.26,
+          "gfa": 147876.78,
+          "storeysMean": 2.9,
+          "heightMean": 10.32,
+          "villaShareAll": 0.06,
+          "villaCount": 6,
+          "villa3Share": 0.167,
+          "sfShareOfResidential": 0.706,
+          "villaGarageShare": 0.667,
+          "villaTerraceShare": 0.667,
+          "villaBalconyShare": 1,
+          "villaShapes": [
+            "campus",
+            "lShape",
+            "rect",
+            "uShape"
+          ],
+          "villaRoofs": [
+            "gabled",
+            "hip"
+          ],
+          "withYard": 10,
+          "withGarage": 4,
+          "withTerrace": 4,
+          "withBalcony": 6,
+          "unplaced": 0,
+          "unplacedByReason": {},
+          "parcels": 142,
+          "builtParcels": 100,
+          "buildableParcels": 100,
+          "droppedResidualArea": 521.43,
+          "droppedResidualCells": 54,
+          "courtyardArea": 9563.56,
+          "courtyardBlocks": 17
+        },
+        "uses": {
+          "residential": 51,
+          "commercial": 26,
+          "industrial": 10,
+          "public": 13
+        },
+        "buildingTypes": {
+          "singleFamilyHouse": 18,
+          "apartmentHouse": 27,
+          "apartmentBlock": 6,
+          "officeBuilding": 7,
+          "shop": 15,
+          "supermarket": 4,
+          "industrialHall": 6,
+          "warehouse": 4,
+          "publicBuilding": 13
+        },
+        "buildingShapes": {
+          "rect": 88,
+          "lShape": 7,
+          "tShape": 1,
+          "uShape": 1,
+          "courtyard": 0,
+          "campus": 3
+        },
+        "rawAreaCheck": 60110.254
+      }
+    },
+    "industryHub": {
+      "citySignature": "city-ff322636",
+      "parcelSignature": "parcel-e8d6d859",
+      "buildingSignature": "build-a5c4571e",
+      "buildingStats": {
+        "parcelsTotal": 735,
+        "buildableParcels": 594,
+        "builtParcels": 583,
+        "unbuiltParcels": 152,
+        "facilityParcels": 22,
+        "facilitiesBuilt": 22,
+        "withParking": 15,
+        "parkingSpaces": 275,
+        "withDriveway": 134,
+        "withCourtyard": 28,
+        "withYard": 11,
+        "withGarage": 13,
+        "withTerrace": 11,
+        "withBalcony": 15,
+        "withRow": 187,
+        "gabledRoofs": 175,
+        "hipRoofs": 56,
+        "flatRoofs": 352,
+        "nonRectangular": 151,
+        "unplacedBuildable": 11,
+        "unplacedFacilities": 0,
+        "unplacedByReason": {
+          "keine passende Form im Baufenster": 11
+        },
+        "buildings": 583,
+        "builtArea": 162840.57,
+        "footprintArea": 164150.12,
+        "gfa": 507638.38,
+        "courtyardArea": 3055.65,
+        "openSpaceArea": 269001.27,
+        "builtShareOfParcels": 0.18465,
+        "coverageOfEnvelope": 0.216,
+        "byType": {
+          "singleFamilyHouse": 84,
+          "apartmentHouse": 220,
+          "apartmentBlock": 82,
+          "officeBuilding": 74,
+          "shop": 95,
+          "supermarket": 4,
+          "industrialHall": 2,
+          "warehouse": 9,
+          "publicBuilding": 13
+        },
+        "bySubtype": {
+          "logisticsHub": 3,
+          "university": 1,
+          "hospital": 2,
+          "villa": 19,
+          "rowShop": 46,
+          "townhouse": 13,
+          "warehouse": 6,
+          "industryPark": 1,
+          "urbanBlock": 78,
+          "house": 197,
+          "school": 4,
+          "office": 74,
+          "mixed": 13,
+          "rowHouse": 66,
+          "mall": 1,
+          "shop": 35,
+          "hall": 1,
+          "station": 2,
+          "compactHouse": 9,
+          "administration": 2,
+          "facility": 4,
+          "kindergarten": 2,
+          "block": 4
+        },
+        "byCategory": {
+          "residential": 386,
+          "commercial": 169,
+          "retail": 4,
+          "industrial": 2,
+          "logistics": 9,
+          "public": 13
+        },
+        "byShape": {
+          "rect": 432,
+          "lShape": 89,
+          "tShape": 27,
+          "uShape": 28,
+          "courtyard": 0,
+          "campus": 7
+        },
+        "byZone": {
+          "civic": 22,
+          "singleFamily": 76,
+          "downtownCore": 196,
+          "logistics": 6,
+          "residential": 181,
+          "commercial": 101,
+          "industrial": 1
+        },
+        "publicBuildings": {
+          "university": 1,
+          "hospital": 2,
+          "school": 4,
+          "kindergarten": 2,
+          "station": 2,
+          "administration": 2
+        },
+        "builtAreaByType": {
+          "singleFamilyHouse": 15114.99,
+          "apartmentHouse": 33833.21000000003,
+          "apartmentBlock": 24918.299999999996,
+          "officeBuilding": 10874.140000000005,
+          "shop": 15131.770000000002,
+          "supermarket": 3841.04,
+          "industrialHall": 3604.57,
+          "warehouse": 34624.33,
+          "publicBuilding": 20898.219999999998
+        },
+        "storeysMin": 1,
+        "storeysMax": 6,
+        "heightMin": 3.3,
+        "heightMax": 24.1,
+        "heightAvg": 13,
+        "signatures": {
+          "city": "city-ff322636",
+          "parcel": "parcel-e8d6d859",
+          "buildings": "build-a5c4571e"
+        }
+      },
+      "planningMs": 23651,
+      "morphology": {
+        "variant": "industryHub",
+        "parcelSignature": "parcel-e8d6d859",
+        "buildingSignature": "build-a5c4571e",
+        "core": {
+          "built": 198,
+          "parcels": 198,
+          "plazas": 12,
+          "plazaShare": 0.057,
+          "coverageMean": 0.666,
+          "envelopeUseMean": 0.979,
+          "maxFootprintUseMean": 0.979,
+          "rowShare": 0.944,
+          "rowShareMulti": 0.944,
+          "singleRowBuildings": 0,
+          "multiRowBuildings": 187,
+          "standaloneCount": 12,
+          "standaloneShare": 0.061,
+          "attachedBuildingsShare": 0.939,
+          "rowDepthMin": 12.27,
+          "rowDepthMean": 12.27,
+          "rowDepthMax": 12.27,
+          "rowCoverageMin": 0.526,
+          "rowCoverageMean": 0.675,
+          "rowCoverageMax": 0.681,
+          "minFrontSetback": 0.41,
+          "frontBelow03": 0,
+          "pairs": 132,
+          "attachedPairs": 132,
+          "attachedShare": 1,
+          "maxRowGap": null,
+          "storeysMean": 5.076,
+          "storeysMin": 3,
+          "storeysMax": 6,
+          "heightMean": 17.316,
+          "heightMax": 24.1,
+          "lowRiseShare": 0.096,
+          "eightShare": 0,
+          "types": [
+            "apartmentBlock",
+            "apartmentHouse",
+            "officeBuilding",
+            "shop",
+            "singleFamilyHouse"
+          ],
+          "subtypes": [
+            "mixed",
+            "office",
+            "rowHouse",
+            "rowShop",
+            "townhouse",
+            "urbanBlock"
+          ],
+          "blocks": 41,
+          "blocksWithCourtOrPlaza": 41
+        },
+        "sfBuckets": {
+          "small": {
+            "n": 14,
+            "parcelMedian": 342.44,
+            "builtMedian": 95.605,
+            "ratioMedian": 0.294,
+            "villaShare": 0,
+            "minBuilt": 72.04,
+            "gardenMedian": 238.695
+          },
+          "medium": {
+            "n": 37,
+            "parcelMedian": 597.53,
+            "builtMedian": 152.19,
+            "ratioMedian": 0.259,
+            "villaShare": 0,
+            "minBuilt": 110.16,
+            "gardenMedian": 421.93
+          },
+          "large": {
+            "n": 19,
+            "parcelMedian": 965.61,
+            "builtMedian": 258.3,
+            "ratioMedian": 0.266,
+            "villaShare": 0.737,
+            "minBuilt": 183.13,
+            "gardenMedian": 660.95
+          },
+          "estate": {
+            "n": 6,
+            "parcelMedian": 2332.19,
+            "builtMedian": 426.75,
+            "ratioMedian": 0.182,
+            "villaShare": 0.833,
+            "minBuilt": 347.7,
+            "gardenMedian": 1916.6
+          }
+        },
+        "sfAll": {
+          "n": 76,
+          "parcelMedian": 651.735,
+          "share800": 0.329,
+          "coverageMean": 0.251,
+          "ratioMedian": 0.263,
+          "large1000": 14,
+          "large1000BuiltMedian": 322.415,
+          "large1000RatioMedian": 0.24,
+          "large1000Under180": 0,
+          "large1000Villas": 11,
+          "gardenMedian": 483.695,
+          "gardenPositive": true,
+          "smallMinBuilt": 72.04,
+          "smallUnder70": 0,
+          "bucketMedians": [
+            95.605,
+            152.19,
+            258.3,
+            426.75
+          ]
+        },
+        "resBuckets": {
+          "small": {
+            "n": 75,
+            "parcelMedian": 325.87,
+            "builtMedian": 115.65,
+            "ratioMedian": 0.369
+          },
+          "medium": {
+            "n": 69,
+            "parcelMedian": 648.78,
+            "builtMedian": 232.6,
+            "ratioMedian": 0.367
+          },
+          "large": {
+            "n": 37,
+            "parcelMedian": 1271.45,
+            "builtMedian": 407.34,
+            "ratioMedian": 0.366
+          }
+        },
+        "resAll": {
+          "n": 181,
+          "coverageMean": 0.359,
+          "storeysMean": 3.53,
+          "builtMedians": [
+            115.65,
+            232.6,
+            407.34
+          ]
+        },
+        "indBuckets": {
+          "small": {
+            "n": 0,
+            "parcelMedian": null,
+            "builtMedian": null,
+            "ratioMedian": null
+          },
+          "medium": {
+            "n": 1,
+            "parcelMedian": 2786.6,
+            "builtMedian": 1170.48,
+            "ratioMedian": 0.42
+          },
+          "large": {
+            "n": 5,
+            "parcelMedian": 3805.75,
+            "builtMedian": 1634.25,
+            "ratioMedian": 0.442
+          },
+          "estate": {
+            "n": 1,
+            "parcelMedian": 7105.96,
+            "builtMedian": 3438.39,
+            "ratioMedian": 0.484
+          }
+        },
+        "indAll": {
+          "n": 11,
+          "regularN": 7,
+          "facilityN": 4,
+          "coverageMean": 0.434,
+          "coverageMeanAll": 0.423,
+          "envelopeUseMedian": 0.68,
+          "envelopeUseMedianAll": 0.646,
+          "bucketMedians": [
+            null,
+            1170.48,
+            1634.25,
+            3438.39
+          ],
+          "bucketMediansAll": [
+            null,
+            1170.48,
+            1658.345,
+            6312.86
+          ],
+          "large3000": 6,
+          "large3000Under1000": 0,
+          "large3000Under500": 0,
+          "functionalShareMean": 0.66,
+          "functionalMin": 0.362,
+          "functionalShare55": 0.857,
+          "yardCount": 7,
+          "yardCountFacility": 4,
+          "yardPartCount": 68,
+          "yardRequired": 7,
+          "yardRequiredMissing": 0,
+          "hallN": 7,
+          "hallBelow60": [
+            {
+              "id": "bldg-block-31-parcel-0",
+              "builtArea": 3438.39,
+              "envelopeArea": 6565.66,
+              "maxFootprintArea": 4618.87,
+              "share": 0.524
+            },
+            {
+              "id": "bldg-block-36-parcel-0",
+              "builtArea": 1634.25,
+              "envelopeArea": 4930.57,
+              "maxFootprintArea": 3512.98,
+              "share": 0.331
+            },
+            {
+              "id": "bldg-block-66-parcel-0",
+              "builtArea": 1682.44,
+              "envelopeArea": 3353.24,
+              "maxFootprintArea": 2473.73,
+              "share": 0.502
+            },
+            {
+              "id": "bldg-block-76-parcel-0",
+              "builtArea": 1170.48,
+              "envelopeArea": 2252.48,
+              "maxFootprintArea": 1811.29,
+              "share": 0.52
+            },
+            {
+              "id": "bldg-block-78-parcel-0",
+              "builtArea": 1628.78,
+              "envelopeArea": 3230.67,
+              "maxFootprintArea": 2395.36,
+              "share": 0.504
+            },
+            {
+              "id": "bldg-block-93-parcel-0",
+              "builtArea": 1382.69,
+              "envelopeArea": 3283.91,
+              "maxFootprintArea": 2375.53,
+              "share": 0.421
+            }
+          ],
+          "hallEnvelope60Share": 0.143,
+          "facilityHallN": 4,
+          "facilityHallEnvelope60Share": 0,
+          "hallEnvelope60ShareInclFacilities": 0.091
+        },
+        "commercial": {
+          "n": 101,
+          "coverageMean": 0.55,
+          "envelope60Share": 0.901,
+          "envelopeUseMean": 0.809
+        },
+        "facilities": {
+          "n": 22,
+          "envelopeUseMean": 0.481,
+          "maxFootprintUseMean": 0.653
+        },
+        "overall": {
+          "buildings": 583,
+          "builtArea": 162840.57,
+          "gfa": 507638.38,
+          "storeysMean": 3.88,
+          "heightMean": 12.993,
+          "villaShareAll": 0.033,
+          "villaCount": 19,
+          "villa3Share": 0.211,
+          "sfShareOfResidential": 0.296,
+          "villaGarageShare": 0.684,
+          "villaTerraceShare": 0.579,
+          "villaBalconyShare": 0.789,
+          "villaShapes": [
+            "campus",
+            "lShape",
+            "rect",
+            "uShape"
+          ],
+          "villaRoofs": [
+            "gabled",
+            "hip"
+          ],
+          "withYard": 11,
+          "withGarage": 13,
+          "withTerrace": 11,
+          "withBalcony": 15,
+          "unplaced": 11,
+          "unplacedByReason": {
+            "keine passende Form im Baufenster": 11
+          },
+          "parcels": 735,
+          "builtParcels": 583,
+          "buildableParcels": 594,
+          "droppedResidualArea": 3382.87,
+          "droppedResidualCells": 368,
+          "courtyardArea": 109255.64,
+          "courtyardBlocks": 96
+        },
+        "uses": {
+          "residential": 386,
+          "commercial": 173,
+          "industrial": 11,
+          "public": 13
+        },
+        "buildingTypes": {
+          "singleFamilyHouse": 84,
+          "apartmentHouse": 220,
+          "apartmentBlock": 82,
+          "officeBuilding": 74,
+          "shop": 95,
+          "supermarket": 4,
+          "industrialHall": 2,
+          "warehouse": 9,
+          "publicBuilding": 13
+        },
+        "buildingShapes": {
+          "rect": 432,
+          "lShape": 89,
+          "tShape": 27,
+          "uShape": 28,
+          "courtyard": 0,
+          "campus": 7
+        },
+        "rawAreaCheck": 164149.977
+      }
+    }
+  }
+}

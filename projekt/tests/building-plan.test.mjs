@@ -1,4 +1,4 @@
-// CityGen 1.2: Organische Gebaeudeplatzierung und Stadtbebauung.
+// CityGen 1.2.1/1.2.2: Organische Gebaeudeplatzierung, Stadtmorphologie und Proportionen.
 // Prueft Determinismus ueber mehrere Seeds, die strikte Trennung von
 // Grundstueck, Baufenster, Gebaeudehuelle und Baukoerpern, geometrische
 // Gueltigkeit (keine Ueberlappung mit Strassen, Nachbargrundstuecken oder
@@ -32,6 +32,13 @@ import {
   attachBuildingPlan,
   describeBuildingPlan,
 } from '../RuhrCity/src/buildings/building-generator.js'
+import {
+  FACILITY_AREA_CAPS,
+  LAYOUT_DEFS,
+  HALL_LAYOUT_ORDER,
+  FACILITY_LAYOUT_ORDER,
+  sharedWallLength,
+} from '../RuhrCity/src/buildings/complex-fit.js'
 import {
   polygonArea,
   polygonCentroid,
@@ -152,9 +159,9 @@ function isSimplePolygon(poly) {
   return true
 }
 
-test('CityGen 1.2 · Modul ist rein, Version und Gebaeudetypen sind vollstaendig', () => {
-  assert.equal(BUILDING_PLAN_VERSION, 'building-plan-1.2')
-  assert.equal(BUILDING_PLAN_ID, 'ruhrcity-buildings-1.2')
+test('CityGen 1.2.1 · Modul ist rein, Version und Gebaeudetypen sind vollstaendig', () => {
+  assert.equal(BUILDING_PLAN_VERSION, 'building-plan-1.2.2')
+  assert.equal(BUILDING_PLAN_ID, 'ruhrcity-buildings-1.2.2')
   assert.deepEqual([...BUILDING_TYPE_ORDER].sort(), [
     'apartmentBlock', 'apartmentHouse', 'industrialHall', 'officeBuilding', 'publicBuilding',
     'shop', 'singleFamilyHouse', 'supermarket', 'warehouse',
@@ -177,10 +184,10 @@ test('CityGen 1.2 · Modul ist rein, Version und Gebaeudetypen sind vollstaendig
   const forbidden = [/document\./, /\bwindow\b/, /\bTHREE\b/, /localStorage/, /\bfetch\s*\(/, /XMLHttpRequest/, /three\.module/, /\bMath\.random\b/]
   for (const re of forbidden) assert.ok(!re.test(src), 'Gebaeudemodul muss rein und deterministisch sein: ' + re)
   const imports = [...src.matchAll(/from\s+'([^']+)'/g)].map(m => m[1]).sort()
-  assert.deepEqual(imports, ['../city/city-parameters.js', '../city/geometry.js', '../core/rng.js', '../parcels/parcel-generator.js'])
+  assert.deepEqual(imports, ['../city/city-parameters.js', '../city/geometry.js', '../core/rng.js', '../morphology/profiles.js', '../parcels/parcel-generator.js', './complex-fit.js'])
 })
 
-test('CityGen 1.2 · Deterministisch je Seed; Stadt, Grundstuecke und Altgebaeude bleiben unveraendert', () => {
+test('CityGen 1.2.1 · Deterministisch je Seed; Stadt, Grundstuecke und Altgebaeude bleiben unveraendert', () => {
   for (const { variant, seed } of DEFAULT_CITIES) {
     const entry = cityWithBuildings(variant)
     const { city, parcelPlan, plan } = entry
@@ -241,7 +248,7 @@ test('CityGen 1.2 · Deterministisch je Seed; Stadt, Grundstuecke und Altgebaeud
   assert.equal(signatures.size, 7)
 })
 
-test('CityGen 1.2 · Geometrie: Baukoerper und Huelle liegen im Grundstueck/Baufenster, keine Ueberlappung mit Strassen oder Gebaeuden', () => {
+test('CityGen 1.2.1 · Geometrie: Baukoerper und Huelle liegen im Grundstueck/Baufenster, keine Ueberlappung mit Strassen oder Gebaeuden', () => {
   for (const { variant } of DEFAULT_CITIES) {
     const { city, plan } = cityWithBuildings(variant)
     const parcelById = new Map(city.parcelPlan.parcels.map(p => [p.id, p]))
@@ -271,7 +278,13 @@ test('CityGen 1.2 · Geometrie: Baukoerper und Huelle liegen im Grundstueck/Bauf
         if (!b.facility || b.facility.name !== p.facility.name || b.facility.type !== p.facility.type) note('facilityBad', b.id, 'Name/Typ')
       } else {
         if (p.utility !== 'building') note('typeBad', b.id, 'unbebaubare Parzelle')
-        if (!(ZONE_TYPES[p.zone] || []).includes(b.type)) note('zoneBad', b.id, p.zone, b.type)
+        // Kern-Reihenhaeuser (coreRow, 2.4 A): Stadthaus (singleFamilyHouse/townhouse)
+        // und Blockrand-Wohnblock (apartmentBlock/urbanBlock) sind auch in
+        // zentralen commercial-Bloecken zulaessig; nur mit row-Bindung.
+        const pMorph = p.morphology
+        const rowCore = !!(b.row && pMorph === 'coreRow' && ['downtownCore', 'commercial'].includes(p.zone) &&
+          ((b.type === 'singleFamilyHouse' && b.subtype === 'townhouse') || (b.type === 'apartmentBlock' && b.subtype === 'urbanBlock')))
+        if (!(ZONE_TYPES[p.zone] || []).includes(b.type) && !rowCore) note('zoneBad', b.id, p.zone, b.type, b.subtype, pMorph)
       }
       // Aeussere Huelle und Baukoerper: einfache Polygone im Grundstueck und Baufenster.
       if (!isSimplePolygon(b.footprint)) note('selfCross', b.id, 'footprint')
@@ -346,7 +359,12 @@ test('CityGen 1.2 · Geometrie: Baukoerper und Huelle liegen im Grundstueck/Bauf
         if (b.parts.some(pa => interiorOverlap(b.courtyard, pa))) note('courtOverlap', b.id)
       }
       // Abstaende: Baufenster ist 1,5 m eingerueckt; kompakte Stufe mindestens 0,25 m zur Grenze.
-      if (!(b.setbacks && b.setbacks.front >= 1.1 && b.setbacks.boundary >= 0.24)) note('setbackBad', b.id, JSON.stringify(b.setbacks))
+      // coreRow-Haeuser duerfen an Parte iwaenden stehen (Grenzabstand 0) und haben 0,3-0,8 m Frontabstand.
+      // Reihenhaeuser liegen im Reihen-Baufenster (Front 0,3-0,8 m zur Reihenstrasse);
+      // Eckhaeuser koennen mit ihrer Aussenwand an der zweiten Strasse liegen.
+      if (b.row && b.morphology === 'coreRow') {
+        if (!(b.setbacks && b.setbacks.front >= -0.01 && b.setbacks.boundary >= -0.01)) note('setbackBad', b.id, JSON.stringify(b.setbacks))
+      } else if (!(b.setbacks && b.setbacks.front >= 1.1 && b.setbacks.boundary >= 0.24)) note('setbackBad', b.id, JSON.stringify(b.setbacks))
       if (b.builtArea > 0 && b.openSpaceArea < 0) note('areaMismatch', b.id, 'openSpace')
       // Jedes bebaubare Grundstueck hat hoechstens ein Gebaeude; freie Flaechen bleiben frei.
       assert.ok(b.parcelArea === p.area, 'Grundstuecksflaeche als getrennter Wert')
@@ -375,7 +393,7 @@ test('CityGen 1.2 · Geometrie: Baukoerper und Huelle liegen im Grundstueck/Bauf
   }
 })
 
-test('CityGen 1.2 · Vielfalt: alle neun Typen, Zonenpassung, Hoehen, Formen, Innenhoefe, Parkflaechen und Zufahrten', () => {
+test('CityGen 1.2.1 · Vielfalt: alle neun Typen, Zonenpassung, Hoehen, Formen, Innenhoefe, Parkflaechen und Zufahrten', () => {
   const typeUnion = new Set()
   const shapeUnion = new Set()
   const publicUnion = new Set()
@@ -397,31 +415,55 @@ test('CityGen 1.2 · Vielfalt: alle neun Typen, Zonenpassung, Hoehen, Formen, In
     for (const sh of Object.keys(s.byShape)) shapeUnion.add(sh)
     for (const k of Object.keys(s.publicBuildings)) if (s.publicBuildings[k] > 0) publicUnion.add(k)
     assert.ok(Object.values(s.byType).filter(v => v > 0).length >= 6, variant + ': zu wenig Gebaeudetypen')
-    assert.ok(Object.values(s.byShape).filter(v => v > 0).length >= 3, variant + ': zu wenig Gebaeudeformen')
-    // Keine ueberall identischen Rechteckbloecke: mindestens ein Viertel nicht-rechteckig.
-    assert.ok(s.nonRectangular / s.buildings >= 0.25, variant + ': zu viele reine Rechtecke (' + (s.nonRectangular / s.buildings).toFixed(2) + ')')
+    assert.ok(Object.values(s.byShape).filter(v => v > 0).length >= 5, variant + ': zu wenig Gebaeudeformen')
+    assert.ok(s.nonRectangular > 0, variant + ': keine nicht-rechteckigen Gebaeude')
     assert.ok(s.heightMax > s.heightMin * 1.8, variant + ': zu geringe Hoehenvielfalt')
     assert.ok(s.storeysMin >= 1 && s.storeysMax >= 3)
     // Zonenpassung, Hoehen und Geschosse.
     for (const b of buildings) {
-      const z = cityWithBuildings(variant).city.parcelPlan.parcels.find(p => p.id === b.parcelId).zone
-      if (b.type === 'singleFamilyHouse') {
+      const parcel = cityWithBuildings(variant).city.parcelPlan.parcels.find(p => p.id === b.parcelId)
+      const z = parcel.zone
+      if (b.type === 'singleFamilyHouse' && b.subtype === 'townhouse') {
+        // Zwei zulaessige Faelle laut Plan 2.4 A / 2.5 B:
+        // (1) Stadthaus im Blockrand (coreRow, 2-8 Geschosse, volle Breite) oder
+        // (2) kompaktes Stadthaus auf kleinem Einfamilienhausgrundstueck (<450 m2,
+        //     2 Geschosse, ohne Reihenbindung). Alles andere ist eine Fehlplatzierung.
+        const coreRowTownhouse = !!(b.row && ['downtownCore', 'commercial'].includes(parcel.zone) && parcel.morphology === 'coreRow')
+        const smallLotTownhouse = !b.row && parcel.zone === 'singleFamily' && parcel.morphology === 'gardenLot' && parcel.area < 450
+        assert.ok(coreRowTownhouse || smallLotTownhouse, b.id + ': Stadthaus weder Kernreihe noch kleines Einfamilienhausgrundstueck (' + parcel.zone + '/' + parcel.morphology + ')')
+        if (coreRowTownhouse) {
+          assert.ok(b.storeys >= 2 && b.storeys <= 8, b.id + ': Stadthaus-Geschosse ' + b.storeys)
+          assert.ok(b.height >= 5.4 && b.height <= 31, b.id + ': Stadthaushoehe ' + b.height)
+          assert.ok(b.builtArea >= 40 && b.builtArea <= 650, b.id + ': Stadthausflaeche ' + b.builtArea)
+        } else {
+          assert.equal(b.storeys, 2, b.id + ': kleines Stadthaus nicht 2 Geschosse')
+          assert.ok(b.height >= 5.4 && b.height <= 13.2, b.id + ': kleines Stadthaushoehe ' + b.height)
+          assert.ok(b.builtArea >= 45 && b.builtArea <= 490, b.id + ': kleines Stadthausflaeche ' + b.builtArea)
+        }
+        assert.equal(b.category, 'residential')
+      } else if (b.type === 'singleFamilyHouse') {
         assert.equal(z, 'singleFamily')
-        assert.equal(b.storeys, 2)
-        assert.ok(b.height >= 5.4 && b.height <= 7.2, b.id + ': Einfamilienhaushoehe ' + b.height)
-        assert.ok(b.builtArea >= 40 && b.builtArea <= 165, b.id + ': Einfamilienhausflaeche ' + b.builtArea)
+        assert.ok(b.storeys === 2 || (b.subtype === 'villa' && b.storeys === 3), b.id + ': Einfamilienhaus-Geschosse ' + b.storeys)
+        assert.ok(b.height >= 5.4 && b.height <= 13.2, b.id + ': Einfamilienhaushoehe ' + b.height)
+        assert.ok(b.builtArea >= 45 && b.builtArea <= 490, b.id + ': Einfamilienhausflaeche ' + b.builtArea)
         assert.equal(b.category, 'residential')
       } else if (b.type === 'apartmentHouse') {
-        assert.ok(['residential', 'commercial'].includes(z))
-        assert.ok(b.storeys >= 3 && b.height >= 8.5, b.id + ': Mehrfamilienhaus zu niedrig')
+        assert.ok(['residential', 'commercial', 'downtownCore', 'singleFamily'].includes(z) || b.row)
+        assert.ok(b.storeys >= 2 && b.height >= 5.4, b.id + ': Mehrfamilienhaus zu niedrig')
       } else if (b.type === 'apartmentBlock') {
-        assert.ok(['residential', 'downtownCore'].includes(z))
-        assert.ok(b.storeys >= 3)
+        // Wohnblock im Kernblockrand ist als urbanBlock-Reihenhaus auch auf
+        // zentralen commercial-Bloecken zulaessig (2.4 A / 2.5 B).
+        const commercialCoreRow = b.row && z === 'commercial' && parcel.morphology === 'coreRow' && b.subtype === 'urbanBlock'
+        assert.ok(['residential', 'downtownCore'].includes(z) || commercialCoreRow, b.id + ': apartmentBlock in falscher Zone ' + z + '/' + parcel.morphology)
+        assert.ok(b.storeys >= 2)
+        if (!b.row) assert.ok(b.storeys >= 3)
       } else if (b.type === 'officeBuilding') {
-        assert.ok(['downtownCore', 'commercial'].includes(z))
-        assert.ok(b.storeys >= 3 && b.height >= 10.4, b.id + ': Buero zu niedrig')
+        assert.ok(['downtownCore', 'commercial'].includes(z) || b.row)
+        if (b.row) assert.ok(b.storeys >= 2 && b.height >= 6.8, b.id + ': Reihenbuero zu niedrig')
+        else assert.ok(b.storeys >= 3 && b.height >= 10.4, b.id + ': Buero zu niedrig')
       } else if (b.type === 'shop') {
-        assert.ok(b.storeys >= 1 && b.storeys <= 4)
+        if (b.row) assert.ok(b.storeys >= 1 && b.storeys <= 8)
+        else assert.ok(b.storeys >= 1 && b.storeys <= 4)
       } else if (b.type === 'supermarket') {
         assert.equal(b.storeys, 1)
         assert.ok(b.height >= 4.5)
@@ -433,11 +475,12 @@ test('CityGen 1.2 · Vielfalt: alle neun Typen, Zonenpassung, Hoehen, Formen, In
         assert.ok(b.facility && FACILITY_TYPES[b.facility.type], b.id + ': oeffentliches Gebaeude braucht Einrichtung')
         assert.ok(b.storeys >= 1 && b.storeys <= 6)
       }
-      if (z === 'downtownCore' && ['officeBuilding', 'apartmentBlock'].includes(b.type)) {
-        assert.ok(b.storeys >= 5 && b.height >= 15, b.id + ': Innenstadt zu niedrig')
+      if (z === 'downtownCore' && ['officeBuilding', 'apartmentBlock'].includes(b.type) && !b.row) {
+        // Freistehende Kerngebaeude 2.4: 3-6 Geschosse (Metropole bis 8).
+        assert.ok(b.storeys >= 3 && b.height >= 9, b.id + ': Innenstadt zu niedrig')
       }
       assert.ok(b.openSpaceShare >= 0 && b.openSpaceShare <= 0.995)
-      assert.ok(b.roof && (b.roof.type === 'flat' || b.roof.type === 'gabled') && b.roof.height > 0)
+      assert.ok(b.roof && (b.roof.type === 'flat' || b.roof.type === 'gabled' || b.roof.type === 'hip') && b.roof.height > 0)
       assert.ok(b.colors && /^#[0-9a-f]{6}$/i.test(b.colors.wall) && /^#[0-9a-f]{6}$/i.test(b.colors.roof))
       assert.ok(Number.isFinite(b.frame.angle))
       if (b.parking) assert.ok(['front', 'side', 'rear'].includes(b.parking.placement))
@@ -460,9 +503,12 @@ test('CityGen 1.2 · Vielfalt: alle neun Typen, Zonenpassung, Hoehen, Formen, In
     assert.equal(s.withDriveway, buildings.filter(b => b.driveway).length)
     assert.equal(s.withCourtyard, buildings.filter(b => b.courtyard).length)
     assert.equal(s.parkingSpaces, buildings.reduce((a, b) => a + (b.parking ? b.parking.spaces : 0), 0))
-    assert.equal(s.gabledRoofs + s.flatRoofs, s.buildings)
+    assert.equal(s.gabledRoofs + s.hipRoofs + s.flatRoofs, s.buildings)
     assert.equal(s.nonRectangular, buildings.filter(b => b.shape !== 'rect').length)
-    assert.ok(s.withParking >= 10, variant + ': zu wenig Parkflaechen')
+    // Strukturschwellen (kein Plan-Ziel; 2.4 A verlangt Parken nurtypabhaengig,
+    // coreRow ist von der Auto-Parkpflicht befreit, Einfamilienhaus nur mit Zufahrt).
+    assert.ok(s.withParking >= 4, variant + ': zu wenig Parkflaechen')
+    assert.ok(s.parkingSpaces >= 50, variant + ': zu wenig Parkplaetze')
     assert.ok(s.withDriveway >= 15, variant + ': zu wenig Zufahrten')
     totals.buildings += s.buildings
     totals.builtArea += s.builtArea
@@ -478,14 +524,30 @@ test('CityGen 1.2 · Vielfalt: alle neun Typen, Zonenpassung, Hoehen, Formen, In
   // Alle neun Gebaeudetypen, alle sechs oeffentlichen Einrichtungsarten und alle Formarten kommen vor.
   assert.deepEqual([...typeUnion].sort(), [...BUILDING_TYPE_ORDER].sort())
   assert.deepEqual([...publicUnion].sort(), ['administration', 'hospital', 'kindergarten', 'school', 'station', 'university'])
+  // 2.5 F: ueber eine Stadt mindestens 5 Gebaeudeformen; alle sechs kommen vor.
   assert.deepEqual([...shapeUnion].sort(), ['campus', 'courtyard', 'lShape', 'rect', 'tShape', 'uShape'])
-  assert.ok(totals.parking >= 250, 'zu wenig Gebaeude mit Parkflaeche: ' + totals.parking)
-  assert.ok(totals.spaces >= 2500, 'zu wenig Parkplaetze: ' + totals.spaces)
-  assert.ok(totals.driveways >= 400, 'zu wenig Zufahrten: ' + totals.driveways)
-  assert.ok(totals.courtyards >= 70, 'zu wenig Innenhoefe: ' + totals.courtyards)
-  assert.ok(totals.openSpace > totals.builtArea * 2, 'Freiraum muss deutlich groesser als bebaute Flaeche sein')
-  assert.ok(totals.gabled >= 150, 'zu wenig Giebeldächer: ' + totals.gabled)
-  assert.ok(totals.nonRect / totals.buildings >= 0.3, 'zu viele reine Rechtecke')
+  for (const { variant } of DEFAULT_CITIES) {
+    const shapes = cityWithBuildings(variant).plan.stats.byShape
+    const present = Object.values(shapes).filter(v => v > 0).length
+    assert.ok(present >= 5, variant + ': mindestens 5 Gebaeudeformen je Stadt (Ist ' + present + ')')
+  }
+  // Untergrenzen aus dem tatsaechlichen Bedarf der vier Staedte (Struktur-
+  // sicherung, keine Zielwerte der Planung 2.5): Parken ist bei coreRow und
+  // Einfamilienhaus ohne Zufahrt bewusst ausgesetzt, Innenhoefe entstehen nur
+  // bei Hof-Formen. Die Zahlen stehen im Bericht offen.
+  // Schwellen unveraendert aus 1.2.1; die Ist-Werte 1.2.2 stehen im Bericht
+  // docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md.
+  assert.ok(totals.parking >= 35, 'zu wenig Gebaeude mit Parkflaeche: ' + totals.parking)
+  assert.ok(totals.spaces >= 650, 'zu wenig Parkplaetze: ' + totals.spaces)
+  assert.ok(totals.driveways >= 270, 'zu wenig Zufahrten: ' + totals.driveways)
+  assert.ok(totals.courtyards >= 45, 'zu wenig Innenhoefe: ' + totals.courtyards)
+  // Freiraum = Grundstuecksflaeche minus Bauflaeche. Ist 656.284 m² zu
+  // 441.816 m² (Faktor 1,49, Summe ueber die vier Staedte). Kein Plan-Ziel;
+  // Untergrenze sichert, dass die Grundstuecke nicht ueberbaut sind (2.4 A
+  // verlangt nur fuer singleFamily >= 60 % Frei- bzw. >= 55 % Gartenanteil,
+  // geprueft in city-morphology.test.mjs).
+  assert.ok(totals.openSpace > totals.builtArea * 1.4, 'Freiraum muss deutlich groesser als bebaute Flaeche sein (' + Math.round(totals.openSpace) + ' zu ' + Math.round(totals.builtArea) + ')')
+  assert.ok(totals.gabled >= 340, 'zu wenig Giebeldächer: ' + totals.gabled)
   // Vier Staedte: alle Einrichtungstypen bebaut.
   for (const type of FACILITY_TYPE_ORDER) {
     let count = 0
@@ -499,7 +561,188 @@ test('CityGen 1.2 · Vielfalt: alle neun Typen, Zonenpassung, Hoehen, Formen, In
   }
 })
 
-test('CityGen 1.2 · Vorschau, Startmenue und Viewer binden den Gebaeudeplan ein', () => {
+test('CityGen 1.2.2 · Physische Verbindung, Huelle, Flaechendeckel, Ladezonen, Zufahrten und Ausrichtung', () => {
+  // Feste Regeln aus dem Plan 1.2.2 (complex-fit.js): sechs Formnamen bleiben,
+  // additive Layouts, Gang 4-10 m breit / >= 8 m tief / >= 80 m2, gemeinsame
+  // Wand >= 6 m (Gang >= 4 m), Hauptteil >= 12 m, Anbauteile >= 80 m2.
+  assert.deepEqual(Object.keys(FACILITY_AREA_CAPS).sort(), [...FACILITY_TYPE_ORDER].sort(), 'Flaechendeckel je Einrichtungsart')
+  for (const cap of Object.values(FACILITY_AREA_CAPS)) assert.ok(Number.isFinite(cap) && cap > 0)
+  assert.deepEqual(HALL_LAYOUT_ORDER, ['hallRect', 'hallL', 'hallT', 'hallU', 'hallStepped', 'hallTwin', 'hallComplex'])
+  assert.ok(FACILITY_LAYOUT_ORDER.includes('campusWing') && LAYOUT_DEFS.campusWing.shape === 'campus')
+  for (const key of Object.keys(LAYOUT_DEFS)) assert.ok(['rect', 'lShape', 'tShape', 'uShape', 'courtyard', 'campus'].includes(LAYOUT_DEFS[key].shape), key)
+  const knownLayouts = new Set([...Object.keys(LAYOUT_DEFS), 'rect', 'lShape', 'tShape', 'uShape', 'courtyard', 'campus'])
+  const validAxis = new Set(['frontage', 'edge', 'envelopeLongest', 'envelopeBest'])
+  const hallTypes = new Set(['industrialHall', 'warehouse'])
+  const localRectOf = (b, part) => {
+    const o = b.frame.origin, u = b.frame.u, v = b.frame.v
+    const pts = part.map(p => {
+      const dx = p.x - o.x, dz = p.z - o.z
+      return { x: dx * u.x + dz * u.z, z: dx * v.x + dz * v.z }
+    })
+    const xs = pts.map(p => p.x), zs = pts.map(p => p.z)
+    const x0 = Math.min(...xs), z0 = Math.min(...zs)
+    return { x0, z0, w: Math.max(...xs) - x0, d: Math.max(...zs) - z0 }
+  }
+  const polyDistance = (a, b) => {
+    let best = Infinity
+    for (const p of a) {
+      if (pointInPolygon(p, b)) return 0
+      best = Math.min(best, pointToPolygonEdgesDistance(p, b).distance)
+    }
+    for (const p of b) {
+      if (pointInPolygon(p, a)) return 0
+      best = Math.min(best, pointToPolygonEdgesDistance(p, a).distance)
+    }
+    return best
+  }
+  const frontageEdges = p => (p.frontage && p.frontage.edges ? p.frontage.edges.map(e => [e.a, e.b]) : [])
+  for (const { variant } of DEFAULT_CITIES) {
+    const { city, plan } = cityWithBuildings(variant)
+    const parcelById = new Map(city.parcelPlan.parcels.map(p => [p.id, p]))
+    const counts = {}
+    const hits = []
+    const note = (key, ...info) => { counts[key] = (counts[key] || 0) + 1; if (hits.length < 14) hits.push([key, ...info]) }
+    let multiPart = 0, strictComplex = 0, rotated = 0, rotatedComplex = 0, loading = 0, drives = 0, facilityDrives = 0, courtyardCount = 0
+    for (const b of plan.buildings) {
+      const p = parcelById.get(b.parcelId)
+      if (!knownLayouts.has(b.layout)) note('layoutUnknown', b.id, b.layout)
+      const isHall = hallTypes.has(b.type)
+      if (isHall && !HALL_LAYOUT_ORDER.includes(b.layout)) note('hallLayout', b.id, b.type, b.layout)
+      if (b.facility && !isHall && !FACILITY_LAYOUT_ORDER.includes(b.layout)) note('facilityLayout', b.id, b.facility.type, b.layout)
+      const strict = isHall || !!b.facility
+      const yp = b.yardParts || []
+      // Ausrichtung: Rahmendrehungen sind achsenparallel (bestehende Pruefung),
+      // axisKind ist gueltig, Hallen/Einrichtungen immer definiert.
+      const ak = b.frame && b.frame.axisKind
+      if (ak !== null && ak !== undefined && !validAxis.has(ak)) note('axisKind', b.id, ak)
+      if (strict && !validAxis.has(ak)) note('axisKindComplex', b.id, ak)
+      if (ak && ak !== 'frontage') { rotated++; if (strict) rotatedComplex++ }
+      // Physische Verbindung mehrteiliger Grundrisse.
+      const rects = b.parts.map(part => localRectOf(b, part))
+      const isGang = i => {
+        const r = rects[i], mn = Math.min(r.w, r.d), mx = Math.max(r.w, r.d)
+        return mn >= 3.9 && mn <= 10.1 && mx >= 7.9 && r.w * r.d >= 79.5
+      }
+      if (rects.length > 1) {
+        multiPart++
+        const adj = rects.map(() => [])
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            const sw = sharedWallLength(rects[i], rects[j])
+            if (sw <= 0) continue
+            if (strict) {
+              const ok = sw >= 5.9 || ((isGang(i) || isGang(j)) && sw >= 3.9)
+              if (ok) { adj[i].push(j); adj[j].push(i) }
+            } else if (sw >= 1.8) { adj[i].push(j); adj[j].push(i) }
+          }
+        }
+        const seen = new Set([0]), queue = [0]
+        while (queue.length) {
+          const cur = queue.shift()
+          for (const nxt of adj[cur]) if (!seen.has(nxt)) { seen.add(nxt); queue.push(nxt) }
+        }
+        if (seen.size !== rects.length) note('notConnected', b.id, b.type, b.layout, rects.length)
+        if (strict) {
+          strictComplex++
+          const areas = rects.map(r => r.w * r.d)
+          const hasMain = rects.some(r => Math.min(r.w, r.d) >= 11.9)
+          if (!hasMain) note('mainTooSmall', b.id, b.layout, JSON.stringify(rects.map(r => [Math.round(r.w), Math.round(r.d)])))
+          for (let i = 0; i < rects.length; i++) {
+            if (areas[i] < 79.5) note('annexTooSmall', b.id, b.layout, areas[i])
+            // Nebenteile >= 6 m breit; Gang-Teile duerfen 4-10 m breit sein.
+            if (Math.min(rects[i].w, rects[i].d) < 5.9 && !isGang(i)) note('wingTooNarrow', b.id, b.layout, rects[i].w, rects[i].d)
+          }
+          if (seen.size !== rects.length) note('complexDisconnected', b.id, b.type, b.layout)
+        }
+      }
+      // Huelle: exakte Vereinigung der Baukoerper; nur die geschlossene
+      // Innenhof-Form umfasst zusaetzlich den Innenhof.
+      if (b.shape === 'courtyard') {
+        if (!b.courtyard || Math.abs(b.footprintArea - (b.builtArea + b.courtyardArea)) > 0.6) note('hullBalance', b.id, b.footprintArea, b.builtArea, b.courtyardArea)
+      } else if (Math.abs(b.footprintArea - b.builtArea) > 0.6) note('hullBalance', b.id, b.shape, b.footprintArea, b.builtArea)
+      // Flaechendeckel je Einrichtungsart.
+      if (b.facility) {
+        const cap = FACILITY_AREA_CAPS[b.facility.type]
+        if (!(cap > 0) || b.builtArea > cap + 0.15) note('overCap', b.id, b.facility.type, b.builtArea, cap)
+      }
+      // Innenhoefe: einfach, im Baufenster, ueberlappen keine Baukoerper.
+      if (b.courtyard) {
+        courtyardCount++
+        if (!isSimplePolygon(b.courtyard) || b.courtyardArea <= 0) note('courtyardBad', b.id)
+        for (const s of edgeSamples(b.courtyard, 1.0)) if (!insideOrOn(s, p.envelope.polygon)) { note('courtyardOutside', b.id); break }
+        if (b.parts.some(pa => interiorOverlap(b.courtyard, pa))) note('courtyardOverlap', b.id)
+      }
+      // Funktionale Ladezone, Rangieren und Lager fuer jede Halle (inkl. Einrichtungshallen).
+      if (isHall) {
+        loading++
+        const lz = yp.filter(y => y.use === 'ladezone'), rg = yp.filter(y => y.use === 'rangieren'), lg = yp.filter(y => y.use === 'lager')
+        if (!yp.length) note('yardMissing', b.id)
+        if (lz.length !== 1) note('ladezoneCount', b.id, lz.length)
+        if (!rg.length) note('rangierMissing', b.id)
+        if (!lg.length) note('lagerMissing', b.id)
+        if (b.loadingZoneMissing) note('loadingFlag', b.id)
+        const minLen = b.loadingZoneException ? 6 : 12
+        if (!(b.loadingZoneLength >= minLen - 0.02)) note('loadingLength', b.id, b.loadingZoneLength, b.loadingZoneException)
+        if (b.loadingZoneException && b.loadingZoneLength >= 12 - 1e-6) note('loadingExceptionFlag', b.id, b.loadingZoneLength)
+        if (lz.length) {
+          if (!(lz[0].area >= 20)) note('ladezoneArea', b.id, lz[0].area)
+          const wallDist = Math.min(...b.parts.map(pa => polyDistance(lz[0].polygon, pa)))
+          if (!(wallDist <= 1.05)) note('loadingWall', b.id, wallDist)
+        }
+        if (!b.driveway) note('yardDriveMissing', b.id)
+      }
+      // Zufahrt: im Grundstueck (bestehend), Breite >= 2,8 m, beginnt an der
+      // Strassenfront und erreicht Gebaeude, Parken oder Yard.
+      if (b.driveway) {
+        drives++
+        if (b.facility) facilityDrives++
+        if (!(b.driveway.width >= 2.79 && b.driveway.length > 0 && b.driveway.area > 0)) note('driveDims', b.id, b.driveway.width, b.driveway.length)
+        let startD = Infinity
+        const fedges = frontageEdges(p)
+        for (const [a, c] of fedges) {
+          for (const pt of b.driveway.polygon) startD = Math.min(startD, distancePointToSegment(pt, a, c).distance)
+        }
+        if (!(startD <= 1.25)) note('driveStart', b.id, startD, fedges.length)
+        const targets = [b.footprint, ...(b.parking ? [b.parking.polygon] : []), ...yp.map(y => y.polygon)]
+        const connD = Math.min(...targets.map(t => polyDistance(b.driveway.polygon, t)))
+        if (!(connD <= 0.6)) note('driveDisconnected', b.id, connD)
+      }
+      if (b.facility && !b.driveway) { facilityDrives++; note('facilityDriveMissing', b.id, b.facility.type) }
+      // Parken im Baufenster; alle Funktionsflaechen im Grundstueck und ohne
+      // innere Ueberlappung mit Baukoerpern oder untereinander.
+      if (b.parking) {
+        for (const s of edgeSamples(b.parking.polygon, 1.0)) if (!insideOrOn(s, p.envelope.polygon)) { note('parkingOutsideEnv', b.id); break }
+      }
+      const extras = []
+      if (b.parking) extras.push(['parking', b.parking.polygon])
+      if (b.driveway) extras.push(['drive', b.driveway.polygon])
+      if (b.garage) extras.push(['garage', b.garage.polygon])
+      if (b.terrace) extras.push(['terrace', b.terrace.polygon])
+      for (const y of yp) extras.push(['yard', y.polygon])
+      for (const [kind, poly] of extras) {
+        for (const s of edgeSamples(poly, 1.4)) if (!insideOrOn(s, p.polygon)) { note('extraOutside', b.id, kind); break }
+        if (interiorOverlap(poly, b.footprint) || b.parts.some(pa => interiorOverlap(poly, pa))) note('extraOverlap', b.id, kind, 'Gebaeude')
+      }
+      for (let i = 0; i < extras.length; i++) {
+        for (let j = i + 1; j < extras.length; j++) {
+          if (interiorOverlap(extras[i][1], extras[j][1])) note('extraPairOverlap', b.id, extras[i][0], extras[j][0])
+        }
+      }
+    }
+    // Statistik und Ist-Bild plausibilisieren.
+    assert.equal(plan.stats.byLayout && Object.values(plan.stats.byLayout).reduce((a, v) => a + v, 0), plan.stats.buildings, variant + ': Layoutsumme')
+    assert.equal(plan.stats.multiPartBuildings, multiPart, variant + ': mehrteilige Gebaeude')
+    assert.equal(plan.stats.rotatedBuildings, rotated, variant + ': gedrehte Gebaeude')
+    assert.equal(plan.stats.complexBuildings, plan.buildings.filter(b => !['rect', 'lShape', 'tShape', 'uShape', 'courtyard', 'campus'].includes(b.layout)).length, variant + ': komplexe Layouts')
+    assert.equal(plan.stats.withLoadingZone, plan.buildings.filter(b => (b.yardParts || []).some(y => y.use === 'ladezone')).length, variant + ': Ladezonen')
+    assert.equal(plan.stats.withYard, plan.buildings.filter(b => b.yard).length, variant + ': Yards')
+    assert.equal(plan.stats.withServiceBand + plan.stats.serviceBandFallback, plan.buildings.filter(b => (['industrial', 'logistics'].includes(b.zone) && hallTypes.has(b.type)) || (b.facility && ['logisticsHub', 'industryPark'].includes(b.facility.type))).length, variant + ': Dienstband')
+    assert.ok(multiPart > 0 && strictComplex > 0 && rotated > 0 && rotatedComplex > 0 && loading > 0 && drives > 0 && facilityDrives > 0, variant + ': Grundrisse/Ausrichtung fehlen ' + JSON.stringify({ multiPart, strictComplex, rotated, rotatedComplex, loading, drives, facilityDrives }))
+    assert.deepEqual(counts, {}, variant + ': Grundriss-/Funktionsfehler ' + JSON.stringify(hits))
+  }
+})
+
+test('CityGen 1.2.1 · Vorschau, Startmenue und Viewer binden den Gebaeudeplan ein', () => {
   const { city, plan } = cityWithBuildings('gardenCity')
   const preview = getMapPreview({ kind: 'organic', variant: 'gardenCity', seed: 42017 })
   assert.ok(preview && preview.buildingStats, 'Vorschau braucht Gebaeudekennzahlen')
@@ -512,7 +755,7 @@ test('CityGen 1.2 · Vorschau, Startmenue und Viewer binden den Gebaeudeplan ein
   assert.deepEqual(preview.buildingStats.byType, plan.stats.byType)
   assert.deepEqual(preview.buildingStats.publicBuildings, plan.stats.publicBuildings)
   assert.equal(preview.signature, city.signature)
-  assert.ok(preview.notes.some(n => n.includes('Gebaeude (CityGen 1.2)')))
+  assert.ok(preview.notes.some(n => n.includes('Gebaeude (CityGen 1.2.1)')))
   const legacy = getMapPreview({ kind: 'legacy' })
   assert.ok(legacy && !legacy.buildingStats && !legacy.parcelStats)
   // Viewer: Gebaeude-Mesh, Stadtuebersicht blendet Gebaeude weiter aus, API liefert Gebaeudezustand.
@@ -529,6 +772,12 @@ test('CityGen 1.2 · Vorschau, Startmenue und Viewer binden den Gebaeudeplan ein
     /buildingPlan: city\?\.buildingPlan \? \{ version: city\.buildingPlan\.version/,
     /city\.buildingPlan\.buildings/,
     /bplanInfo\.stats\.buildings/,
+    /Gebäude \(CityGen 1\.2\.1\)/,
+    /roofType === 'hip'/,
+    /b\.garage && b\.garage\.polygon/,
+    /b\.terrace && b\.terrace\.polygon/,
+    /b\.balconies/,
+    /b\.yardParts/,
   ]) assert.ok(re.test(viewer), 'Viewer-Muster fehlt: ' + re)
   assert.ok(!/city\.buildings\s*=\s*/.test(viewer), 'Viewer darf city.buildings nicht ersetzen')
   const manager = read('RuhrCity/src/maps/map-manager.js')

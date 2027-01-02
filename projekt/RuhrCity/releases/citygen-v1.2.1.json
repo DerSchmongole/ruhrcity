@@ -1,0 +1,6251 @@
+{
+  "schema": "ruhrcity.citygen.release/1",
+  "id": "ruhrcity-citygen-1.2.1",
+  "version": "1.2.1",
+  "releasedAt": "2026-12-31",
+  "base": "CityGen 1.0.0 (Phase 2C-3 WP2-2G-7H, G1 Variante A) + organische Grundstuecks- und Bauflaechengenerierung (Parcel-Plan 1.2) + Stadtmorphologie und Gebaeudeproportionen (Building-Plan 1.2.2, Morphologie 1.2.1)",
+  "supersedes": "ruhrcity-citygen-1.2.0",
+  "description": "Versionierte, organisch generierte Stadt fuer RuhrCity mit organischer Grundstuecks- und Bauflaechengenerierung (CityGen 1.1), organischer Gebaeudeplatzierung (CityGen 1.2) und Stadtmorphologie und Gebaeudeproportionen (CityGen 1.2.1). Die vier benannten Staedte entstehen unveraendert aus der Stadtgenerierung 1.0.0 (Strassen, Bloecke, Altgebaeude, Kennzahlen und Stadtsignaturen bleiben gleich). CityGen 1.2.1 ist eine additive Planungsschicht: Parcel-Plan 1.2 erzeugt Kern-Reihenparzellen entlang von Strassenstreifen mit Blockhoefen und Platzparzellen sowie groessere Garten-, Industrie- und Gewerbegrundstuecke; Building-Plan 1.2.1 platziert Reihenhaeuser, Villen mit Garage/Terrasse/Balkon, groessere Hallen mit funktionalen Yard-Flaechen und getrennte Einrichtungsgebaeude; Building-Plan 1.2.2 ergaenzt gedrehte Gebaeudeausrichtungen, mehrteilige verbundene Hallen- und Einrichtungsgrundrisse mit additiven Layouts, feste funktionale Ladezonen mit Rangier- und Lagerflaeche, Dienstbaender und Flaechendeckel je Einrichtungsart. Grundstuecksflaeche, Baufenster und Gebaeudeflaeche bleiben getrennte Daten; Schutz-Hashes belegen die unveraenderte Stadt 1.0.0 und die geschuetzten Fahrzeug- und Seitendateien.",
+  "entryPoints": {
+    "menu": "RuhrCity.html",
+    "viewer": "traffic-sim.html",
+    "legacy": "RuhrCity.html (Legacy-Grid, unveraendert auswaehlbar)",
+    "startFlow": "RuhrCity.html: Hauptmenue (Singleplayer / Multiplayer / Einstellungen) -> Stadt waehlen (Standard: Organische Stadt 1.2.1) -> Spiel starten",
+    "viewerQueryExample": "traffic-sim.html?vehicles=100&map=organic&variant=metropolis&seed=71023&layer=auto&follow=1&play=1",
+    "parcelOverviewQuery": "traffic-sim.html?map=organic&variant=metropolis&seed=71023&parcelView=1",
+    "parcelsHiddenQuery": "traffic-sim.html?map=organic&variant=metropolis&seed=71023&parcels=0"
+  },
+  "viewerFeatures": [
+    "Startbildschirm in drei Schritten: Hauptmenue (Singleplayer / Multiplayer / Einstellungen), Stadt waehlen mit 2D-Vorschau aus demselben Generator wie die 3D-Ansicht, Einstellungen (Grafikqualitaet, Grafikstil, Ton)",
+    "Organische Stadt 1.2.1 ist beim frischen Start vorgewaehlt; Legacy-Grid bleibt unveraendert waehlbar; Multiplayer bleibt dem Legacy-Grid vorbehalten (Hinweis im Startmenue)",
+    "3D-Stadtansicht mit Strassen, platzierten Gebaeuden (CityGen 1.2.1), Ampeln, Parkhaeusern, Ebenen und Live-Verkehr",
+    "Platzierte Gebaeude in der 3D-Ansicht: neun Gebaeudetypen, sechs vorkommende Formen (Rechteck, L, T, U, Innenhof, Campus), Reihenhaeuser mit Parteiwaenden, Villen, Giebel-, Walm- und Flachdaecher, Fassaden- und Fensterbaender, Garagen, Terrassen, Balkone, Parkflaechen, Zufahrten, Yard-Teile (Lager, Ladezone, Rangieren) und Innenhoefe; die Kollision im Fahrmodus nutzt die einzelnen Baukoerper der Gebaeude (src/traffic/drive-model.js unveraendert)",
+    "Spielbarer Fahrmodus Selbst fahren (play=1): eigenes Fahrzeug mit W/A/S/D, Leertaste Handbremse, R zuruecksetzen, Esc beenden; Verfolgerkamera, HUD und Kollision mit Gebaeuden, Parkhaeusern und KI-Fahrzeugen",
+    "Button Stadtuebersicht: ganze Stadt von schraeg oben mit sichtbaren Gebaeuden, unabhaengig vom Fokusfahrzeug (erhalten)",
+    "Grundstuecke direkt in der 3D-Ansicht: farbige Grundstuecksflaechen (Flaechenart), duenne Grenzlinien; Umschalter Grundstuecke anzeigen (parcels=0 blendet aus)",
+    "Button Grundstuecksuebersicht (parcelView=1): ganze Stadt steil von oben, Gebaeude ausgeblendet, kraeftige Grundstuecksflaechen und -grenzen, zusaetzlich Baufenster (mogliche Gebaeudeflaechen) und Einrichtungsnamen; Legende der Flaechenarten und Liste der reservierten Einrichtungen im Panel",
+    "Varianten-, Seed- und Parameterwechsel direkt in der 3D-Ansicht (Karte laden / Neu starten); der Fahrmodus bleibt dabei aktiv; neuer Seed erzeugt einen neuen Grundstuecks- und Gebaeudeplan",
+    "Vorschau im Startmenue zeigt Grundstuecks- und Gebaeudekennzahlen (Anzahl Gebaeude, Typen, bebaute Grundstuecke, Gebaeudeplan-Version und -Signatur)",
+    "Anzeige der Stadtversion 1.2.1, des Grundstuecksplans (parcel-plan-1.2), des Gebaeudeplans (building-plan-1.2.2) und der Morphologie (morphology-1.2.1) in Menue, Panel, Diagnose-API und URL-Parametern (map/variant/seed/play/parcelView/parcels)"
+  ],
+  "cityVersion": {
+    "id": "ruhrcity-citygen-1.2.1",
+    "version": "1.2.1",
+    "releaseDate": "2026-12-31",
+    "module": "src/releases/city-release.js",
+    "manifest": "releases/citygen-v1.2.1.json",
+    "history": [
+      {
+        "version": "1.0.0",
+        "id": "ruhrcity-citygen-1.0.0",
+        "manifest": "releases/citygen-v1.0.0.json"
+      },
+      {
+        "version": "1.1.0",
+        "id": "ruhrcity-citygen-1.1.0",
+        "manifest": "releases/citygen-v1.1.0.json"
+      },
+      {
+        "version": "1.2.0",
+        "id": "ruhrcity-citygen-1.2.0",
+        "manifest": "releases/citygen-v1.2.0.json"
+      }
+    ],
+    "parcelPlan": {
+      "id": "ruhrcity-parcels-1.2",
+      "version": "parcel-plan-1.2",
+      "module": "src/parcels/parcel-generator.js"
+    },
+    "buildingPlan": {
+      "id": "ruhrcity-buildings-1.2.2",
+      "version": "building-plan-1.2.2",
+      "module": "src/buildings/building-generator.js"
+    },
+    "morphology": {
+      "id": "morphology-1.2.1",
+      "version": "morphology-1.2.1",
+      "module": "src/morphology/profiles.js"
+    }
+  },
+  "files": {
+    "generator": {
+      "src/city/city-generator.js": {
+        "sha256": "2cd739cfb0add02ac43cc51cab1a37546e064fa88bc39a21f7352d83ffe324ad",
+        "bytes": 40924
+      },
+      "src/city/city-parameters.js": {
+        "sha256": "d0863236519f11cfebfccdc5bf14fd0d54a9b97c4d91132c8b48185144459b10",
+        "bytes": 5914
+      },
+      "src/city/organic-road-generator.js": {
+        "sha256": "392a9fab997f3e1560f8da5ee145e2e13f3fd262dc31f810eae913217242bf95",
+        "bytes": 203495
+      },
+      "src/parcels/parcel-generator.js": {
+        "sha256": "963fb6095e35f4f4515799daa9daf4db501d45359e69949a1968c40e3a38db8c",
+        "bytes": 91609
+      },
+      "src/buildings/building-generator.js": {
+        "sha256": "55b419f6c958aca3a3ae57d5493def6c20d94d084d3f8094f49e2b1b1f8271eb",
+        "bytes": 158396
+      },
+      "src/buildings/complex-fit.js": {
+        "sha256": "cd1971a1d36c5ffb7167bc93b7e8b6f10e44515a27e8eb4a42762c115cce385b",
+        "bytes": 48718
+      },
+      "src/morphology/profiles.js": {
+        "sha256": "067d0a428796e7d9f0a881b2d343656c42c87c6c3e09c8593f1f8a2e313b415e",
+        "bytes": 7414
+      }
+    },
+    "integration": {
+      "src/releases/city-release.js": {
+        "sha256": "c875430f8f6967b4fe8edaa5cb725bf17abd9382f4e922f6386eea4982976e80",
+        "bytes": 2303
+      },
+      "src/maps/map-manager.js": {
+        "sha256": "5de4e8e4858809935b84f8a6f84be2645b862144c04d0aa02eac797aab7c3d29",
+        "bytes": 22306
+      },
+      "src/maps/map-menu-ui.js": {
+        "sha256": "98511b70095e2fcac613ba8d6f95f3160958848ca07dc741c46373add4720229",
+        "bytes": 22848
+      },
+      "src/maps/map-preview.js": {
+        "sha256": "3211e43a99f73ad80e15496099b08c0f4bcbaf4bcde5ea715845833a8d1336c4",
+        "bytes": 3730
+      },
+      "src/traffic/drive-model.js": {
+        "sha256": "3e18f59f4214ccf93a7ef0e5c5c7c9883bd6ea0c5d8ef09de1f1a70369a276de",
+        "bytes": 16745
+      },
+      "src/traffic/traffic-viewer.js": {
+        "sha256": "eb13ccf90cc3b4d8402b4796a7e38d7746c4047cbe5df91b896a33a6fc9b61a0",
+        "bytes": 148958
+      },
+      "src/traffic/traffic-camera.js": {
+        "sha256": "1230cf3ae50788ec6026637587b3d8f178dca9ac0354439c0cec3e0a7a77910e",
+        "bytes": 10818
+      },
+      "traffic-sim.html": {
+        "sha256": "bcdbaeb05328acb472cd4d31cd4f01845f0b733ecab9091ec1afd3430d56e570",
+        "bytes": 7580
+      }
+    }
+  },
+  "unchangedProtected": {
+    "note": "Legacy-Spielmodule, Fahrzeugphysik (src/traffic/drive-model.js), Kartendarstellung (src/maps/map-preview.js), Kamera (src/traffic/traffic-camera.js), traffic-sim.html, server.mjs, site/* und die historischen Manifeste 1.0.0/1.1.0/1.2.0 wurden fuer diese Veroeffentlichung nicht geaendert. Stadtkern (src/city/*) und RuhrCity.html sind bytegleich zu 1.2.0 (und 1.0.0). Parcel-Plan 1.2 und Building-Plan 1.2.2 sind additive Weiterentwicklungen der Planungsschichten; city.buildings, city.signature, Strassen und Bloecke bleiben unveraendert.",
+    "ruhrCityHtmlSha256": "34b7a49f712f5bd9dd2f5e76181f042a7e9bc502795c7d5b6194ef34ba5d6000",
+    "cityCoreFilesUnchanged": true,
+    "cityCoreHashesUnchangedFrom": "ruhrcity-citygen-1.0.0",
+    "driveModelSha256UnchangedFrom": "ruhrcity-citygen-1.1.0",
+    "parcelPlanChangedFrom": "ruhrcity-citygen-1.2.0",
+    "buildingPlanChangedFrom": "ruhrcity-citygen-1.2.0",
+    "protectedFiles": {
+      "src/traffic/drive-model.js": {
+        "sha256": "3e18f59f4214ccf93a7ef0e5c5c7c9883bd6ea0c5d8ef09de1f1a70369a276de",
+        "bytes": 16745
+      },
+      "src/maps/map-preview.js": {
+        "sha256": "3211e43a99f73ad80e15496099b08c0f4bcbaf4bcde5ea715845833a8d1336c4",
+        "bytes": 3730
+      },
+      "src/traffic/traffic-camera.js": {
+        "sha256": "1230cf3ae50788ec6026637587b3d8f178dca9ac0354439c0cec3e0a7a77910e",
+        "bytes": 10818
+      },
+      "traffic-sim.html": {
+        "sha256": "bcdbaeb05328acb472cd4d31cd4f01845f0b733ecab9091ec1afd3430d56e570",
+        "bytes": 7580
+      },
+      "server.mjs": {
+        "sha256": "a5587f18626ef0f42fe7066e297d2ecfa9adef75c74d408b583eb9b0a0db786b",
+        "bytes": 11794
+      },
+      "site/manifest.json": {
+        "sha256": "6b19edb84f7eb6b192b3010e4d76f60be8d06a955f50764fccb206f9b843864b",
+        "bytes": 200
+      },
+      "site/public/index.html": {
+        "sha256": "bd765872b38fb28120b793165a5956a013e911362d43b4e949e15a8bafd100c8",
+        "bytes": 142563
+      },
+      "site/worker.js": {
+        "sha256": "469e835a255ea3dfe9e8ad779020d3342797615d20f81fb416b215d9461c4b44",
+        "bytes": 93
+      }
+    },
+    "historicalManifests": {
+      "releases/citygen-v1.0.0.json": {
+        "version": "1.0.0",
+        "sha256": "ff806d8d37cb40e6a4bb357ac9b3ed05a8b66860374e4cfdcb182363552cc911",
+        "bytes": 9439
+      },
+      "releases/citygen-v1.1.0.json": {
+        "version": "1.1.0",
+        "sha256": "62238a6f69306d3e0073053ff6e457a5ba893039e320ed2125e7e309dd9c0a22",
+        "bytes": 28335
+      },
+      "releases/citygen-v1.2.0.json": {
+        "version": "1.2.0",
+        "sha256": "fb8a8612f976476c8a7789aa0818cd473829b921fcfc090ee1be0079176b8bb3",
+        "bytes": 52299
+      }
+    }
+  },
+  "generationEnvironments": {
+    "note": "Der Generator ist deterministisch je JavaScript-Engine, aber nicht engine-uebergreifend byteidentisch (unterschiedliche Math.sin/cos-Ergebnisse in V8-Builds). Beide Messreihen sind daher getrennt aufgefuehrt; die Signatur ist ein Engine-Sollwert, kein engine-uebergreifender Schluessel.",
+    "node": {
+      "runtime": "Node.js v24.14.1",
+      "v8": "13.6.233.17-node.44"
+    },
+    "browser": {
+      "runtime": "Chrome 159.0.0.0 (Headless, SwiftShader)",
+      "v8": "siehe Browser-Messung",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+    }
+  },
+  "parcelPlan": {
+    "version": "parcel-plan-1.2",
+    "id": "ruhrcity-parcels-1.2",
+    "description": "Organische Grundstuecks- und Bauflaechenplanung als additive, reine Schicht auf dem bestehenden Stadtmodell (Stadtgenerierung 1.0.0). CityGen 1.2.1: Kernbloecke werden ueber Strassenfronten in Randstreifen geschnitten und senkrecht zur Referenzlinie in Reihenparzellen (coreRow, volle Breite bis zur Parte iwand) geteilt; Ecken reichen bis zur Winkelhalbierenden, die verbleibende Blockinnenflaeche wird als Blockhof (courtyards, courtyardArea) gefuehrt, 4-8 % der Kernparzellen sind Platz-/Gruenparzellen (corePlaza); einzelne Kernparzellen bleiben freistehend (coreStandalone). Garten-, Industrie-, Logistik- und Gewerbegrundstuecke folgen Groessenklassen (lotClass) und Variantenprofilen; Zuschnitt und Baufenster bleiben organisch, jede Parzelle hat direkten Strassenzugang. Additive Felder: morphology, lotClass, partyWallEdges, rowGroup; Blockplan courtyards/courtyardArea. Die Stadtgenerierung selbst (Strassen, Bloecke, Gebaeude, Signaturen) bleibt unveraendert.",
+    "settings": {
+      "streetGap": 0.2,
+      "intersectionGap": 0.6,
+      "envelopeSetback": 1.5,
+      "frontageMinEdge": 2,
+      "minCoreArea": 45,
+      "defaultSidewalk": 1.8,
+      "defaultRoadWidth": 7,
+      "curbLength": 6,
+      "miterLimit": 4,
+      "residualMinEnvelope": 100
+    },
+    "zones": {
+      "downtownCore": {
+        "kind": "downtown",
+        "minArea": 70,
+        "maxArea": 560,
+        "splitMin": 90,
+        "minFrontage": 5,
+        "ratioMin": 0.34,
+        "ratioMax": 0.66,
+        "coverage": 0.85,
+        "storeys": [
+          2,
+          8
+        ],
+        "jitterRad": 0.14,
+        "compactMin": 0.26
+      },
+      "commercial": {
+        "kind": "commercial",
+        "minArea": 180,
+        "maxArea": 1800,
+        "splitMin": 190,
+        "minFrontage": 9,
+        "ratioMin": 0.3,
+        "ratioMax": 0.7,
+        "coverage": 0.72,
+        "storeys": [
+          2,
+          5
+        ],
+        "jitterRad": 0.17,
+        "compactMin": 0.24,
+        "varySizes": true
+      },
+      "residential": {
+        "kind": "residential",
+        "minArea": 200,
+        "maxArea": 1700,
+        "splitMin": 250,
+        "minFrontage": 10,
+        "ratioMin": 0.3,
+        "ratioMax": 0.7,
+        "coverage": 0.5,
+        "storeys": [
+          2,
+          4
+        ],
+        "jitterRad": 0.19,
+        "compactMin": 0.22,
+        "varySizes": true
+      },
+      "singleFamily": {
+        "kind": "singleFamily",
+        "minArea": 280,
+        "maxArea": 2400,
+        "splitMin": 300,
+        "minFrontage": 12,
+        "ratioMin": 0.32,
+        "ratioMax": 0.68,
+        "coverage": 0.33,
+        "storeys": [
+          2,
+          2
+        ],
+        "jitterRad": 0.21,
+        "compactMin": 0.22,
+        "varySizes": true
+      },
+      "industrial": {
+        "kind": "industrial",
+        "minArea": 1400,
+        "maxArea": 8000,
+        "splitMin": 1400,
+        "minFrontage": 22,
+        "ratioMin": 0.34,
+        "ratioMax": 0.66,
+        "coverage": 0.65,
+        "storeys": [
+          1,
+          2
+        ],
+        "jitterRad": 0.1,
+        "compactMin": 0.2
+      },
+      "logistics": {
+        "kind": "logistics",
+        "minArea": 3000,
+        "maxArea": 14000,
+        "splitMin": 2500,
+        "minFrontage": 26,
+        "ratioMin": 0.36,
+        "ratioMax": 0.64,
+        "coverage": 0.65,
+        "storeys": [
+          1,
+          1
+        ],
+        "jitterRad": 0.08,
+        "compactMin": 0.18
+      }
+    },
+    "kinds": [
+      {
+        "key": "downtown",
+        "label": "Innenstadtgrundstück",
+        "area": "Dichte Innenstadt",
+        "color": "#f472b6"
+      },
+      {
+        "key": "commercial",
+        "label": "Gewerbegrundstück",
+        "area": "Gewerbe- und Mischgebiet",
+        "color": "#60a5fa"
+      },
+      {
+        "key": "residential",
+        "label": "Wohngrundstück",
+        "area": "Wohnviertel",
+        "color": "#4ade80"
+      },
+      {
+        "key": "singleFamily",
+        "label": "Einfamilienhausgrundstück",
+        "area": "Einfamilienhausgebiet",
+        "color": "#bef264"
+      },
+      {
+        "key": "industrial",
+        "label": "Industriegrundstück",
+        "area": "Gewerbe- und Industriegebiet",
+        "color": "#fb923c"
+      },
+      {
+        "key": "logistics",
+        "label": "Hafen- und Logistikgrundstück",
+        "area": "Hafen- und Logistikbereich",
+        "color": "#f59e0b"
+      },
+      {
+        "key": "park",
+        "label": "Parkgrundstück",
+        "area": "Parkanlage",
+        "color": "#22c55e"
+      },
+      {
+        "key": "green",
+        "label": "Grünfläche",
+        "area": "Grünfläche",
+        "color": "#86efac"
+      },
+      {
+        "key": "square",
+        "label": "Stadtplatz",
+        "area": "Öffentlicher Platz",
+        "color": "#fde68a"
+      },
+      {
+        "key": "infrastructure",
+        "label": "Infrastrukturgrundstück",
+        "area": "Technische Infrastruktur",
+        "color": "#94a3b8"
+      },
+      {
+        "key": "civic",
+        "label": "Gemeinbedarfsgrundstück",
+        "area": "Öffentliche und institutionelle Fläche",
+        "color": "#a78bfa"
+      },
+      {
+        "key": "retail",
+        "label": "Einzelhandelsgrundstück",
+        "area": "Großer Einzelhandel",
+        "color": "#e879f9"
+      },
+      {
+        "key": "transport",
+        "label": "Verkehrsgrundstück",
+        "area": "Bahnhof und Verkehrsknoten",
+        "color": "#22d3ee"
+      }
+    ],
+    "facilityTypes": [
+      {
+        "key": "university",
+        "label": "Universität",
+        "kind": "civic",
+        "coverage": 0.64,
+        "storeys": 4
+      },
+      {
+        "key": "hospital",
+        "label": "Krankenhaus",
+        "kind": "civic",
+        "coverage": 0.64,
+        "storeys": 5
+      },
+      {
+        "key": "school",
+        "label": "Schule",
+        "kind": "civic",
+        "coverage": 0.64,
+        "storeys": 3
+      },
+      {
+        "key": "kindergarten",
+        "label": "Kindergarten",
+        "kind": "civic",
+        "coverage": 0.64,
+        "storeys": 1
+      },
+      {
+        "key": "station",
+        "label": "Bahnhof",
+        "kind": "transport",
+        "coverage": 0.64,
+        "storeys": 3
+      },
+      {
+        "key": "supermarket",
+        "label": "Supermarkt",
+        "kind": "retail",
+        "coverage": 0.64,
+        "storeys": 1
+      },
+      {
+        "key": "mall",
+        "label": "Einkaufszentrum",
+        "kind": "retail",
+        "coverage": 0.64,
+        "storeys": 2
+      },
+      {
+        "key": "administration",
+        "label": "Verwaltung",
+        "kind": "civic",
+        "coverage": 0.64,
+        "storeys": 5
+      },
+      {
+        "key": "logisticsHub",
+        "label": "Logistikzentrum",
+        "kind": "logistics",
+        "coverage": 0.66,
+        "storeys": 1
+      },
+      {
+        "key": "industryPark",
+        "label": "Industriepark",
+        "kind": "industrial",
+        "coverage": 0.66,
+        "storeys": 1
+      }
+    ],
+    "determinism": "Je Seed deterministisch: gleicher Seed -> gleiche Parzellen, Einrichtungen und Signatur; verschiedene Seeds -> andere Aufteilung. Signatur je JavaScript-Engine (Node/Chrome) getrennt aufgefuehrt (Gleitkomma in V8-Builds), wie bei der Stadtsignatur."
+  },
+  "buildingPlan": {
+    "version": "building-plan-1.2.2",
+    "id": "ruhrcity-buildings-1.2.2",
+    "module": "src/buildings/building-generator.js",
+    "complexFitModule": "src/buildings/complex-fit.js",
+    "description": "Organische Gebaeudeplatzierung als additive, reine Schicht auf Stadtgenerierung 1.0.0 und Parcel-Plan 1.2. Je bebaubarem Grundstueck wird hoechstens ein Gebaeude geplant. CityGen 1.2.1 ergaenzt Reihenhaeuser im Kern (rowHouse, townhouse, urbanBlock, rowShop) mit voller Breite bis zur Parte iwand, gemeinsamer Frontlinie und Tiefe sowie row.partyWalls, die neuen Untertypen compactHouse, house, villa und rowShop, groessenabhaengige Flaechenziele, Villen mit Garage, Terrasse und Balkonen, groessere Industrie- und Logistikhallen mit funktionalen Yard-Flaechen (yardParts, outdoorUse: Lager, Ladezone, Rangieren) und getrennt ausgewiesene Einrichtungsgebaeude. Building-Plan 1.2.2 (innerhalb von CityGen 1.2.1) ergaenzt: gedrehte Gebaeudeausrichtung im Grundstuecksrahmen (frame.axisKind), mehrteilige physisch verbundene Hallen- und Einrichtungsgrundrisse (Hauptteil >= 12 m, Anbauteile >= 80 m2, gemeinsame Wand >= 6 m oder Verbindungsgang 4-10 m breit, >= 8 m tief, >= 80 m2), additive Layouts (komplex-fit.js: hallRect/hallL/hallT/hallU/hallStepped/hallTwin/hallComplex, lWing/tWing/uWing/stepped/twin/complex/campusWing/campusBasic/campusTwin/courtyard), funktionale Ladezone je Halle (Regellaenge 12 m, Ausnahme >= 6 m bei kuerzerer Wand, Tiefe 2,5-4 m) mit garantierter Rangier- und Lagerflaeche, Dienstband in Industrie- und Logistikzonen, harte Flaechenobergrenzen je Einrichtungsart ohne kuenstliche Aufblaehung sowie unveraenderte sechs Formnamen. Parken, Zufahrt, Yard und Nebengebaeude ueberlappen nicht mit Gebaeuden und bleiben im Grundstueck; Einfamilienhaeuser mit Parken haben eine freie Zufahrt. Keine Aenderung an city.buildings (Altgebaeude 1.0.0), city.parcels, city.parcelPlan oder city.signature.",
+    "types": [
+      {
+        "key": "singleFamilyHouse",
+        "label": "Einfamilienhaus",
+        "category": "residential",
+        "color": "#e7c9a0"
+      },
+      {
+        "key": "apartmentHouse",
+        "label": "Mehrfamilienhaus",
+        "category": "residential",
+        "color": "#d2b08a"
+      },
+      {
+        "key": "apartmentBlock",
+        "label": "Wohnblock",
+        "category": "residential",
+        "color": "#c2ae96"
+      },
+      {
+        "key": "officeBuilding",
+        "label": "Bürogebäude",
+        "category": "commercial",
+        "color": "#8fa6bd"
+      },
+      {
+        "key": "shop",
+        "label": "Geschäft",
+        "category": "commercial",
+        "color": "#c9b79c"
+      },
+      {
+        "key": "supermarket",
+        "label": "Supermarkt",
+        "category": "retail",
+        "color": "#d8d2c6"
+      },
+      {
+        "key": "industrialHall",
+        "label": "Industriehalle",
+        "category": "industrial",
+        "color": "#9aa7b2"
+      },
+      {
+        "key": "warehouse",
+        "label": "Lagerhalle",
+        "category": "logistics",
+        "color": "#b8bcc0"
+      },
+      {
+        "key": "publicBuilding",
+        "label": "Öffentliches Gebäude",
+        "category": "public",
+        "color": "#e0d2b8"
+      }
+    ],
+    "publicSubtypes": [
+      {
+        "key": "university",
+        "label": "Universität"
+      },
+      {
+        "key": "hospital",
+        "label": "Krankenhaus"
+      },
+      {
+        "key": "school",
+        "label": "Schule"
+      },
+      {
+        "key": "kindergarten",
+        "label": "Kindergarten"
+      },
+      {
+        "key": "station",
+        "label": "Bahnhof"
+      },
+      {
+        "key": "administration",
+        "label": "Verwaltung"
+      }
+    ],
+    "shapes": [
+      {
+        "key": "rect",
+        "label": "Rechteck"
+      },
+      {
+        "key": "lShape",
+        "label": "L-Form"
+      },
+      {
+        "key": "tShape",
+        "label": "T-Form"
+      },
+      {
+        "key": "uShape",
+        "label": "U-Form"
+      },
+      {
+        "key": "courtyard",
+        "label": "Innenhof"
+      },
+      {
+        "key": "campus",
+        "label": "Campus"
+      }
+    ],
+    "layouts": {
+      "hallRect": {
+        "geom": "rect",
+        "shape": "rect",
+        "label": "Rechteckhalle"
+      },
+      "hallL": {
+        "geom": "lWing",
+        "shape": "lShape",
+        "label": "L-Halle"
+      },
+      "hallT": {
+        "geom": "tWing",
+        "shape": "tShape",
+        "label": "T-Halle"
+      },
+      "hallU": {
+        "geom": "uWing",
+        "shape": "uShape",
+        "label": "U-Halle mit offenem Ladehof"
+      },
+      "hallStepped": {
+        "geom": "stepped",
+        "shape": "lShape",
+        "label": "Gestufte Halle"
+      },
+      "hallTwin": {
+        "geom": "twin",
+        "shape": "rect",
+        "label": "Doppelhalle mit gemeinsamer Wand"
+      },
+      "hallComplex": {
+        "geom": "complex",
+        "shape": "uShape",
+        "label": "Hallenkomplex mit zwei Anbauten"
+      },
+      "rect": {
+        "geom": "rect",
+        "shape": "rect",
+        "label": "Rechteck"
+      },
+      "lWing": {
+        "geom": "lWing",
+        "shape": "lShape",
+        "label": "L-Fluegel"
+      },
+      "tWing": {
+        "geom": "tWing",
+        "shape": "tShape",
+        "label": "T-Fluegel"
+      },
+      "uWing": {
+        "geom": "uWing",
+        "shape": "uShape",
+        "label": "U-Fluegel"
+      },
+      "stepped": {
+        "geom": "stepped",
+        "shape": "lShape",
+        "label": "Gestufter Fluegel"
+      },
+      "twin": {
+        "geom": "twin",
+        "shape": "rect",
+        "label": "Doppeltrakt"
+      },
+      "complex": {
+        "geom": "complex",
+        "shape": "uShape",
+        "label": "Komplex mit zwei Anbauten"
+      },
+      "campusWing": {
+        "geom": "complex",
+        "shape": "campus",
+        "label": "Campus aus Hauptbau und verbundenen Fluegeln"
+      },
+      "campusBasic": {
+        "geom": "campusBasic",
+        "shape": "campus",
+        "label": "Campus mit Hauptbau, Gang und Pavillon"
+      },
+      "campusTwin": {
+        "geom": "campusTwin",
+        "shape": "campus",
+        "label": "Campus mit Hauptbau, Gang und zwei Fluegeln"
+      },
+      "courtyard": {
+        "geom": "courtyard",
+        "shape": "courtyard",
+        "label": "Vierfluegel mit umbautem Innenhof"
+      }
+    },
+    "complexLayouts": [
+      "hallRect",
+      "hallL",
+      "hallT",
+      "hallU",
+      "hallStepped",
+      "hallTwin",
+      "hallComplex",
+      "rect",
+      "lWing",
+      "tWing",
+      "uWing",
+      "stepped",
+      "twin",
+      "complex",
+      "campusWing",
+      "campusBasic",
+      "campusTwin",
+      "courtyard"
+    ],
+    "hallLayoutOrder": [
+      "hallRect",
+      "hallL",
+      "hallT",
+      "hallU",
+      "hallStepped",
+      "hallTwin",
+      "hallComplex"
+    ],
+    "facilityLayoutOrder": [
+      "rect",
+      "lWing",
+      "tWing",
+      "uWing",
+      "stepped",
+      "twin",
+      "complex",
+      "campusWing",
+      "campusBasic",
+      "campusTwin",
+      "courtyard"
+    ],
+    "facilityAreaCaps": {
+      "hospital": 4200,
+      "university": 4200,
+      "school": 2600,
+      "kindergarten": 900,
+      "station": 2400,
+      "administration": 2200,
+      "supermarket": 2600,
+      "mall": 3600,
+      "logisticsHub": 10000,
+      "industryPark": 8000
+    },
+    "loadingZoneRule": {
+      "standardLength": 12,
+      "exceptionMinLength": 6,
+      "exceptionWhen": "Hallenwand kuerzer als 12 m",
+      "depthRange": [
+        2.5,
+        4
+      ],
+      "gapRange": [
+        0.2,
+        0.95
+      ],
+      "uses": [
+        "ladezone",
+        "rangieren",
+        "lager"
+      ],
+      "rangierenGuaranteed": true,
+      "lagerGuaranteed": true
+    },
+    "facilityTypeMapping": {
+      "university": "publicBuilding/university",
+      "hospital": "publicBuilding/hospital",
+      "school": "publicBuilding/school",
+      "kindergarten": "publicBuilding/kindergarten",
+      "station": "publicBuilding/station",
+      "administration": "publicBuilding/administration",
+      "supermarket": "supermarket",
+      "mall": "shop/mall",
+      "logisticsHub": "warehouse",
+      "industryPark": "industrialHall"
+    },
+    "zoneRules": {
+      "singleFamily": [
+        "singleFamilyHouse"
+      ],
+      "residential": [
+        "apartmentHouse",
+        "apartmentBlock"
+      ],
+      "downtownCore": [
+        "officeBuilding",
+        "apartmentBlock",
+        "shop"
+      ],
+      "commercial": [
+        "officeBuilding",
+        "shop",
+        "apartmentHouse",
+        "supermarket"
+      ],
+      "industrial": [
+        "industrialHall",
+        "warehouse"
+      ],
+      "logistics": [
+        "warehouse",
+        "industrialHall"
+      ]
+    },
+    "specs": {
+      "singleFamilyHouse": {
+        "aspect": [
+          1,
+          1.55
+        ],
+        "maxAspect": 2.6,
+        "fill": [
+          0.78,
+          0.94
+        ],
+        "minArea": 50,
+        "maxArea": 490,
+        "frontSetback": 4,
+        "sideSetback": 2.2,
+        "minPartDim": 4.2,
+        "parkingDepth": 0,
+        "parking": "optional",
+        "driveway": "always",
+        "storeyHeight": 2.95,
+        "roof": "gabled"
+      },
+      "apartmentHouse": {
+        "aspect": [
+          1.15,
+          1.75
+        ],
+        "maxAspect": 4,
+        "fill": [
+          0.7,
+          0.88
+        ],
+        "minArea": 110,
+        "maxArea": 520,
+        "frontSetback": 2.6,
+        "sideSetback": 2,
+        "minPartDim": 4.5,
+        "parkingDepth": 0,
+        "parking": "optional",
+        "driveway": "often",
+        "storeyHeight": 3,
+        "roof": "mixed"
+      },
+      "apartmentBlock": {
+        "aspect": [
+          1.1,
+          1.65
+        ],
+        "maxAspect": 4.6,
+        "fill": [
+          0.72,
+          0.9
+        ],
+        "minArea": 200,
+        "maxArea": 1800,
+        "frontSetback": 2,
+        "sideSetback": 1.6,
+        "minPartDim": 4.5,
+        "parkingDepth": 0,
+        "parking": "optional",
+        "driveway": "often",
+        "storeyHeight": 3.25,
+        "roof": "flat"
+      },
+      "officeBuilding": {
+        "aspect": [
+          1.15,
+          1.8
+        ],
+        "maxAspect": 4.6,
+        "fill": [
+          0.8,
+          0.95
+        ],
+        "minArea": 160,
+        "maxArea": 2200,
+        "frontSetback": 1.8,
+        "sideSetback": 1,
+        "minPartDim": 4.8,
+        "parkingDepth": 0,
+        "parking": "preferred",
+        "driveway": "often",
+        "storeyHeight": 3.65,
+        "roof": "flat"
+      },
+      "shop": {
+        "aspect": [
+          1.25,
+          2.1
+        ],
+        "maxAspect": 5.5,
+        "fill": [
+          0.8,
+          0.95
+        ],
+        "minArea": 110,
+        "maxArea": 3600,
+        "frontSetback": 1.8,
+        "sideSetback": 1,
+        "minPartDim": 4.8,
+        "parkingDepth": 0,
+        "parking": "preferred",
+        "driveway": "often",
+        "storeyHeight": 3.9,
+        "roof": "flat"
+      },
+      "supermarket": {
+        "aspect": [
+          1.45,
+          2.3
+        ],
+        "maxAspect": 5.5,
+        "fill": [
+          0.8,
+          0.94
+        ],
+        "minArea": 320,
+        "maxArea": 2600,
+        "frontSetback": 2.5,
+        "sideSetback": 1.5,
+        "minPartDim": 5.5,
+        "parkingDepth": 0,
+        "parking": "required",
+        "driveway": "always",
+        "storeyHeight": 5.6,
+        "roof": "flat"
+      },
+      "industrialHall": {
+        "aspect": [
+          1.3,
+          2.35
+        ],
+        "maxAspect": 8,
+        "fill": [
+          0.93,
+          0.98
+        ],
+        "minArea": 380,
+        "maxArea": 8000,
+        "frontSetback": 1.2,
+        "sideSetback": 0.8,
+        "minPartDim": 5.5,
+        "parkingDepth": 0,
+        "parking": "required",
+        "driveway": "always",
+        "storeyHeight": 7.2,
+        "roof": "flat"
+      },
+      "warehouse": {
+        "aspect": [
+          1.4,
+          2.75
+        ],
+        "maxAspect": 8.5,
+        "fill": [
+          0.93,
+          0.98
+        ],
+        "minArea": 520,
+        "maxArea": 10000,
+        "frontSetback": 1.2,
+        "sideSetback": 0.8,
+        "minPartDim": 5.8,
+        "parkingDepth": 0,
+        "parking": "required",
+        "driveway": "always",
+        "storeyHeight": 8,
+        "roof": "flat"
+      },
+      "publicBuilding": {
+        "aspect": [
+          1.2,
+          1.9
+        ],
+        "maxAspect": 6,
+        "fill": [
+          0.76,
+          0.93
+        ],
+        "minArea": 140,
+        "maxArea": 4200,
+        "frontSetback": 2.4,
+        "sideSetback": 1.5,
+        "minPartDim": 4.8,
+        "parkingDepth": 0,
+        "parking": "preferred",
+        "driveway": "always",
+        "storeyHeight": 3.6,
+        "roof": "flat"
+      }
+    },
+    "subtypeSpecs": {
+      "compactHouse": {
+        "minArea": 60,
+        "maxArea": 135,
+        "aspect": [
+          1,
+          1.45
+        ],
+        "fill": [
+          0.72,
+          0.92
+        ],
+        "frontSetback": 3.5,
+        "sideSetback": 2,
+        "storeyHeight": 2.95
+      },
+      "townhouse": {
+        "minArea": 80,
+        "maxArea": 155,
+        "aspect": [
+          1.05,
+          1.55
+        ],
+        "fill": [
+          0.72,
+          0.92
+        ],
+        "frontSetback": 3.8,
+        "sideSetback": 2.2,
+        "storeyHeight": 2.95
+      },
+      "house": {
+        "minArea": 120,
+        "maxArea": 360,
+        "aspect": [
+          1.05,
+          1.65
+        ],
+        "fill": [
+          0.68,
+          0.9
+        ],
+        "frontSetback": 4.5,
+        "sideSetback": 2.4,
+        "storeyHeight": 2.95
+      },
+      "villa": {
+        "minArea": 190,
+        "maxArea": 490,
+        "aspect": [
+          1.08,
+          1.75
+        ],
+        "fill": [
+          0.82,
+          0.95
+        ],
+        "frontSetback": 4.5,
+        "sideSetback": 2.4,
+        "parkingDepth": 0,
+        "storeyHeight": 3.15,
+        "roof": "gabled"
+      },
+      "urbanBlock": {
+        "minArea": 220,
+        "maxArea": 1800,
+        "fill": [
+          0.72,
+          0.9
+        ]
+      },
+      "rowHouse": {
+        "minArea": 70,
+        "maxArea": 320,
+        "storeyHeight": 3.05
+      },
+      "rowShop": {
+        "minArea": 110,
+        "maxArea": 3600,
+        "aspect": [
+          1.25,
+          2.1
+        ],
+        "fill": [
+          0.8,
+          0.95
+        ],
+        "frontSetback": 1.8,
+        "sideSetback": 1,
+        "storeyHeight": 3.9
+      },
+      "university": {
+        "minArea": 520,
+        "storeyHeight": 3.95,
+        "aspect": [
+          1.15,
+          1.85
+        ],
+        "fill": [
+          0.76,
+          0.93
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 2.4,
+        "sideSetback": 1.4
+      },
+      "hospital": {
+        "minArea": 540,
+        "storeyHeight": 3.8,
+        "aspect": [
+          1.15,
+          1.85
+        ],
+        "fill": [
+          0.76,
+          0.93
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 2.4,
+        "sideSetback": 1.4
+      },
+      "school": {
+        "minArea": 270,
+        "storeyHeight": 3.55,
+        "aspect": [
+          1.25,
+          2
+        ],
+        "fill": [
+          0.76,
+          0.93
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 2.2,
+        "sideSetback": 1.4
+      },
+      "kindergarten": {
+        "minArea": 130,
+        "storeyHeight": 3.35,
+        "aspect": [
+          1.1,
+          1.7
+        ],
+        "fill": [
+          0.72,
+          0.91
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 2,
+        "sideSetback": 1.2
+      },
+      "station": {
+        "minArea": 330,
+        "storeyHeight": 5.4,
+        "aspect": [
+          1.9,
+          3.1
+        ],
+        "fill": [
+          0.76,
+          0.93
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 2,
+        "sideSetback": 1.2
+      },
+      "administration": {
+        "minArea": 240,
+        "storeyHeight": 3.65,
+        "aspect": [
+          1.15,
+          1.75
+        ],
+        "fill": [
+          0.78,
+          0.94
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 1.8,
+        "sideSetback": 1
+      },
+      "retailMall": {
+        "minArea": 760,
+        "storeyHeight": 5,
+        "aspect": [
+          1.45,
+          2.2
+        ],
+        "fill": [
+          0.84,
+          0.95
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 2,
+        "sideSetback": 1.2
+      },
+      "logisticsHub": {
+        "minArea": 840,
+        "storeyHeight": 8.6,
+        "aspect": [
+          1.5,
+          2.5
+        ],
+        "fill": [
+          0.82,
+          0.95
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 1.5,
+        "sideSetback": 1
+      },
+      "industryPark": {
+        "minArea": 340,
+        "storeyHeight": 7.4,
+        "aspect": [
+          1.35,
+          2.2
+        ],
+        "fill": [
+          0.82,
+          0.95
+        ],
+        "parkingDepth": 0,
+        "frontSetback": 1.5,
+        "sideSetback": 1
+      }
+    },
+    "limit": "Nicht jedes bebaubare Grundstueck erhaelt ein Gebaeude: sehr schmale oder keilfoermige Baufenster, in denen keine der sechs Formen mit Mindestgroesse und Abstaenden gueltig passt, bleiben unbebaut (unplacedBuildable, Grund \"keine passende Form im Baufenster\"). Alle Einrichtungsgrundstuecke werden bebaut. Die Kennzahlen je Stadt stehen unter cities[node|browser].building; die Abweichung zwischen Node und Chrome bleibt wie bei Stadt/Grundstuecken auf Gleitkomma-Grenzfaelle beschraenkt."
+  },
+  "morphology": {
+    "version": "morphology-1.2.1",
+    "module": "src/morphology/profiles.js",
+    "description": "Reine Morphologie-Profile fuer Stadtvarianten (2.5 A-F des Plans): Reihenprofile (Geschosse, Frontabstand, Bautiefe, Parzellenbreite), Garten-/Villenprofile und Kern-Gewerbegrenze. Gemessen mit tests/measure-morphology.mjs; geprueft mit tests/city-morphology.test.mjs.",
+    "rowProfiles": {
+      "standard": {
+        "lotDepth": 17.8,
+        "buildDepth": 11.2,
+        "frontSetback": 0.4,
+        "widthMin": 7,
+        "widthMax": 13,
+        "cornerMin": 9,
+        "cornerMax": 15,
+        "targetStoreys": [
+          3,
+          6
+        ],
+        "minStoreys": 3,
+        "maxStoreys": 6,
+        "lowRiseShare": 0.14,
+        "eightShare": 0
+      },
+      "metropolis": {
+        "lotDepth": 18,
+        "buildDepth": 13.4,
+        "frontSetback": 0.4,
+        "widthMin": 6.5,
+        "widthMax": 12,
+        "cornerMin": 8,
+        "cornerMax": 14,
+        "targetStoreys": [
+          4,
+          8
+        ],
+        "minStoreys": 2,
+        "maxStoreys": 8,
+        "lowRiseShare": 0.12,
+        "eightShare": 0.25
+      },
+      "gardenCity": {
+        "lotDepth": 18.5,
+        "buildDepth": 11.2,
+        "frontSetback": 0.4,
+        "widthMin": 8,
+        "widthMax": 14,
+        "cornerMin": 10,
+        "cornerMax": 16,
+        "targetStoreys": [
+          2,
+          4
+        ],
+        "minStoreys": 2,
+        "maxStoreys": 4,
+        "lowRiseShare": 0.22,
+        "eightShare": 0
+      },
+      "industryHub": {
+        "lotDepth": 18,
+        "buildDepth": 12.3,
+        "frontSetback": 0.4,
+        "widthMin": 6.5,
+        "widthMax": 12.5,
+        "cornerMin": 8,
+        "cornerMax": 14.5,
+        "targetStoreys": [
+          3,
+          6
+        ],
+        "minStoreys": 3,
+        "maxStoreys": 6,
+        "lowRiseShare": 0.1,
+        "eightShare": 0
+      }
+    },
+    "coreCommercialTLimit": 0.4,
+    "targets": {
+      "core": {
+        "standard": {
+          "coverage": [
+            0.5,
+            0.64
+          ],
+          "envelopeUse": 0.72,
+          "rowShare": 0.6,
+          "attachedShare": 0.5,
+          "storeys": [
+            4,
+            5.2
+          ],
+          "heightMean": 13.5,
+          "heightMax": 26,
+          "lowRise": [
+            0.08,
+            0.2
+          ],
+          "eight": [
+            0,
+            0
+          ]
+        },
+        "metropolis": {
+          "coverage": [
+            0.64,
+            0.78
+          ],
+          "envelopeUse": 0.82,
+          "rowShare": 0.8,
+          "attachedShare": 0.7,
+          "storeys": [
+            5.8,
+            null
+          ],
+          "heightMean": 19,
+          "heightMax": 36,
+          "lowRise": [
+            0.05,
+            0.15
+          ],
+          "eight": [
+            0.15,
+            0.4
+          ]
+        },
+        "gardenCity": {
+          "coverage": [
+            0.52,
+            0.62
+          ],
+          "envelopeUse": 0.72,
+          "rowShare": 0.65,
+          "attachedShare": 0.55,
+          "storeys": [
+            3,
+            4.2
+          ],
+          "heightMean": [
+            10.5,
+            16
+          ],
+          "heightMax": 21,
+          "lowRise": [
+            0.15,
+            0.3
+          ],
+          "eight": [
+            0,
+            0
+          ]
+        },
+        "industryHub": {
+          "coverage": [
+            0.58,
+            0.7
+          ],
+          "envelopeUse": 0.78,
+          "rowShare": 0.75,
+          "attachedShare": 0.6,
+          "storeys": [
+            4.5,
+            5.8
+          ],
+          "heightMean": [
+            16.5,
+            22
+          ],
+          "heightMax": 30,
+          "lowRise": [
+            0.08,
+            0.2
+          ],
+          "eight": [
+            0,
+            0
+          ]
+        },
+        "plazaShare": [
+          0.04,
+          0.08
+        ],
+        "blocksWithCourtOrPlaza": 0.6,
+        "standaloneShareMax": 0.1
+      },
+      "coreRowTable": {
+        "depth": [
+          11,
+          16
+        ],
+        "coverage": [
+          0.65,
+          0.85
+        ],
+        "front": [
+          0.3,
+          0.8
+        ],
+        "smallSfBuilt": [
+          70,
+          130
+        ]
+      },
+      "singleFamily": {
+        "smallMedian": [
+          70,
+          130
+        ],
+        "mediumMedian": [
+          120,
+          200
+        ],
+        "largeMedianMin": 200,
+        "largeVillaShare": [
+          0.6,
+          0.85
+        ],
+        "largeRatioMin": 0.17,
+        "estateMedianMin": 280,
+        "estateVillaShare": [
+          0.7,
+          0.9
+        ],
+        "estateRatioMin": 0.18,
+        "estateMinBuilt": 170,
+        "large1000MedianMin": 230,
+        "large1000Under180MaxShare": 0.15,
+        "villaShareMax": 0.25,
+        "villa3ShareMax": 0.3,
+        "coverageMeanMax": 0.28,
+        "gardenPositive": true,
+        "frontSetbackMin": 3
+      },
+      "residential": {
+        "coverage": [
+          0.28,
+          0.38
+        ],
+        "stepGrowth": 0.2,
+        "apartmentBlockOver900": "ueberwiegend",
+        "apartmentBlockMinArea": 450
+      },
+      "industry": {
+        "coverageMin": 0.3,
+        "envelopeUseMedianMin": 0.62,
+        "functionalShareMeanMin": 0.55,
+        "yardRequiredOver2500": true,
+        "regularHallEnvelope60ShareMin": 0.8,
+        "facilitiesEnvelopeUseMeanMin": 0.55,
+        "commercialCoverageMin": 0.34,
+        "commercialEnvelope60ShareMin": 0.7,
+        "large3000Under1000MaxShare": 0.1,
+        "large3000Under500MaxShare": 0.03
+      },
+      "diversity": {
+        "coreTypesMin": 2,
+        "coreSubtypesMin": 2,
+        "sfSubtypesMin": 2,
+        "shapesMin": 5,
+        "mainTypeShareMax": 0.65
+      },
+      "knownUnmetTargets": [
+        {
+          "variant": "standard",
+          "source": "node",
+          "target": "2.4 A Zeilendeckung",
+          "actual": 0.625,
+          "limit": [
+            0.65,
+            0.85
+          ],
+          "note": "minimale Zeilendeckung; 0,65-0,85 widerspricht dem 2.5-B-Deckungsband fuer Standard/Gartenstadt"
+        },
+        {
+          "variant": "gardenCity",
+          "source": "node",
+          "target": "2.4 A Zeilendeckung",
+          "actual": 0.601,
+          "limit": [
+            0.65,
+            0.85
+          ],
+          "note": "minimale Zeilendeckung; 0,65-0,85 widerspricht dem 2.5-B-Deckungsband fuer Standard/Gartenstadt"
+        }
+      ]
+    },
+    "measuredBy": "tests/measure-morphology.mjs",
+    "verifiedBy": "tests/city-morphology.test.mjs"
+  },
+  "cities": [
+    {
+      "key": "standard",
+      "variant": "standard",
+      "name": "Organische Stadt",
+      "seed": 20261218,
+      "params": {
+        "mapSize": 1700,
+        "seed": 20261218,
+        "roadDensity": 0.6,
+        "districtCount": 10,
+        "buildingCount": 850,
+        "averageBuildingHeight": 20,
+        "mainRoads": 6,
+        "sideRoads": 22,
+        "openSpaceShare": 0.16,
+        "infrastructureShare": 0.12
+      },
+      "node": {
+        "signature": "city-eb0ea0bc",
+        "valid": true,
+        "roads": 722,
+        "lanes": 4027,
+        "intersections": 402,
+        "blocks": 199,
+        "buildings": 850,
+        "districts": 10,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-2c6b4bd6",
+          "parcels": 290,
+          "blocksWithParcels": 189,
+          "blocksWithoutParcels": 10,
+          "facilities": 30,
+          "totalArea": 501258.8,
+          "envelopeArea": 431865.29,
+          "residents": 2604,
+          "jobs": 9964,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "hospital": 2,
+            "university": 1,
+            "industryPark": 1,
+            "mall": 1,
+            "station": 2,
+            "school": 7,
+            "supermarket": 7,
+            "administration": 2,
+            "kindergarten": 4
+          },
+          "byKind": {
+            "logistics": 14,
+            "civic": 16,
+            "industrial": 19,
+            "park": 9,
+            "infrastructure": 17,
+            "green": 30,
+            "singleFamily": 52,
+            "retail": 8,
+            "transport": 2,
+            "residential": 78,
+            "commercial": 44,
+            "square": 1
+          },
+          "courtyardArea": 13448.69,
+          "droppedResidualArea": 614.98,
+          "droppedResidualCells": 66,
+          "coreRowParcels": 13,
+          "corePlazas": 1,
+          "coreRowBlocks": 6
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-9fa06884",
+          "buildings": 229,
+          "builtParcels": 229,
+          "buildableParcels": 233,
+          "unplaced": 4,
+          "builtArea": 137280.84,
+          "gfa": 308431.43,
+          "withParking": 124,
+          "withDriveway": 180,
+          "withCourtyard": 17,
+          "withYard": 33,
+          "withGarage": 12,
+          "withTerrace": 5,
+          "withBalcony": 8,
+          "withRow": 13,
+          "parkingSpaces": 873,
+          "gabledRoofs": 76,
+          "hipRoofs": 17,
+          "flatRoofs": 136,
+          "nonRectangular": 100,
+          "byType": {
+            "singleFamilyHouse": 52,
+            "apartmentHouse": 66,
+            "apartmentBlock": 20,
+            "officeBuilding": 10,
+            "shop": 23,
+            "supermarket": 7,
+            "industrialHall": 15,
+            "warehouse": 18,
+            "publicBuilding": 18
+          },
+          "byShape": {
+            "rect": 129,
+            "lShape": 48,
+            "tShape": 13,
+            "uShape": 30,
+            "courtyard": 0,
+            "campus": 9
+          },
+          "bySubtype": {
+            "logisticsHub": 3,
+            "hospital": 2,
+            "university": 1,
+            "industryPark": 1,
+            "hall": 14,
+            "warehouse": 15,
+            "villa": 14,
+            "house": 88,
+            "mall": 1,
+            "townhouse": 5,
+            "compactHouse": 8,
+            "station": 2,
+            "school": 7,
+            "urbanBlock": 20,
+            "facility": 7,
+            "shop": 20,
+            "administration": 2,
+            "kindergarten": 4,
+            "office": 10,
+            "rowHouse": 3,
+            "rowShop": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 7,
+            "kindergarten": 4,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallStepped": 14,
+            "hallL": 2,
+            "campusBasic": 1,
+            "tWing": 1,
+            "hallRect": 5,
+            "hallComplex": 8,
+            "uShape": 17,
+            "campus": 2,
+            "rect": 120,
+            "lShape": 23,
+            "hallTwin": 4,
+            "campusWing": 6,
+            "stepped": 5,
+            "tShape": 12,
+            "complex": 5,
+            "lWing": 4
+          },
+          "withLoadingZone": 33,
+          "loadingZoneExceptions": 5,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 104,
+          "rotatedBuildings": 33,
+          "withServiceBand": 20,
+          "serviceBandFallback": 13,
+          "complexBuildings": 55
+        },
+        "morphology": {
+          "core": {
+            "built": 14,
+            "blocks": 6,
+            "blocksWithCourtOrPlaza": 6,
+            "coverageMean": 0.622,
+            "envelopeUseMean": 0.982,
+            "maxFootprintUseMean": 0.982,
+            "rowShare": 0.929,
+            "rowShareMulti": 0.929,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 13,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.929,
+            "rowDepthMin": 11.17,
+            "rowDepthMean": 11.17,
+            "rowDepthMax": 11.17,
+            "rowCoverageMin": 0.625,
+            "rowCoverageMean": 0.626,
+            "rowCoverageMax": 0.627,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 4.214,
+            "heightMean": 14.036,
+            "heightMax": 21.1,
+            "lowRiseShare": 0.143,
+            "eightShare": 0,
+            "plazaShare": 0.067,
+            "plazaCount": 1,
+            "standaloneCount": 1,
+            "standaloneShare": 0.071
+          },
+          "singleFamily": {
+            "n": 50,
+            "parcelMedian": 698.115,
+            "share800": 0.36,
+            "bucketMedians": [
+              98.97,
+              149.98,
+              245.04,
+              427.74
+            ],
+            "large1000BuiltMedian": 412.25,
+            "large1000Villas": 13,
+            "coverageMean": 0.232,
+            "gardenMedian": 457.57,
+            "gardenPositive": true,
+            "smallMinBuilt": 72.61,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 76,
+            "coverageMean": 0.337,
+            "builtMedians": [
+              102.58,
+              205.42,
+              420.345
+            ],
+            "storeysMean": 3.566
+          },
+          "industry": {
+            "n": 33,
+            "regularN": 29,
+            "facilityN": 4,
+            "coverageMean": 0.533,
+            "envelopeUseMedian": 0.845,
+            "bucketMedians": [
+              795.695,
+              1264,
+              2246.785,
+              3724.16
+            ],
+            "hallN": 29,
+            "hallEnvelope60Share": 0.931,
+            "hallBelow60": [
+              {
+                "id": "bldg-block-64-parcel-0",
+                "builtArea": 1101.19,
+                "envelopeArea": 1983.82,
+                "maxFootprintArea": 1572.72,
+                "share": 0.555
+              },
+              {
+                "id": "bldg-block-107-parcel-0",
+                "builtArea": 214.81,
+                "envelopeArea": 702.25,
+                "maxFootprintArea": 684.02,
+                "share": 0.306
+              }
+            ],
+            "facilityHallN": 4,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0.818,
+            "functionalShareMean": 0.691,
+            "functionalMin": 0.597,
+            "functionalShare55": 1,
+            "large3000": 13,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 13,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 390,
+            "droppedResidualArea": 614.98,
+            "droppedResidualCells": 66,
+            "courtyardArea": 13448.69
+          },
+          "commercial": {
+            "n": 44,
+            "coverageMean": 0.494,
+            "envelope60Share": 0.727,
+            "envelopeUseMean": 0.755
+          },
+          "facilities": {
+            "n": 30,
+            "envelopeUseMean": 0.578,
+            "maxFootprintUseMean": 0.785
+          },
+          "overall": {
+            "buildings": 229,
+            "builtArea": 137280.84,
+            "gfa": 308431.43,
+            "storeysMean": 2.834,
+            "heightMean": 10.061,
+            "villaCount": 14,
+            "villaShareAll": 0.061,
+            "villa3Share": 0.214,
+            "unplaced": 4,
+            "builtParcels": 229,
+            "buildableParcels": 233,
+            "parcels": 290,
+            "courtyardArea": 13448.69,
+            "courtyardBlocks": 19,
+            "droppedResidualArea": 614.98,
+            "droppedResidualCells": 66,
+            "withYard": 33,
+            "withGarage": 12,
+            "withTerrace": 5,
+            "withBalcony": 8
+          },
+          "buildingLayouts": {
+            "hallStepped": 14,
+            "hallL": 2,
+            "campusBasic": 1,
+            "tWing": 1,
+            "hallRect": 5,
+            "hallComplex": 8,
+            "uShape": 17,
+            "campus": 2,
+            "rect": 120,
+            "lShape": 23,
+            "hallTwin": 4,
+            "campusWing": 6,
+            "stepped": 5,
+            "tShape": 12,
+            "complex": 5,
+            "lWing": 4
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 29,
+              "builtAreaMean": 1564.604,
+              "builtAreaMedian": 1312,
+              "envelopeUseMean": 0.623,
+              "envelopeUseMedian": 0.626,
+              "envelope60Share": 0.931,
+              "multiPart": 24,
+              "rotated": 5,
+              "layouts": {
+                "hallL": 1,
+                "hallStepped": 12,
+                "hallRect": 5,
+                "hallComplex": 7,
+                "hallTwin": 4
+              },
+              "shapes": {
+                "lShape": 13,
+                "rect": 9,
+                "uShape": 7
+              }
+            },
+            "facilityHalls": {
+              "n": 4,
+              "builtAreaMean": 3661.01,
+              "builtAreaMedian": 3727.455,
+              "envelopeUseMean": 0.296,
+              "envelopeUseMedian": 0.291,
+              "envelope60Share": 0,
+              "multiPart": 4,
+              "rotated": 0,
+              "layouts": {
+                "hallStepped": 2,
+                "hallL": 1,
+                "hallComplex": 1
+              },
+              "shapes": {
+                "lShape": 3,
+                "uShape": 1
+              }
+            },
+            "allHalls": {
+              "n": 33,
+              "builtAreaMean": 1818.714,
+              "builtAreaMedian": 1666.73,
+              "envelopeUseMean": 0.583,
+              "envelopeUseMedian": 0.625,
+              "envelope60Share": 0.818,
+              "multiPart": 28,
+              "rotated": 5,
+              "layouts": {
+                "hallL": 2,
+                "hallStepped": 14,
+                "hallRect": 5,
+                "hallComplex": 8,
+                "hallTwin": 4
+              },
+              "shapes": {
+                "lShape": 16,
+                "rect": 9,
+                "uShape": 8
+              }
+            },
+            "facilities": {
+              "n": 30,
+              "builtAreaMean": 1991.267,
+              "builtAreaMedian": 1828.5,
+              "envelopeUseMean": 0.578,
+              "envelopeUseMedian": 0.65,
+              "envelope60Share": 0.667,
+              "multiPart": 26,
+              "rotated": 7,
+              "layouts": {
+                "hallStepped": 2,
+                "hallL": 1,
+                "campusBasic": 1,
+                "tWing": 1,
+                "hallComplex": 1,
+                "campusWing": 6,
+                "stepped": 5,
+                "rect": 4,
+                "complex": 5,
+                "lWing": 4
+              },
+              "shapes": {
+                "lShape": 12,
+                "campus": 7,
+                "tShape": 1,
+                "uShape": 6,
+                "rect": 4
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 2,
+                  "cap": 4200,
+                  "builtAreaMean": 3509.51,
+                  "builtAreaMedian": 3509.51,
+                  "builtAreaMax": 4049.44,
+                  "envelopeUseMean": 0.499,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "campusBasic": 1,
+                    "campusWing": 1
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 4074,
+                  "builtAreaMedian": 4074,
+                  "builtAreaMax": 4074,
+                  "envelopeUseMean": 0.519,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "tWing": 1
+                  }
+                },
+                "school": {
+                  "n": 7,
+                  "cap": 2600,
+                  "builtAreaMean": 1673.939,
+                  "builtAreaMedian": 1400,
+                  "builtAreaMax": 2505.98,
+                  "envelopeUseMean": 0.65,
+                  "overCap": 0,
+                  "multiPart": 6,
+                  "layouts": {
+                    "campusWing": 5,
+                    "lWing": 1,
+                    "rect": 1
+                  }
+                },
+                "kindergarten": {
+                  "n": 4,
+                  "cap": 900,
+                  "builtAreaMean": 788.315,
+                  "builtAreaMedian": 768.63,
+                  "builtAreaMax": 872,
+                  "envelopeUseMean": 0.631,
+                  "overCap": 0,
+                  "multiPart": 4,
+                  "layouts": {
+                    "lWing": 3,
+                    "stepped": 1
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 2228.865,
+                  "builtAreaMedian": 2228.865,
+                  "builtAreaMax": 2311.73,
+                  "envelopeUseMean": 0.597,
+                  "overCap": 0,
+                  "multiPart": 0,
+                  "layouts": {
+                    "rect": 2
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1588,
+                  "builtAreaMedian": 1588,
+                  "builtAreaMax": 1856,
+                  "envelopeUseMean": 0.705,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "stepped": 1,
+                    "complex": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 7,
+                  "cap": 2600,
+                  "builtAreaMean": 1342.856,
+                  "builtAreaMedian": 1171,
+                  "builtAreaMax": 2428.99,
+                  "envelopeUseMean": 0.655,
+                  "overCap": 0,
+                  "multiPart": 6,
+                  "layouts": {
+                    "complex": 4,
+                    "stepped": 2,
+                    "rect": 1
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 2096.4,
+                  "builtAreaMedian": 2096.4,
+                  "builtAreaMax": 2096.4,
+                  "envelopeUseMean": 0.386,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "stepped": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 3,
+                  "cap": 10000,
+                  "builtAreaMean": 3924.15,
+                  "builtAreaMedian": 4583.32,
+                  "builtAreaMax": 4697.1,
+                  "envelopeUseMean": 0.285,
+                  "overCap": 0,
+                  "multiPart": 3,
+                  "layouts": {
+                    "hallStepped": 1,
+                    "hallL": 1,
+                    "hallComplex": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 1,
+                  "cap": 8000,
+                  "builtAreaMean": 2871.59,
+                  "builtAreaMedian": 2871.59,
+                  "builtAreaMax": 2871.59,
+                  "envelopeUseMean": 0.327,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallStepped": 1
+                  }
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallStepped": 14,
+                "hallL": 2,
+                "campusBasic": 1,
+                "tWing": 1,
+                "hallRect": 5,
+                "hallComplex": 8,
+                "uShape": 17,
+                "campus": 2,
+                "rect": 120,
+                "lShape": 23,
+                "hallTwin": 4,
+                "campusWing": 6,
+                "stepped": 5,
+                "tShape": 12,
+                "complex": 5,
+                "lWing": 4
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 55,
+              "sumByLayout": 229
+            },
+            "courtyards": {
+              "buildings": 17,
+              "area": 1646.14,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 33,
+              "hallWithLoadingZone": 33,
+              "loadingZoneParts": 33,
+              "loadingZoneArea": 1644.47,
+              "rangierenArea": 4043.99,
+              "lagerArea": 46321.55,
+              "yardArea": 52010.01,
+              "loadingZoneExceptions": 5,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-864fa121",
+        "valid": true,
+        "roads": 722,
+        "lanes": 4031,
+        "intersections": 402,
+        "blocks": 199,
+        "buildings": 850,
+        "districts": 10,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-763a4d9d",
+          "parcels": 304,
+          "blocksWithParcels": 192,
+          "blocksWithoutParcels": 7,
+          "facilities": 30,
+          "totalArea": 503465.51,
+          "envelopeArea": 432437.86,
+          "residents": 3161,
+          "jobs": 9982,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "hospital": 2,
+            "industryPark": 1,
+            "university": 1,
+            "mall": 1,
+            "station": 2,
+            "school": 7,
+            "administration": 2,
+            "supermarket": 7,
+            "kindergarten": 4
+          },
+          "byKind": {
+            "logistics": 11,
+            "civic": 16,
+            "industrial": 15,
+            "infrastructure": 15,
+            "residential": 81,
+            "retail": 8,
+            "park": 8,
+            "green": 32,
+            "singleFamily": 60,
+            "transport": 2,
+            "square": 1,
+            "commercial": 55
+          },
+          "courtyardArea": 12237.71,
+          "droppedResidualArea": 749.26,
+          "droppedResidualCells": 87,
+          "coreRowParcels": 15,
+          "corePlazas": 1,
+          "coreRowBlocks": 5
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-deb2e158",
+          "buildings": 243,
+          "builtParcels": 243,
+          "buildableParcels": 248,
+          "unplaced": 5,
+          "builtArea": 131011.46,
+          "gfa": 326782.98,
+          "withParking": 119,
+          "withDriveway": 185,
+          "withCourtyard": 20,
+          "withYard": 26,
+          "withGarage": 12,
+          "withTerrace": 8,
+          "withBalcony": 15,
+          "withRow": 14,
+          "parkingSpaces": 705,
+          "gabledRoofs": 85,
+          "hipRoofs": 16,
+          "flatRoofs": 142,
+          "nonRectangular": 108,
+          "byType": {
+            "singleFamilyHouse": 57,
+            "apartmentHouse": 71,
+            "apartmentBlock": 24,
+            "officeBuilding": 14,
+            "shop": 26,
+            "supermarket": 7,
+            "industrialHall": 12,
+            "warehouse": 14,
+            "publicBuilding": 18
+          },
+          "byShape": {
+            "rect": 135,
+            "lShape": 51,
+            "tShape": 14,
+            "uShape": 33,
+            "courtyard": 1,
+            "campus": 9
+          },
+          "bySubtype": {
+            "logisticsHub": 3,
+            "hospital": 2,
+            "industryPark": 1,
+            "university": 1,
+            "urbanBlock": 24,
+            "house": 97,
+            "mall": 1,
+            "warehouse": 11,
+            "villa": 16,
+            "townhouse": 3,
+            "compactHouse": 6,
+            "station": 2,
+            "school": 7,
+            "hall": 11,
+            "administration": 2,
+            "office": 14,
+            "shop": 22,
+            "facility": 7,
+            "rowShop": 3,
+            "rowHouse": 6,
+            "kindergarten": 4
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 7,
+            "kindergarten": 4,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallStepped": 11,
+            "hallL": 2,
+            "campusBasic": 2,
+            "uShape": 19,
+            "lShape": 29,
+            "complex": 5,
+            "hallComplex": 9,
+            "hallRect": 2,
+            "rect": 132,
+            "hallTwin": 1,
+            "hallT": 1,
+            "campusWing": 6,
+            "tShape": 13,
+            "courtyard": 1,
+            "stepped": 4,
+            "lWing": 5,
+            "campus": 1
+          },
+          "withLoadingZone": 26,
+          "loadingZoneExceptions": 5,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 109,
+          "rotatedBuildings": 37,
+          "withServiceBand": 15,
+          "serviceBandFallback": 11,
+          "complexBuildings": 48
+        },
+        "morphology": {
+          "core": {
+            "built": 16,
+            "blocks": 5,
+            "blocksWithCourtOrPlaza": 5,
+            "coverageMean": 0.604,
+            "envelopeUseMean": 0.96,
+            "maxFootprintUseMean": 0.96,
+            "rowShare": 0.875,
+            "rowShareMulti": 0.875,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 14,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.938,
+            "rowDepthMin": 11.17,
+            "rowDepthMean": 11.17,
+            "rowDepthMax": 11.17,
+            "rowCoverageMin": 0.626,
+            "rowCoverageMean": 0.626,
+            "rowCoverageMax": 0.627,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 4.688,
+            "heightMean": 15.725,
+            "heightMax": 23,
+            "lowRiseShare": 0.125,
+            "eightShare": 0,
+            "plazaShare": 0.059,
+            "plazaCount": 1,
+            "standaloneCount": 1,
+            "standaloneShare": 0.063
+          },
+          "singleFamily": {
+            "n": 57,
+            "parcelMedian": 641.89,
+            "share800": 0.368,
+            "bucketMedians": [
+              99.2,
+              134.46,
+              277.64,
+              416.47
+            ],
+            "large1000BuiltMedian": 402.04,
+            "large1000Villas": 13,
+            "coverageMean": 0.24,
+            "gardenMedian": 451.28,
+            "gardenPositive": true,
+            "smallMinBuilt": 83.92,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 79,
+            "coverageMean": 0.34,
+            "builtMedians": [
+              105.88,
+              226.46,
+              439.935
+            ],
+            "storeysMean": 3.557
+          },
+          "industry": {
+            "n": 26,
+            "regularN": 22,
+            "facilityN": 4,
+            "coverageMean": 0.53,
+            "envelopeUseMedian": 0.842,
+            "bucketMedians": [
+              780.5,
+              1239,
+              2224.525,
+              3724.16
+            ],
+            "hallN": 22,
+            "hallEnvelope60Share": 0.909,
+            "hallBelow60": [
+              {
+                "id": "bldg-block-65-parcel-0",
+                "builtArea": 1136.08,
+                "envelopeArea": 1983.83,
+                "maxFootprintArea": 1572.72,
+                "share": 0.573
+              },
+              {
+                "id": "bldg-block-107-parcel-0",
+                "builtArea": 214.82,
+                "envelopeArea": 702.26,
+                "maxFootprintArea": 684.03,
+                "share": 0.306
+              }
+            ],
+            "facilityHallN": 4,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0.769,
+            "functionalShareMean": 0.686,
+            "functionalMin": 0.592,
+            "functionalShare55": 1,
+            "large3000": 8,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 9,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 314,
+            "droppedResidualArea": 749.26,
+            "droppedResidualCells": 87,
+            "courtyardArea": 12237.71
+          },
+          "commercial": {
+            "n": 55,
+            "coverageMean": 0.498,
+            "envelope60Share": 0.745,
+            "envelopeUseMean": 0.752
+          },
+          "facilities": {
+            "n": 30,
+            "envelopeUseMean": 0.577,
+            "maxFootprintUseMean": 0.779
+          },
+          "overall": {
+            "buildings": 243,
+            "builtArea": 131011.46,
+            "gfa": 326782.98,
+            "storeysMean": 2.955,
+            "heightMean": 10.33,
+            "villaCount": 16,
+            "villaShareAll": 0.066,
+            "villa3Share": 0.188,
+            "unplaced": 5,
+            "builtParcels": 243,
+            "buildableParcels": 248,
+            "parcels": 304,
+            "courtyardArea": 12237.71,
+            "courtyardBlocks": 21,
+            "droppedResidualArea": 749.26,
+            "droppedResidualCells": 87,
+            "withYard": 26,
+            "withGarage": 12,
+            "withTerrace": 8,
+            "withBalcony": 15
+          },
+          "buildingLayouts": {
+            "hallStepped": 11,
+            "hallL": 2,
+            "campusBasic": 2,
+            "uShape": 19,
+            "lShape": 29,
+            "complex": 5,
+            "hallComplex": 9,
+            "hallRect": 2,
+            "rect": 132,
+            "hallTwin": 1,
+            "hallT": 1,
+            "campusWing": 6,
+            "tShape": 13,
+            "courtyard": 1,
+            "stepped": 4,
+            "lWing": 5,
+            "campus": 1
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 22,
+              "builtAreaMean": 1513.9,
+              "builtAreaMedian": 1279.5,
+              "envelopeUseMean": 0.624,
+              "envelopeUseMedian": 0.632,
+              "envelope60Share": 0.909,
+              "multiPart": 20,
+              "rotated": 4,
+              "layouts": {
+                "hallComplex": 9,
+                "hallRect": 2,
+                "hallTwin": 1,
+                "hallStepped": 9,
+                "hallL": 1
+              },
+              "shapes": {
+                "uShape": 9,
+                "rect": 3,
+                "lShape": 10
+              }
+            },
+            "facilityHalls": {
+              "n": 4,
+              "builtAreaMean": 3576.76,
+              "builtAreaMedian": 3727.475,
+              "envelopeUseMean": 0.299,
+              "envelopeUseMedian": 0.301,
+              "envelope60Share": 0,
+              "multiPart": 4,
+              "rotated": 0,
+              "layouts": {
+                "hallStepped": 2,
+                "hallL": 1,
+                "hallT": 1
+              },
+              "shapes": {
+                "lShape": 3,
+                "tShape": 1
+              }
+            },
+            "allHalls": {
+              "n": 26,
+              "builtAreaMean": 1831.263,
+              "builtAreaMedian": 1500.14,
+              "envelopeUseMean": 0.574,
+              "envelopeUseMedian": 0.63,
+              "envelope60Share": 0.769,
+              "multiPart": 24,
+              "rotated": 4,
+              "layouts": {
+                "hallComplex": 9,
+                "hallRect": 2,
+                "hallTwin": 1,
+                "hallStepped": 11,
+                "hallL": 2,
+                "hallT": 1
+              },
+              "shapes": {
+                "uShape": 9,
+                "rect": 3,
+                "lShape": 13,
+                "tShape": 1
+              }
+            },
+            "facilities": {
+              "n": 30,
+              "builtAreaMean": 1928.891,
+              "builtAreaMedian": 1773.315,
+              "envelopeUseMean": 0.577,
+              "envelopeUseMedian": 0.63,
+              "envelope60Share": 0.6,
+              "multiPart": 26,
+              "rotated": 6,
+              "layouts": {
+                "hallStepped": 2,
+                "hallL": 1,
+                "campusBasic": 2,
+                "complex": 5,
+                "hallT": 1,
+                "campusWing": 6,
+                "rect": 4,
+                "stepped": 4,
+                "lWing": 5
+              },
+              "shapes": {
+                "lShape": 12,
+                "campus": 8,
+                "uShape": 5,
+                "tShape": 1,
+                "rect": 4
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 2,
+                  "cap": 4200,
+                  "builtAreaMean": 3505.55,
+                  "builtAreaMedian": 3505.55,
+                  "builtAreaMax": 4049.44,
+                  "envelopeUseMean": 0.503,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "campusBasic": 1,
+                    "campusWing": 1
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 3694.43,
+                  "builtAreaMedian": 3694.43,
+                  "builtAreaMax": 3694.43,
+                  "envelopeUseMean": 0.482,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusBasic": 1
+                  }
+                },
+                "school": {
+                  "n": 7,
+                  "cap": 2600,
+                  "builtAreaMean": 1733.144,
+                  "builtAreaMedian": 1818,
+                  "builtAreaMax": 2360.29,
+                  "envelopeUseMean": 0.639,
+                  "overCap": 0,
+                  "multiPart": 6,
+                  "layouts": {
+                    "campusWing": 5,
+                    "rect": 1,
+                    "lWing": 1
+                  }
+                },
+                "kindergarten": {
+                  "n": 4,
+                  "cap": 900,
+                  "builtAreaMean": 739.75,
+                  "builtAreaMedian": 732.5,
+                  "builtAreaMax": 838,
+                  "envelopeUseMean": 0.602,
+                  "overCap": 0,
+                  "multiPart": 4,
+                  "layouts": {
+                    "lWing": 4
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 2054.13,
+                  "builtAreaMedian": 2054.13,
+                  "builtAreaMax": 2303.29,
+                  "envelopeUseMean": 0.579,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 1,
+                    "complex": 1
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1936.73,
+                  "builtAreaMedian": 1936.73,
+                  "builtAreaMax": 2131.8,
+                  "envelopeUseMean": 0.661,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "stepped": 1,
+                    "rect": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 7,
+                  "cap": 2600,
+                  "builtAreaMean": 899.143,
+                  "builtAreaMedian": 996,
+                  "builtAreaMax": 1267,
+                  "envelopeUseMean": 0.661,
+                  "overCap": 0,
+                  "multiPart": 6,
+                  "layouts": {
+                    "complex": 3,
+                    "stepped": 3,
+                    "rect": 1
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 3487.43,
+                  "builtAreaMedian": 3487.43,
+                  "builtAreaMax": 3487.43,
+                  "envelopeUseMean": 0.623,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 3,
+                  "cap": 10000,
+                  "builtAreaMean": 3811.803,
+                  "builtAreaMedian": 4583.32,
+                  "builtAreaMax": 4697.1,
+                  "envelopeUseMean": 0.29,
+                  "overCap": 0,
+                  "multiPart": 3,
+                  "layouts": {
+                    "hallStepped": 1,
+                    "hallL": 1,
+                    "hallT": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 1,
+                  "cap": 8000,
+                  "builtAreaMean": 2871.63,
+                  "builtAreaMedian": 2871.63,
+                  "builtAreaMax": 2871.63,
+                  "envelopeUseMean": 0.327,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallStepped": 1
+                  }
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallStepped": 11,
+                "hallL": 2,
+                "campusBasic": 2,
+                "uShape": 19,
+                "lShape": 29,
+                "complex": 5,
+                "hallComplex": 9,
+                "hallRect": 2,
+                "rect": 132,
+                "hallTwin": 1,
+                "hallT": 1,
+                "campusWing": 6,
+                "tShape": 13,
+                "courtyard": 1,
+                "stepped": 4,
+                "lWing": 5,
+                "campus": 1
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 48,
+              "sumByLayout": 243
+            },
+            "courtyards": {
+              "buildings": 20,
+              "area": 2857.76,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 26,
+              "hallWithLoadingZone": 26,
+              "loadingZoneParts": 26,
+              "loadingZoneArea": 1258,
+              "rangierenArea": 3732.85,
+              "lagerArea": 42589.63,
+              "yardArea": 47580.48,
+              "loadingZoneExceptions": 5,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "metropolis",
+      "variant": "metropolis",
+      "name": "Ruhr-Metropole",
+      "seed": 71023,
+      "params": {
+        "mapSize": 1900,
+        "seed": 71023,
+        "roadDensity": 0.68,
+        "districtCount": 11,
+        "buildingCount": 950,
+        "averageBuildingHeight": 24,
+        "mainRoads": 7,
+        "sideRoads": 26,
+        "openSpaceShare": 0.14,
+        "infrastructureShare": 0.13
+      },
+      "node": {
+        "signature": "city-117b5b9e",
+        "valid": true,
+        "roads": 739,
+        "lanes": 3931,
+        "intersections": 413,
+        "blocks": 205,
+        "buildings": 950,
+        "districts": 11,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-cbbe0340",
+          "parcels": 395,
+          "blocksWithParcels": 197,
+          "blocksWithoutParcels": 8,
+          "facilities": 24,
+          "totalArea": 311982.03,
+          "envelopeArea": 258559.73,
+          "residents": 2227,
+          "jobs": 10866,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "hospital": 2,
+            "mall": 1,
+            "university": 1,
+            "supermarket": 6,
+            "school": 6,
+            "station": 2,
+            "administration": 2,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "park": 18,
+            "logistics": 1,
+            "infrastructure": 13,
+            "civic": 14,
+            "retail": 7,
+            "downtown": 182,
+            "green": 24,
+            "residential": 64,
+            "transport": 2,
+            "singleFamily": 22,
+            "square": 10,
+            "commercial": 38
+          },
+          "courtyardArea": 56496.1,
+          "droppedResidualArea": 2892.3,
+          "droppedResidualCells": 332,
+          "coreRowParcels": 159,
+          "corePlazas": 10,
+          "coreRowBlocks": 49
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-b21b404e",
+          "buildings": 326,
+          "builtParcels": 326,
+          "buildableParcels": 330,
+          "unplaced": 4,
+          "builtArea": 95588.47,
+          "gfa": 371233.35,
+          "withParking": 77,
+          "withDriveway": 134,
+          "withCourtyard": 17,
+          "withYard": 1,
+          "withGarage": 5,
+          "withTerrace": 4,
+          "withBalcony": 5,
+          "withRow": 159,
+          "parkingSpaces": 369,
+          "gabledRoofs": 72,
+          "hipRoofs": 16,
+          "flatRoofs": 238,
+          "nonRectangular": 63,
+          "byType": {
+            "singleFamilyHouse": 20,
+            "apartmentHouse": 98,
+            "apartmentBlock": 65,
+            "officeBuilding": 84,
+            "shop": 36,
+            "supermarket": 6,
+            "industrialHall": 0,
+            "warehouse": 1,
+            "publicBuilding": 16
+          },
+          "byShape": {
+            "rect": 263,
+            "lShape": 24,
+            "tShape": 10,
+            "uShape": 21,
+            "courtyard": 0,
+            "campus": 8
+          },
+          "bySubtype": {
+            "logisticsHub": 1,
+            "hospital": 2,
+            "mall": 1,
+            "urbanBlock": 61,
+            "office": 84,
+            "university": 1,
+            "facility": 6,
+            "house": 64,
+            "school": 6,
+            "station": 2,
+            "rowHouse": 45,
+            "villa": 7,
+            "rowShop": 17,
+            "administration": 2,
+            "shop": 13,
+            "kindergarten": 3,
+            "mixed": 5,
+            "block": 4,
+            "compactHouse": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 6,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallL": 1,
+            "campusWing": 8,
+            "complex": 4,
+            "rect": 263,
+            "stepped": 3,
+            "uShape": 17,
+            "lShape": 17,
+            "tShape": 10,
+            "lWing": 3
+          },
+          "withLoadingZone": 1,
+          "loadingZoneExceptions": 0,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 63,
+          "rotatedBuildings": 11,
+          "withServiceBand": 1,
+          "serviceBandFallback": 0,
+          "complexBuildings": 19
+        },
+        "morphology": {
+          "core": {
+            "built": 166,
+            "blocks": 49,
+            "blocksWithCourtOrPlaza": 49,
+            "coverageMean": 0.731,
+            "envelopeUseMean": 0.987,
+            "maxFootprintUseMean": 0.987,
+            "rowShare": 0.958,
+            "rowShareMulti": 0.958,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 159,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.958,
+            "rowDepthMin": 13.37,
+            "rowDepthMean": 13.37,
+            "rowDepthMax": 13.37,
+            "rowCoverageMin": 0.74,
+            "rowCoverageMean": 0.741,
+            "rowCoverageMax": 0.742,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 6.175,
+            "heightMean": 20.824,
+            "heightMax": 31.8,
+            "lowRiseShare": 0.114,
+            "eightShare": 0.247,
+            "plazaShare": 0.057,
+            "plazaCount": 10,
+            "standaloneCount": 7,
+            "standaloneShare": 0.042
+          },
+          "singleFamily": {
+            "n": 20,
+            "parcelMedian": 737.64,
+            "share800": 0.4,
+            "bucketMedians": [
+              85.695,
+              146.13,
+              254.37,
+              417.62
+            ],
+            "large1000BuiltMedian": 292.76,
+            "large1000Villas": 4,
+            "coverageMean": 0.233,
+            "gardenMedian": 528.795,
+            "gardenPositive": true,
+            "smallMinBuilt": 73.71,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 64,
+            "coverageMean": 0.347,
+            "builtMedians": [
+              122.79,
+              205.54,
+              457.57
+            ],
+            "storeysMean": 3.797
+          },
+          "industry": {
+            "n": 1,
+            "regularN": 0,
+            "facilityN": 1,
+            "coverageMean": null,
+            "envelopeUseMedian": null,
+            "bucketMedians": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "hallN": 0,
+            "hallEnvelope60Share": null,
+            "hallBelow60": [],
+            "facilityHallN": 1,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0,
+            "functionalShareMean": null,
+            "functionalMin": null,
+            "functionalShare55": 0,
+            "large3000": 0,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 0,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 0,
+            "droppedResidualArea": 2892.3,
+            "droppedResidualCells": 332,
+            "courtyardArea": 56496.1
+          },
+          "commercial": {
+            "n": 38,
+            "coverageMean": 0.582,
+            "envelope60Share": 0.974,
+            "envelopeUseMean": 0.848
+          },
+          "facilities": {
+            "n": 24,
+            "envelopeUseMean": 0.637,
+            "maxFootprintUseMean": 0.868
+          },
+          "overall": {
+            "buildings": 326,
+            "builtArea": 95588.47,
+            "gfa": 371233.35,
+            "storeysMean": 4.985,
+            "heightMean": 16.829,
+            "villaCount": 7,
+            "villaShareAll": 0.021,
+            "villa3Share": 0.143,
+            "unplaced": 4,
+            "builtParcels": 326,
+            "buildableParcels": 330,
+            "parcels": 395,
+            "courtyardArea": 56496.1,
+            "courtyardBlocks": 70,
+            "droppedResidualArea": 2892.3,
+            "droppedResidualCells": 332,
+            "withYard": 1,
+            "withGarage": 5,
+            "withTerrace": 4,
+            "withBalcony": 5
+          },
+          "buildingLayouts": {
+            "hallL": 1,
+            "campusWing": 8,
+            "complex": 4,
+            "rect": 263,
+            "stepped": 3,
+            "uShape": 17,
+            "lShape": 17,
+            "tShape": 10,
+            "lWing": 3
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 0,
+              "builtAreaMean": null,
+              "builtAreaMedian": null,
+              "envelopeUseMean": null,
+              "envelopeUseMedian": null,
+              "envelope60Share": null,
+              "multiPart": 0,
+              "rotated": 0,
+              "layouts": {},
+              "shapes": {}
+            },
+            "facilityHalls": {
+              "n": 1,
+              "builtAreaMean": 2741.38,
+              "builtAreaMedian": 2741.38,
+              "envelopeUseMean": 0.328,
+              "envelopeUseMedian": 0.328,
+              "envelope60Share": 0,
+              "multiPart": 1,
+              "rotated": 0,
+              "layouts": {
+                "hallL": 1
+              },
+              "shapes": {
+                "lShape": 1
+              }
+            },
+            "allHalls": {
+              "n": 1,
+              "builtAreaMean": 2741.38,
+              "builtAreaMedian": 2741.38,
+              "envelopeUseMean": 0.328,
+              "envelopeUseMedian": 0.328,
+              "envelope60Share": 0,
+              "multiPart": 1,
+              "rotated": 0,
+              "layouts": {
+                "hallL": 1
+              },
+              "shapes": {
+                "lShape": 1
+              }
+            },
+            "facilities": {
+              "n": 24,
+              "builtAreaMean": 1951.726,
+              "builtAreaMedian": 1910.5,
+              "envelopeUseMean": 0.637,
+              "envelopeUseMedian": 0.673,
+              "envelope60Share": 0.833,
+              "multiPart": 19,
+              "rotated": 5,
+              "layouts": {
+                "hallL": 1,
+                "campusWing": 8,
+                "complex": 4,
+                "stepped": 3,
+                "lWing": 3,
+                "rect": 5
+              },
+              "shapes": {
+                "lShape": 7,
+                "campus": 8,
+                "uShape": 4,
+                "rect": 5
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 2,
+                  "cap": 4200,
+                  "builtAreaMean": 3427.92,
+                  "builtAreaMedian": 3427.92,
+                  "builtAreaMax": 3613.07,
+                  "envelopeUseMean": 0.666,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "campusWing": 2
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 3330.05,
+                  "builtAreaMedian": 3330.05,
+                  "builtAreaMax": 3330.05,
+                  "envelopeUseMean": 0.683,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusWing": 1
+                  }
+                },
+                "school": {
+                  "n": 6,
+                  "cap": 2600,
+                  "builtAreaMean": 2028.692,
+                  "builtAreaMedian": 2043.205,
+                  "builtAreaMax": 2444,
+                  "envelopeUseMean": 0.64,
+                  "overCap": 0,
+                  "multiPart": 6,
+                  "layouts": {
+                    "lWing": 1,
+                    "campusWing": 5
+                  }
+                },
+                "kindergarten": {
+                  "n": 3,
+                  "cap": 900,
+                  "builtAreaMean": 725.667,
+                  "builtAreaMedian": 827,
+                  "builtAreaMax": 846,
+                  "envelopeUseMean": 0.602,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "lWing": 2,
+                    "rect": 1
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 2265.585,
+                  "builtAreaMedian": 2265.585,
+                  "builtAreaMax": 2310,
+                  "envelopeUseMean": 0.667,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 1,
+                    "complex": 1
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1207,
+                  "builtAreaMedian": 1207,
+                  "builtAreaMax": 1254,
+                  "envelopeUseMean": 0.683,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "stepped": 1,
+                    "complex": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 6,
+                  "cap": 2600,
+                  "builtAreaMean": 1524.933,
+                  "builtAreaMedian": 1511.555,
+                  "builtAreaMax": 2451,
+                  "envelopeUseMean": 0.654,
+                  "overCap": 0,
+                  "multiPart": 3,
+                  "layouts": {
+                    "stepped": 2,
+                    "rect": 3,
+                    "complex": 1
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 3470.24,
+                  "builtAreaMedian": 3470.24,
+                  "builtAreaMax": 3470.24,
+                  "envelopeUseMean": 0.686,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 1,
+                  "cap": 10000,
+                  "builtAreaMean": 2741.38,
+                  "builtAreaMedian": 2741.38,
+                  "builtAreaMax": 2741.38,
+                  "envelopeUseMean": 0.328,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallL": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 0,
+                  "cap": 8000,
+                  "builtAreaMean": null,
+                  "builtAreaMedian": null,
+                  "builtAreaMax": null,
+                  "envelopeUseMean": null,
+                  "overCap": 0,
+                  "multiPart": 0,
+                  "layouts": {}
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallL": 1,
+                "campusWing": 8,
+                "complex": 4,
+                "rect": 263,
+                "stepped": 3,
+                "uShape": 17,
+                "lShape": 17,
+                "tShape": 10,
+                "lWing": 3
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 19,
+              "sumByLayout": 326
+            },
+            "courtyards": {
+              "buildings": 17,
+              "area": 1264.84,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 1,
+              "hallWithLoadingZone": 1,
+              "loadingZoneParts": 1,
+              "loadingZoneArea": 56,
+              "rangierenArea": 635.34,
+              "lagerArea": 4190.07,
+              "yardArea": 4881.41,
+              "loadingZoneExceptions": 0,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-b41b5f5f",
+        "valid": true,
+        "roads": 739,
+        "lanes": 3933,
+        "intersections": 413,
+        "blocks": 205,
+        "buildings": 950,
+        "districts": 11,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-e1556c2f",
+          "parcels": 409,
+          "blocksWithParcels": 197,
+          "blocksWithoutParcels": 8,
+          "facilities": 24,
+          "totalArea": 306795.21,
+          "envelopeArea": 252924.31,
+          "residents": 1940,
+          "jobs": 11518,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "mall": 1,
+            "hospital": 2,
+            "administration": 2,
+            "school": 6,
+            "station": 2,
+            "university": 1,
+            "supermarket": 6,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "park": 18,
+            "logistics": 1,
+            "infrastructure": 13,
+            "commercial": 48,
+            "downtown": 183,
+            "retail": 7,
+            "civic": 14,
+            "green": 30,
+            "residential": 71,
+            "transport": 2,
+            "square": 7,
+            "singleFamily": 15
+          },
+          "courtyardArea": 53543.36,
+          "droppedResidualArea": 3032.67,
+          "droppedResidualCells": 341,
+          "coreRowParcels": 168,
+          "corePlazas": 10,
+          "coreRowBlocks": 50
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-f656d641",
+          "buildings": 339,
+          "builtParcels": 339,
+          "buildableParcels": 341,
+          "unplaced": 2,
+          "builtArea": 92127.04,
+          "gfa": 362377.78,
+          "withParking": 79,
+          "withDriveway": 137,
+          "withCourtyard": 19,
+          "withYard": 1,
+          "withGarage": 4,
+          "withTerrace": 2,
+          "withBalcony": 4,
+          "withRow": 167,
+          "parkingSpaces": 400,
+          "gabledRoofs": 80,
+          "hipRoofs": 14,
+          "flatRoofs": 245,
+          "nonRectangular": 72,
+          "byType": {
+            "singleFamilyHouse": 13,
+            "apartmentHouse": 106,
+            "apartmentBlock": 62,
+            "officeBuilding": 94,
+            "shop": 41,
+            "supermarket": 6,
+            "industrialHall": 0,
+            "warehouse": 1,
+            "publicBuilding": 16
+          },
+          "byShape": {
+            "rect": 267,
+            "lShape": 29,
+            "tShape": 11,
+            "uShape": 22,
+            "courtyard": 1,
+            "campus": 9
+          },
+          "bySubtype": {
+            "logisticsHub": 1,
+            "shop": 14,
+            "urbanBlock": 58,
+            "office": 94,
+            "mall": 1,
+            "hospital": 2,
+            "house": 72,
+            "rowShop": 19,
+            "rowHouse": 39,
+            "administration": 2,
+            "school": 6,
+            "station": 2,
+            "university": 1,
+            "facility": 6,
+            "villa": 5,
+            "mixed": 7,
+            "kindergarten": 3,
+            "block": 4,
+            "compactHouse": 3
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 6,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallL": 1,
+            "rect": 267,
+            "complex": 4,
+            "campusWing": 6,
+            "uShape": 18,
+            "lShape": 22,
+            "tShape": 11,
+            "courtyard": 1,
+            "stepped": 5,
+            "campusBasic": 2,
+            "campus": 1,
+            "lWing": 1
+          },
+          "withLoadingZone": 1,
+          "loadingZoneExceptions": 0,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 72,
+          "rotatedBuildings": 13,
+          "withServiceBand": 1,
+          "serviceBandFallback": 0,
+          "complexBuildings": 19
+        },
+        "morphology": {
+          "core": {
+            "built": 176,
+            "blocks": 50,
+            "blocksWithCourtOrPlaza": 50,
+            "coverageMean": 0.728,
+            "envelopeUseMean": 0.984,
+            "maxFootprintUseMean": 0.984,
+            "rowShare": 0.949,
+            "rowShareMulti": 0.949,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 167,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.943,
+            "rowDepthMin": 13.37,
+            "rowDepthMean": 13.37,
+            "rowDepthMax": 13.37,
+            "rowCoverageMin": 0.74,
+            "rowCoverageMean": 0.741,
+            "rowCoverageMax": 0.742,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 6.136,
+            "heightMean": 20.983,
+            "heightMax": 31.5,
+            "lowRiseShare": 0.119,
+            "eightShare": 0.239,
+            "plazaShare": 0.054,
+            "plazaCount": 10,
+            "standaloneCount": 10,
+            "standaloneShare": 0.057
+          },
+          "singleFamily": {
+            "n": 13,
+            "parcelMedian": 764.32,
+            "share800": 0.462,
+            "bucketMedians": [
+              112.83,
+              124.22,
+              274.845,
+              421.515
+            ],
+            "large1000BuiltMedian": 292.12,
+            "large1000Villas": 4,
+            "coverageMean": 0.233,
+            "gardenMedian": 530.47,
+            "gardenPositive": true,
+            "smallMinBuilt": 86.3,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 71,
+            "coverageMean": 0.346,
+            "builtMedians": [
+              103.615,
+              224.99,
+              387.57
+            ],
+            "storeysMean": 3.606
+          },
+          "industry": {
+            "n": 1,
+            "regularN": 0,
+            "facilityN": 1,
+            "coverageMean": null,
+            "envelopeUseMedian": null,
+            "bucketMedians": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "hallN": 0,
+            "hallEnvelope60Share": null,
+            "hallBelow60": [],
+            "facilityHallN": 1,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0,
+            "functionalShareMean": null,
+            "functionalMin": null,
+            "functionalShare55": 0,
+            "large3000": 0,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 0,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 0,
+            "droppedResidualArea": 3032.67,
+            "droppedResidualCells": 341,
+            "courtyardArea": 53543.36
+          },
+          "commercial": {
+            "n": 48,
+            "coverageMean": 0.565,
+            "envelope60Share": 0.896,
+            "envelopeUseMean": 0.812
+          },
+          "facilities": {
+            "n": 24,
+            "envelopeUseMean": 0.628,
+            "maxFootprintUseMean": 0.849
+          },
+          "overall": {
+            "buildings": 339,
+            "builtArea": 92127.04,
+            "gfa": 362377.78,
+            "storeysMean": 4.926,
+            "heightMean": 16.757,
+            "villaCount": 5,
+            "villaShareAll": 0.015,
+            "villa3Share": 0.2,
+            "unplaced": 2,
+            "builtParcels": 339,
+            "buildableParcels": 341,
+            "parcels": 409,
+            "courtyardArea": 53543.36,
+            "courtyardBlocks": 68,
+            "droppedResidualArea": 3032.67,
+            "droppedResidualCells": 341,
+            "withYard": 1,
+            "withGarage": 4,
+            "withTerrace": 2,
+            "withBalcony": 4
+          },
+          "buildingLayouts": {
+            "hallL": 1,
+            "rect": 267,
+            "complex": 4,
+            "campusWing": 6,
+            "uShape": 18,
+            "lShape": 22,
+            "tShape": 11,
+            "courtyard": 1,
+            "stepped": 5,
+            "campusBasic": 2,
+            "campus": 1,
+            "lWing": 1
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 0,
+              "builtAreaMean": null,
+              "builtAreaMedian": null,
+              "envelopeUseMean": null,
+              "envelopeUseMedian": null,
+              "envelope60Share": null,
+              "multiPart": 0,
+              "rotated": 0,
+              "layouts": {},
+              "shapes": {}
+            },
+            "facilityHalls": {
+              "n": 1,
+              "builtAreaMean": 2739.96,
+              "builtAreaMedian": 2739.96,
+              "envelopeUseMean": 0.328,
+              "envelopeUseMedian": 0.328,
+              "envelope60Share": 0,
+              "multiPart": 1,
+              "rotated": 0,
+              "layouts": {
+                "hallL": 1
+              },
+              "shapes": {
+                "lShape": 1
+              }
+            },
+            "allHalls": {
+              "n": 1,
+              "builtAreaMean": 2739.96,
+              "builtAreaMedian": 2739.96,
+              "envelopeUseMean": 0.328,
+              "envelopeUseMedian": 0.328,
+              "envelope60Share": 0,
+              "multiPart": 1,
+              "rotated": 0,
+              "layouts": {
+                "hallL": 1
+              },
+              "shapes": {
+                "lShape": 1
+              }
+            },
+            "facilities": {
+              "n": 24,
+              "builtAreaMean": 1737.043,
+              "builtAreaMedian": 1793.685,
+              "envelopeUseMean": 0.628,
+              "envelopeUseMedian": 0.662,
+              "envelope60Share": 0.833,
+              "multiPart": 19,
+              "rotated": 3,
+              "layouts": {
+                "hallL": 1,
+                "complex": 4,
+                "campusWing": 6,
+                "rect": 5,
+                "stepped": 5,
+                "campusBasic": 2,
+                "lWing": 1
+              },
+              "shapes": {
+                "lShape": 7,
+                "uShape": 4,
+                "campus": 8,
+                "rect": 5
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 2,
+                  "cap": 4200,
+                  "builtAreaMean": 2789.37,
+                  "builtAreaMedian": 2789.37,
+                  "builtAreaMax": 3246.74,
+                  "envelopeUseMean": 0.662,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "campusWing": 2
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 2420,
+                  "builtAreaMedian": 2420,
+                  "builtAreaMax": 2420,
+                  "envelopeUseMean": 0.658,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusWing": 1
+                  }
+                },
+                "school": {
+                  "n": 6,
+                  "cap": 2600,
+                  "builtAreaMean": 1930.793,
+                  "builtAreaMedian": 1765.335,
+                  "builtAreaMax": 2456.7,
+                  "envelopeUseMean": 0.646,
+                  "overCap": 0,
+                  "multiPart": 6,
+                  "layouts": {
+                    "campusWing": 3,
+                    "campusBasic": 2,
+                    "stepped": 1
+                  }
+                },
+                "kindergarten": {
+                  "n": 3,
+                  "cap": 900,
+                  "builtAreaMean": 575.077,
+                  "builtAreaMedian": 516,
+                  "builtAreaMax": 871,
+                  "envelopeUseMean": 0.496,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 2,
+                    "lWing": 1
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 2072,
+                  "builtAreaMedian": 2072,
+                  "builtAreaMax": 2310,
+                  "envelopeUseMean": 0.657,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 1,
+                    "stepped": 1
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1793.685,
+                  "builtAreaMedian": 1793.685,
+                  "builtAreaMax": 1830.37,
+                  "envelopeUseMean": 0.695,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1,
+                    "rect": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 6,
+                  "cap": 2600,
+                  "builtAreaMean": 1251,
+                  "builtAreaMedian": 1178.5,
+                  "builtAreaMax": 1950,
+                  "envelopeUseMean": 0.67,
+                  "overCap": 0,
+                  "multiPart": 5,
+                  "layouts": {
+                    "rect": 1,
+                    "stepped": 3,
+                    "complex": 2
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 2402.98,
+                  "builtAreaMedian": 2402.98,
+                  "builtAreaMax": 2402.98,
+                  "envelopeUseMean": 0.673,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 1,
+                  "cap": 10000,
+                  "builtAreaMean": 2739.96,
+                  "builtAreaMedian": 2739.96,
+                  "builtAreaMax": 2739.96,
+                  "envelopeUseMean": 0.328,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallL": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 0,
+                  "cap": 8000,
+                  "builtAreaMean": null,
+                  "builtAreaMedian": null,
+                  "builtAreaMax": null,
+                  "envelopeUseMean": null,
+                  "overCap": 0,
+                  "multiPart": 0,
+                  "layouts": {}
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallL": 1,
+                "rect": 267,
+                "complex": 4,
+                "campusWing": 6,
+                "uShape": 18,
+                "lShape": 22,
+                "tShape": 11,
+                "courtyard": 1,
+                "stepped": 5,
+                "campusBasic": 2,
+                "campus": 1,
+                "lWing": 1
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 19,
+              "sumByLayout": 339
+            },
+            "courtyards": {
+              "buildings": 19,
+              "area": 1290.01,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 1,
+              "hallWithLoadingZone": 1,
+              "loadingZoneParts": 1,
+              "loadingZoneArea": 56,
+              "rangierenArea": 678.13,
+              "lagerArea": 4158.73,
+              "yardArea": 4892.86,
+              "loadingZoneExceptions": 0,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "gardenCity",
+      "variant": "gardenCity",
+      "name": "Gartenstadt",
+      "seed": 42017,
+      "params": {
+        "mapSize": 1500,
+        "seed": 42017,
+        "roadDensity": 0.46,
+        "districtCount": 8,
+        "buildingCount": 520,
+        "averageBuildingHeight": 11,
+        "mainRoads": 5,
+        "sideRoads": 16,
+        "openSpaceShare": 0.3,
+        "infrastructureShare": 0.07
+      },
+      "node": {
+        "signature": "city-aeb261f0",
+        "valid": true,
+        "roads": 445,
+        "lanes": 2235,
+        "intersections": 217,
+        "blocks": 107,
+        "buildings": 520,
+        "districts": 8,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-8345742b",
+          "parcels": 142,
+          "blocksWithParcels": 103,
+          "blocksWithoutParcels": 4,
+          "facilities": 20,
+          "totalArea": 233320.44,
+          "envelopeArea": 201692.23,
+          "residents": 370,
+          "jobs": 5814,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "hospital": 1,
+            "university": 1,
+            "industryPark": 1,
+            "station": 2,
+            "administration": 2,
+            "school": 4,
+            "supermarket": 4,
+            "mall": 1,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "logistics": 3,
+            "infrastructure": 5,
+            "civic": 11,
+            "park": 23,
+            "square": 3,
+            "industrial": 7,
+            "transport": 2,
+            "singleFamily": 12,
+            "green": 11,
+            "retail": 5,
+            "downtown": 34,
+            "residential": 5,
+            "commercial": 21
+          },
+          "courtyardArea": 9563.56,
+          "droppedResidualArea": 521.43,
+          "droppedResidualCells": 54,
+          "coreRowParcels": 36,
+          "corePlazas": 2,
+          "coreRowBlocks": 7
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-61eaf422",
+          "buildings": 100,
+          "builtParcels": 100,
+          "buildableParcels": 100,
+          "unplaced": 0,
+          "builtArea": 60215.26,
+          "gfa": 151530.3,
+          "withParking": 39,
+          "withDriveway": 51,
+          "withCourtyard": 1,
+          "withYard": 10,
+          "withGarage": 4,
+          "withTerrace": 3,
+          "withBalcony": 5,
+          "withRow": 36,
+          "parkingSpaces": 323,
+          "gabledRoofs": 28,
+          "hipRoofs": 8,
+          "flatRoofs": 64,
+          "nonRectangular": 30,
+          "byType": {
+            "singleFamilyHouse": 18,
+            "apartmentHouse": 27,
+            "apartmentBlock": 6,
+            "officeBuilding": 7,
+            "shop": 15,
+            "supermarket": 4,
+            "industrialHall": 6,
+            "warehouse": 4,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 70,
+            "lShape": 14,
+            "tShape": 1,
+            "uShape": 5,
+            "courtyard": 0,
+            "campus": 10
+          },
+          "bySubtype": {
+            "logisticsHub": 1,
+            "hospital": 1,
+            "university": 1,
+            "industryPark": 1,
+            "station": 2,
+            "villa": 6,
+            "warehouse": 3,
+            "administration": 2,
+            "school": 4,
+            "hall": 5,
+            "facility": 4,
+            "rowShop": 4,
+            "rowHouse": 18,
+            "urbanBlock": 4,
+            "townhouse": 7,
+            "mixed": 2,
+            "house": 13,
+            "mall": 1,
+            "office": 7,
+            "kindergarten": 3,
+            "shop": 8,
+            "compactHouse": 1,
+            "block": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 1,
+            "school": 4,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallStepped": 5,
+            "campusTwin": 1,
+            "campusWing": 3,
+            "lWing": 4,
+            "campus": 4,
+            "hallComplex": 2,
+            "campusBasic": 2,
+            "rect": 67,
+            "hallRect": 3,
+            "complex": 2,
+            "lShape": 4,
+            "stepped": 1,
+            "tShape": 1,
+            "uShape": 1
+          },
+          "withLoadingZone": 10,
+          "loadingZoneExceptions": 1,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 30,
+          "rotatedBuildings": 8,
+          "withServiceBand": 3,
+          "serviceBandFallback": 7,
+          "complexBuildings": 23
+        },
+        "morphology": {
+          "core": {
+            "built": 37,
+            "blocks": 7,
+            "blocksWithCourtOrPlaza": 7,
+            "coverageMean": 0.602,
+            "envelopeUseMean": 0.991,
+            "maxFootprintUseMean": 0.991,
+            "rowShare": 0.973,
+            "rowShareMulti": 0.973,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 36,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.973,
+            "rowDepthMin": 11.17,
+            "rowDepthMean": 11.17,
+            "rowDepthMax": 11.17,
+            "rowCoverageMin": 0.601,
+            "rowCoverageMean": 0.602,
+            "rowCoverageMax": 0.603,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 3.703,
+            "heightMean": 11.878,
+            "heightMax": 16.1,
+            "lowRiseShare": 0.243,
+            "eightShare": 0,
+            "plazaShare": 0.051,
+            "plazaCount": 2,
+            "standaloneCount": 1,
+            "standaloneShare": 0.027
+          },
+          "singleFamily": {
+            "n": 12,
+            "parcelMedian": 987.44,
+            "share800": 0.583,
+            "bucketMedians": [
+              89.05,
+              132.25,
+              235.08,
+              453.155
+            ],
+            "large1000BuiltMedian": 279.45,
+            "large1000Villas": 6,
+            "coverageMean": 0.2,
+            "gardenMedian": 683.72,
+            "gardenPositive": true,
+            "smallMinBuilt": 75.68,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 5,
+            "coverageMean": 0.299,
+            "builtMedians": [
+              125.8,
+              160.905,
+              null
+            ],
+            "storeysMean": 2.4
+          },
+          "industry": {
+            "n": 10,
+            "regularN": 8,
+            "facilityN": 2,
+            "coverageMean": 0.543,
+            "envelopeUseMedian": 0.845,
+            "bucketMedians": [
+              818,
+              1312.455,
+              2365.42,
+              null
+            ],
+            "hallN": 8,
+            "hallEnvelope60Share": 1,
+            "hallBelow60": [],
+            "facilityHallN": 2,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0.8,
+            "functionalShareMean": 0.678,
+            "functionalMin": 0.55,
+            "functionalShare55": 1,
+            "large3000": 2,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 2,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 107,
+            "droppedResidualArea": 521.43,
+            "droppedResidualCells": 54,
+            "courtyardArea": 9563.56
+          },
+          "commercial": {
+            "n": 21,
+            "coverageMean": 0.542,
+            "envelope60Share": 0.905,
+            "envelopeUseMean": 0.816
+          },
+          "facilities": {
+            "n": 20,
+            "envelopeUseMean": 0.566,
+            "maxFootprintUseMean": 0.775
+          },
+          "overall": {
+            "buildings": 100,
+            "builtArea": 60215.26,
+            "gfa": 151530.3,
+            "storeysMean": 2.85,
+            "heightMean": 10.19,
+            "villaCount": 6,
+            "villaShareAll": 0.06,
+            "villa3Share": 0.167,
+            "unplaced": 0,
+            "builtParcels": 100,
+            "buildableParcels": 100,
+            "parcels": 142,
+            "courtyardArea": 9563.56,
+            "courtyardBlocks": 17,
+            "droppedResidualArea": 521.43,
+            "droppedResidualCells": 54,
+            "withYard": 10,
+            "withGarage": 4,
+            "withTerrace": 3,
+            "withBalcony": 5
+          },
+          "buildingLayouts": {
+            "hallStepped": 5,
+            "campusTwin": 1,
+            "campusWing": 3,
+            "lWing": 4,
+            "campus": 4,
+            "hallComplex": 2,
+            "campusBasic": 2,
+            "rect": 67,
+            "hallRect": 3,
+            "complex": 2,
+            "lShape": 4,
+            "stepped": 1,
+            "tShape": 1,
+            "uShape": 1
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 8,
+              "builtAreaMean": 1335.219,
+              "builtAreaMedian": 1087.5,
+              "envelopeUseMean": 0.642,
+              "envelopeUseMedian": 0.639,
+              "envelope60Share": 1,
+              "multiPart": 5,
+              "rotated": 1,
+              "layouts": {
+                "hallComplex": 2,
+                "hallStepped": 3,
+                "hallRect": 3
+              },
+              "shapes": {
+                "uShape": 2,
+                "lShape": 3,
+                "rect": 3
+              }
+            },
+            "facilityHalls": {
+              "n": 2,
+              "builtAreaMean": 2752.07,
+              "builtAreaMedian": 2752.07,
+              "envelopeUseMean": 0.315,
+              "envelopeUseMedian": 0.315,
+              "envelope60Share": 0,
+              "multiPart": 2,
+              "rotated": 0,
+              "layouts": {
+                "hallStepped": 2
+              },
+              "shapes": {
+                "lShape": 2
+              }
+            },
+            "allHalls": {
+              "n": 10,
+              "builtAreaMean": 1618.589,
+              "builtAreaMedian": 1312.455,
+              "envelopeUseMean": 0.576,
+              "envelopeUseMedian": 0.624,
+              "envelope60Share": 0.8,
+              "multiPart": 7,
+              "rotated": 1,
+              "layouts": {
+                "hallComplex": 2,
+                "hallStepped": 5,
+                "hallRect": 3
+              },
+              "shapes": {
+                "uShape": 2,
+                "lShape": 5,
+                "rect": 3
+              }
+            },
+            "facilities": {
+              "n": 20,
+              "builtAreaMean": 1926.188,
+              "builtAreaMedian": 1971.36,
+              "envelopeUseMean": 0.566,
+              "envelopeUseMedian": 0.597,
+              "envelope60Share": 0.5,
+              "multiPart": 15,
+              "rotated": 3,
+              "layouts": {
+                "hallStepped": 2,
+                "campusTwin": 1,
+                "campusWing": 3,
+                "lWing": 4,
+                "campusBasic": 2,
+                "rect": 5,
+                "complex": 2,
+                "stepped": 1
+              },
+              "shapes": {
+                "lShape": 7,
+                "campus": 6,
+                "rect": 5,
+                "uShape": 2
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 3825.67,
+                  "builtAreaMedian": 3825.67,
+                  "builtAreaMax": 3825.67,
+                  "envelopeUseMean": 0.493,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusTwin": 1
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 4073.3,
+                  "builtAreaMedian": 4073.3,
+                  "builtAreaMax": 4073.3,
+                  "envelopeUseMean": 0.639,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusWing": 1
+                  }
+                },
+                "school": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 2039.012,
+                  "builtAreaMedian": 2217.79,
+                  "builtAreaMax": 2401.47,
+                  "envelopeUseMean": 0.626,
+                  "overCap": 0,
+                  "multiPart": 4,
+                  "layouts": {
+                    "campusBasic": 2,
+                    "campusWing": 2
+                  }
+                },
+                "kindergarten": {
+                  "n": 3,
+                  "cap": 900,
+                  "builtAreaMean": 789,
+                  "builtAreaMedian": 819,
+                  "builtAreaMax": 852,
+                  "envelopeUseMean": 0.598,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 2,
+                    "lWing": 1
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 2328,
+                  "builtAreaMedian": 2328,
+                  "builtAreaMax": 2328,
+                  "envelopeUseMean": 0.454,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "lWing": 2
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1541.5,
+                  "builtAreaMedian": 1541.5,
+                  "builtAreaMax": 2134,
+                  "envelopeUseMean": 0.629,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "lWing": 1,
+                    "complex": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 1267.395,
+                  "builtAreaMedian": 993.29,
+                  "builtAreaMax": 2522,
+                  "envelopeUseMean": 0.627,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 3,
+                    "stepped": 1
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 1789.02,
+                  "builtAreaMedian": 1789.02,
+                  "builtAreaMax": 1789.02,
+                  "envelopeUseMean": 0.584,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 1,
+                  "cap": 10000,
+                  "builtAreaMean": 3695.42,
+                  "builtAreaMedian": 3695.42,
+                  "builtAreaMax": 3695.42,
+                  "envelopeUseMean": 0.332,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallStepped": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 1,
+                  "cap": 8000,
+                  "builtAreaMean": 1808.72,
+                  "builtAreaMedian": 1808.72,
+                  "builtAreaMax": 1808.72,
+                  "envelopeUseMean": 0.299,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallStepped": 1
+                  }
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallStepped": 5,
+                "campusTwin": 1,
+                "campusWing": 3,
+                "lWing": 4,
+                "campus": 4,
+                "hallComplex": 2,
+                "campusBasic": 2,
+                "rect": 67,
+                "hallRect": 3,
+                "complex": 2,
+                "lShape": 4,
+                "stepped": 1,
+                "tShape": 1,
+                "uShape": 1
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 23,
+              "sumByLayout": 100
+            },
+            "courtyards": {
+              "buildings": 1,
+              "area": 32.98,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 10,
+              "hallWithLoadingZone": 10,
+              "loadingZoneParts": 10,
+              "loadingZoneArea": 507,
+              "rangierenArea": 922.47,
+              "lagerArea": 13512.66,
+              "yardArea": 14942.13,
+              "loadingZoneExceptions": 1,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-f7d9d015",
+        "valid": true,
+        "roads": 445,
+        "lanes": 2234,
+        "intersections": 217,
+        "blocks": 107,
+        "buildings": 520,
+        "districts": 8,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-be305910",
+          "parcels": 140,
+          "blocksWithParcels": 103,
+          "blocksWithoutParcels": 4,
+          "facilities": 20,
+          "totalArea": 235983.41,
+          "envelopeArea": 204156.78,
+          "residents": 352,
+          "jobs": 5963,
+          "facilityCounts": {
+            "logisticsHub": 1,
+            "industryPark": 1,
+            "hospital": 1,
+            "university": 1,
+            "station": 2,
+            "administration": 2,
+            "school": 4,
+            "supermarket": 4,
+            "mall": 1,
+            "kindergarten": 3
+          },
+          "byKind": {
+            "logistics": 4,
+            "industrial": 7,
+            "civic": 11,
+            "park": 23,
+            "square": 3,
+            "infrastructure": 6,
+            "transport": 2,
+            "singleFamily": 14,
+            "green": 10,
+            "retail": 5,
+            "downtown": 32,
+            "residential": 5,
+            "commercial": 18
+          },
+          "courtyardArea": 8679.31,
+          "droppedResidualArea": 502.51,
+          "droppedResidualCells": 55,
+          "coreRowParcels": 29,
+          "corePlazas": 2,
+          "coreRowBlocks": 6
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-5ed17852",
+          "buildings": 95,
+          "builtParcels": 95,
+          "buildableParcels": 98,
+          "unplaced": 3,
+          "builtArea": 61406.78,
+          "gfa": 153408.48,
+          "withParking": 41,
+          "withDriveway": 60,
+          "withCourtyard": 1,
+          "withYard": 11,
+          "withGarage": 2,
+          "withTerrace": 0,
+          "withBalcony": 4,
+          "withRow": 29,
+          "parkingSpaces": 350,
+          "gabledRoofs": 24,
+          "hipRoofs": 4,
+          "flatRoofs": 67,
+          "nonRectangular": 28,
+          "byType": {
+            "singleFamilyHouse": 18,
+            "apartmentHouse": 20,
+            "apartmentBlock": 7,
+            "officeBuilding": 8,
+            "shop": 14,
+            "supermarket": 4,
+            "industrialHall": 5,
+            "warehouse": 6,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 67,
+            "lShape": 9,
+            "tShape": 4,
+            "uShape": 7,
+            "courtyard": 0,
+            "campus": 8
+          },
+          "bySubtype": {
+            "logisticsHub": 1,
+            "industryPark": 1,
+            "hospital": 1,
+            "university": 1,
+            "warehouse": 5,
+            "station": 2,
+            "villa": 4,
+            "administration": 2,
+            "school": 4,
+            "hall": 4,
+            "facility": 4,
+            "rowShop": 3,
+            "rowHouse": 14,
+            "urbanBlock": 5,
+            "townhouse": 6,
+            "mixed": 2,
+            "house": 12,
+            "mall": 1,
+            "office": 8,
+            "kindergarten": 3,
+            "shop": 8,
+            "compactHouse": 2,
+            "block": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 1,
+            "school": 4,
+            "kindergarten": 3,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallTwin": 1,
+            "hallT": 1,
+            "campusTwin": 1,
+            "campusWing": 3,
+            "hallStepped": 3,
+            "hallComplex": 4,
+            "lWing": 4,
+            "campus": 2,
+            "campusBasic": 2,
+            "rect": 64,
+            "complex": 2,
+            "tShape": 3,
+            "hallRect": 2,
+            "lShape": 1,
+            "stepped": 1,
+            "uShape": 1
+          },
+          "withLoadingZone": 11,
+          "loadingZoneExceptions": 4,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 29,
+          "rotatedBuildings": 10,
+          "withServiceBand": 7,
+          "serviceBandFallback": 4,
+          "complexBuildings": 24
+        },
+        "morphology": {
+          "core": {
+            "built": 31,
+            "blocks": 6,
+            "blocksWithCourtOrPlaza": 6,
+            "coverageMean": 0.602,
+            "envelopeUseMean": 0.989,
+            "maxFootprintUseMean": 0.989,
+            "rowShare": 0.935,
+            "rowShareMulti": 0.935,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 29,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.935,
+            "rowDepthMin": 11.17,
+            "rowDepthMean": 11.17,
+            "rowDepthMax": 11.17,
+            "rowCoverageMin": 0.601,
+            "rowCoverageMean": 0.602,
+            "rowCoverageMax": 0.603,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 3.742,
+            "heightMean": 12.039,
+            "heightMax": 16.1,
+            "lowRiseShare": 0.258,
+            "eightShare": 0,
+            "plazaShare": 0.061,
+            "plazaCount": 2,
+            "standaloneCount": 2,
+            "standaloneShare": 0.065
+          },
+          "singleFamily": {
+            "n": 13,
+            "parcelMedian": 590.9,
+            "share800": 0.385,
+            "bucketMedians": [
+              102.42,
+              124.09,
+              277.19,
+              480.36
+            ],
+            "large1000BuiltMedian": 320.27,
+            "large1000Villas": 4,
+            "coverageMean": 0.221,
+            "gardenMedian": 444.27,
+            "gardenPositive": true,
+            "smallMinBuilt": 75.68,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 3,
+            "coverageMean": 0.321,
+            "builtMedians": [
+              null,
+              217.21,
+              null
+            ],
+            "storeysMean": 2.333
+          },
+          "industry": {
+            "n": 11,
+            "regularN": 9,
+            "facilityN": 2,
+            "coverageMean": 0.55,
+            "envelopeUseMedian": 0.852,
+            "bucketMedians": [
+              772,
+              1326,
+              1958.01,
+              null
+            ],
+            "hallN": 9,
+            "hallEnvelope60Share": 1,
+            "hallBelow60": [],
+            "facilityHallN": 2,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0.818,
+            "functionalShareMean": 0.681,
+            "functionalMin": 0.654,
+            "functionalShare55": 1,
+            "large3000": 3,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 3,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 110,
+            "droppedResidualArea": 502.51,
+            "droppedResidualCells": 55,
+            "courtyardArea": 8679.31
+          },
+          "commercial": {
+            "n": 18,
+            "coverageMean": 0.477,
+            "envelope60Share": 0.722,
+            "envelopeUseMean": 0.705
+          },
+          "facilities": {
+            "n": 20,
+            "envelopeUseMean": 0.573,
+            "maxFootprintUseMean": 0.786
+          },
+          "overall": {
+            "buildings": 95,
+            "builtArea": 61406.78,
+            "gfa": 153408.48,
+            "storeysMean": 2.8,
+            "heightMean": 10.154,
+            "villaCount": 4,
+            "villaShareAll": 0.042,
+            "villa3Share": 0.25,
+            "unplaced": 3,
+            "builtParcels": 95,
+            "buildableParcels": 98,
+            "parcels": 140,
+            "courtyardArea": 8679.31,
+            "courtyardBlocks": 15,
+            "droppedResidualArea": 502.51,
+            "droppedResidualCells": 55,
+            "withYard": 11,
+            "withGarage": 2,
+            "withTerrace": 0,
+            "withBalcony": 4
+          },
+          "buildingLayouts": {
+            "hallTwin": 1,
+            "hallT": 1,
+            "campusTwin": 1,
+            "campusWing": 3,
+            "hallStepped": 3,
+            "hallComplex": 4,
+            "lWing": 4,
+            "campus": 2,
+            "campusBasic": 2,
+            "rect": 64,
+            "complex": 2,
+            "tShape": 3,
+            "hallRect": 2,
+            "lShape": 1,
+            "stepped": 1,
+            "uShape": 1
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 9,
+              "builtAreaMean": 1304.558,
+              "builtAreaMedian": 1239,
+              "envelopeUseMean": 0.647,
+              "envelopeUseMedian": 0.638,
+              "envelope60Share": 1,
+              "multiPart": 7,
+              "rotated": 3,
+              "layouts": {
+                "hallStepped": 3,
+                "hallComplex": 4,
+                "hallRect": 2
+              },
+              "shapes": {
+                "lShape": 3,
+                "uShape": 4,
+                "rect": 2
+              }
+            },
+            "facilityHalls": {
+              "n": 2,
+              "builtAreaMean": 2871.155,
+              "builtAreaMedian": 2871.155,
+              "envelopeUseMean": 0.328,
+              "envelopeUseMedian": 0.328,
+              "envelope60Share": 0,
+              "multiPart": 2,
+              "rotated": 0,
+              "layouts": {
+                "hallTwin": 1,
+                "hallT": 1
+              },
+              "shapes": {
+                "rect": 1,
+                "tShape": 1
+              }
+            },
+            "allHalls": {
+              "n": 11,
+              "builtAreaMean": 1589.394,
+              "builtAreaMedian": 1413,
+              "envelopeUseMean": 0.589,
+              "envelopeUseMedian": 0.628,
+              "envelope60Share": 0.818,
+              "multiPart": 9,
+              "rotated": 3,
+              "layouts": {
+                "hallStepped": 3,
+                "hallComplex": 4,
+                "hallRect": 2,
+                "hallTwin": 1,
+                "hallT": 1
+              },
+              "shapes": {
+                "lShape": 3,
+                "uShape": 4,
+                "rect": 3,
+                "tShape": 1
+              }
+            },
+            "facilities": {
+              "n": 20,
+              "builtAreaMean": 1976.084,
+              "builtAreaMedian": 2112,
+              "envelopeUseMean": 0.573,
+              "envelopeUseMedian": 0.612,
+              "envelope60Share": 0.6,
+              "multiPart": 15,
+              "rotated": 4,
+              "layouts": {
+                "hallTwin": 1,
+                "hallT": 1,
+                "campusTwin": 1,
+                "campusWing": 3,
+                "lWing": 4,
+                "campusBasic": 2,
+                "rect": 5,
+                "complex": 2,
+                "stepped": 1
+              },
+              "shapes": {
+                "rect": 6,
+                "tShape": 1,
+                "campus": 6,
+                "lShape": 5,
+                "uShape": 2
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 3825.67,
+                  "builtAreaMedian": 3825.67,
+                  "builtAreaMax": 3825.67,
+                  "envelopeUseMean": 0.49,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusTwin": 1
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 4073.3,
+                  "builtAreaMedian": 4073.3,
+                  "builtAreaMax": 4073.3,
+                  "envelopeUseMean": 0.639,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusWing": 1
+                  }
+                },
+                "school": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 2106.238,
+                  "builtAreaMedian": 2288.82,
+                  "builtAreaMax": 2522.31,
+                  "envelopeUseMean": 0.644,
+                  "overCap": 0,
+                  "multiPart": 4,
+                  "layouts": {
+                    "campusBasic": 2,
+                    "campusWing": 2
+                  }
+                },
+                "kindergarten": {
+                  "n": 3,
+                  "cap": 900,
+                  "builtAreaMean": 789,
+                  "builtAreaMedian": 819,
+                  "builtAreaMax": 852,
+                  "envelopeUseMean": 0.598,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 2,
+                    "lWing": 1
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 2328,
+                  "builtAreaMedian": 2328,
+                  "builtAreaMax": 2328,
+                  "envelopeUseMean": 0.454,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "lWing": 2
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1609,
+                  "builtAreaMedian": 1609,
+                  "builtAreaMax": 2134,
+                  "envelopeUseMean": 0.622,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "lWing": 1,
+                    "complex": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 1281.11,
+                  "builtAreaMedian": 997.375,
+                  "builtAreaMax": 2522,
+                  "envelopeUseMean": 0.618,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 3,
+                    "stepped": 1
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 2090,
+                  "builtAreaMedian": 2090,
+                  "builtAreaMax": 2090,
+                  "envelopeUseMean": 0.68,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 1,
+                  "cap": 10000,
+                  "builtAreaMean": 3684.28,
+                  "builtAreaMedian": 3684.28,
+                  "builtAreaMax": 3684.28,
+                  "envelopeUseMean": 0.332,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallTwin": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 1,
+                  "cap": 8000,
+                  "builtAreaMean": 2058.03,
+                  "builtAreaMedian": 2058.03,
+                  "builtAreaMax": 2058.03,
+                  "envelopeUseMean": 0.323,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallT": 1
+                  }
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallTwin": 1,
+                "hallT": 1,
+                "campusTwin": 1,
+                "campusWing": 3,
+                "hallStepped": 3,
+                "hallComplex": 4,
+                "lWing": 4,
+                "campus": 2,
+                "campusBasic": 2,
+                "rect": 64,
+                "complex": 2,
+                "tShape": 3,
+                "hallRect": 2,
+                "lShape": 1,
+                "stepped": 1,
+                "uShape": 1
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 24,
+              "sumByLayout": 95
+            },
+            "courtyards": {
+              "buildings": 1,
+              "area": 53.02,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 11,
+              "hallWithLoadingZone": 11,
+              "loadingZoneParts": 11,
+              "loadingZoneArea": 474,
+              "rangierenArea": 1333.68,
+              "lagerArea": 13057.6,
+              "yardArea": 14865.28,
+              "loadingZoneExceptions": 4,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "industryHub",
+      "variant": "industryHub",
+      "name": "Industrie- und Hafenstadt",
+      "seed": 90311,
+      "params": {
+        "mapSize": 2200,
+        "seed": 90311,
+        "roadDensity": 0.58,
+        "districtCount": 9,
+        "buildingCount": 650,
+        "averageBuildingHeight": 16,
+        "mainRoads": 7,
+        "sideRoads": 24,
+        "openSpaceShare": 0.16,
+        "infrastructureShare": 0.2
+      },
+      "node": {
+        "signature": "city-ff322636",
+        "valid": true,
+        "roads": 1240,
+        "lanes": 6971,
+        "intersections": 747,
+        "blocks": 372,
+        "buildings": 650,
+        "districts": 9,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-e8d6d859",
+          "parcels": 735,
+          "blocksWithParcels": 353,
+          "blocksWithoutParcels": 19,
+          "facilities": 22,
+          "totalArea": 881878.08,
+          "envelopeArea": 753567.41,
+          "residents": 6039,
+          "jobs": 13769,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "university": 1,
+            "hospital": 2,
+            "industryPark": 1,
+            "school": 4,
+            "mall": 1,
+            "station": 2,
+            "administration": 2,
+            "supermarket": 4,
+            "kindergarten": 2
+          },
+          "byKind": {
+            "logistics": 9,
+            "infrastructure": 39,
+            "civic": 11,
+            "singleFamily": 81,
+            "park": 74,
+            "downtown": 198,
+            "industrial": 2,
+            "residential": 183,
+            "retail": 5,
+            "commercial": 103,
+            "transport": 2,
+            "green": 18,
+            "square": 10
+          },
+          "courtyardArea": 109255.64,
+          "droppedResidualArea": 3382.87,
+          "droppedResidualCells": 368,
+          "coreRowParcels": 187,
+          "corePlazas": 12,
+          "coreRowBlocks": 41
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-88227072",
+          "buildings": 583,
+          "builtParcels": 583,
+          "buildableParcels": 594,
+          "unplaced": 11,
+          "builtArea": 163820.59,
+          "gfa": 525241.81,
+          "withParking": 157,
+          "withDriveway": 309,
+          "withCourtyard": 55,
+          "withYard": 11,
+          "withGarage": 12,
+          "withTerrace": 7,
+          "withBalcony": 16,
+          "withRow": 187,
+          "parkingSpaces": 952,
+          "gabledRoofs": 187,
+          "hipRoofs": 39,
+          "flatRoofs": 357,
+          "nonRectangular": 171,
+          "byType": {
+            "singleFamilyHouse": 84,
+            "apartmentHouse": 220,
+            "apartmentBlock": 82,
+            "officeBuilding": 74,
+            "shop": 95,
+            "supermarket": 4,
+            "industrialHall": 2,
+            "warehouse": 9,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 412,
+            "lShape": 78,
+            "tShape": 20,
+            "uShape": 58,
+            "courtyard": 2,
+            "campus": 13
+          },
+          "bySubtype": {
+            "logisticsHub": 3,
+            "university": 1,
+            "hospital": 2,
+            "villa": 19,
+            "rowShop": 46,
+            "townhouse": 13,
+            "warehouse": 6,
+            "industryPark": 1,
+            "urbanBlock": 78,
+            "house": 197,
+            "school": 4,
+            "office": 74,
+            "mixed": 13,
+            "rowHouse": 66,
+            "mall": 1,
+            "shop": 35,
+            "hall": 1,
+            "station": 2,
+            "compactHouse": 9,
+            "administration": 2,
+            "facility": 4,
+            "kindergarten": 2,
+            "block": 4
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 4,
+            "kindergarten": 2,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallStepped": 8,
+            "campusBasic": 1,
+            "campusWing": 6,
+            "uShape": 53,
+            "lShape": 67,
+            "rect": 411,
+            "hallComplex": 1,
+            "hallU": 1,
+            "tShape": 20,
+            "courtyard": 2,
+            "complex": 3,
+            "hallRect": 1,
+            "stepped": 3,
+            "campus": 6
+          },
+          "withLoadingZone": 11,
+          "loadingZoneExceptions": 2,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 171,
+          "rotatedBuildings": 30,
+          "withServiceBand": 5,
+          "serviceBandFallback": 6,
+          "complexBuildings": 24
+        },
+        "morphology": {
+          "core": {
+            "built": 198,
+            "blocks": 41,
+            "blocksWithCourtOrPlaza": 41,
+            "coverageMean": 0.671,
+            "envelopeUseMean": 0.985,
+            "maxFootprintUseMean": 0.985,
+            "rowShare": 0.944,
+            "rowShareMulti": 0.944,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 187,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.939,
+            "rowDepthMin": 12.27,
+            "rowDepthMean": 12.27,
+            "rowDepthMax": 12.27,
+            "rowCoverageMin": 0.679,
+            "rowCoverageMean": 0.68,
+            "rowCoverageMax": 0.681,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 5.076,
+            "heightMean": 17.303,
+            "heightMax": 24.1,
+            "lowRiseShare": 0.096,
+            "eightShare": 0,
+            "plazaShare": 0.057,
+            "plazaCount": 12,
+            "standaloneCount": 12,
+            "standaloneShare": 0.061
+          },
+          "singleFamily": {
+            "n": 76,
+            "parcelMedian": 651.735,
+            "share800": 0.329,
+            "bucketMedians": [
+              95.605,
+              148.36,
+              263.78,
+              427.115
+            ],
+            "large1000BuiltMedian": 322.415,
+            "large1000Villas": 11,
+            "coverageMean": 0.25,
+            "gardenMedian": 464.005,
+            "gardenPositive": true,
+            "smallMinBuilt": 72.04,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 181,
+            "coverageMean": 0.356,
+            "builtMedians": [
+              117.18,
+              229.64,
+              384.07
+            ],
+            "storeysMean": 3.486
+          },
+          "industry": {
+            "n": 11,
+            "regularN": 7,
+            "facilityN": 4,
+            "coverageMean": 0.555,
+            "envelopeUseMedian": 0.854,
+            "bucketMedians": [
+              null,
+              1530,
+              2107,
+              3951.63
+            ],
+            "hallN": 7,
+            "hallEnvelope60Share": 1,
+            "hallBelow60": [],
+            "facilityHallN": 4,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0.636,
+            "functionalShareMean": 0.711,
+            "functionalMin": 0.624,
+            "functionalShare55": 1,
+            "large3000": 6,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 7,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 126,
+            "droppedResidualArea": 3382.87,
+            "droppedResidualCells": 368,
+            "courtyardArea": 109255.64
+          },
+          "commercial": {
+            "n": 101,
+            "coverageMean": 0.555,
+            "envelope60Share": 0.901,
+            "envelopeUseMean": 0.816
+          },
+          "facilities": {
+            "n": 22,
+            "envelopeUseMean": 0.569,
+            "maxFootprintUseMean": 0.769
+          },
+          "overall": {
+            "buildings": 583,
+            "builtArea": 163820.59,
+            "gfa": 525241.81,
+            "storeysMean": 3.858,
+            "heightMean": 12.913,
+            "villaCount": 19,
+            "villaShareAll": 0.033,
+            "villa3Share": 0.211,
+            "unplaced": 11,
+            "builtParcels": 583,
+            "buildableParcels": 594,
+            "parcels": 735,
+            "courtyardArea": 109255.64,
+            "courtyardBlocks": 96,
+            "droppedResidualArea": 3382.87,
+            "droppedResidualCells": 368,
+            "withYard": 11,
+            "withGarage": 12,
+            "withTerrace": 7,
+            "withBalcony": 16
+          },
+          "buildingLayouts": {
+            "hallStepped": 8,
+            "campusBasic": 1,
+            "campusWing": 6,
+            "uShape": 53,
+            "lShape": 67,
+            "rect": 411,
+            "hallComplex": 1,
+            "hallU": 1,
+            "tShape": 20,
+            "courtyard": 2,
+            "complex": 3,
+            "hallRect": 1,
+            "stepped": 3,
+            "campus": 6
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 7,
+              "builtAreaMean": 2413.437,
+              "builtAreaMedian": 2107,
+              "envelopeUseMean": 0.627,
+              "envelopeUseMedian": 0.62,
+              "envelope60Share": 1,
+              "multiPart": 6,
+              "rotated": 1,
+              "layouts": {
+                "hallStepped": 5,
+                "hallComplex": 1,
+                "hallRect": 1
+              },
+              "shapes": {
+                "lShape": 5,
+                "uShape": 1,
+                "rect": 1
+              }
+            },
+            "facilityHalls": {
+              "n": 4,
+              "builtAreaMean": 3834.178,
+              "builtAreaMedian": 3841.535,
+              "envelopeUseMean": 0.29,
+              "envelopeUseMedian": 0.301,
+              "envelope60Share": 0,
+              "multiPart": 4,
+              "rotated": 0,
+              "layouts": {
+                "hallStepped": 3,
+                "hallU": 1
+              },
+              "shapes": {
+                "lShape": 3,
+                "uShape": 1
+              }
+            },
+            "allHalls": {
+              "n": 11,
+              "builtAreaMean": 2930.07,
+              "builtAreaMedian": 2196.73,
+              "envelopeUseMean": 0.505,
+              "envelopeUseMedian": 0.618,
+              "envelope60Share": 0.636,
+              "multiPart": 10,
+              "rotated": 1,
+              "layouts": {
+                "hallStepped": 8,
+                "hallComplex": 1,
+                "hallRect": 1,
+                "hallU": 1
+              },
+              "shapes": {
+                "lShape": 8,
+                "uShape": 2,
+                "rect": 1
+              }
+            },
+            "facilities": {
+              "n": 22,
+              "builtAreaMean": 2256.483,
+              "builtAreaMedian": 2027.42,
+              "envelopeUseMean": 0.569,
+              "envelopeUseMedian": 0.642,
+              "envelope60Share": 0.591,
+              "multiPart": 17,
+              "rotated": 4,
+              "layouts": {
+                "hallStepped": 3,
+                "campusBasic": 1,
+                "campusWing": 6,
+                "hallU": 1,
+                "complex": 3,
+                "rect": 5,
+                "stepped": 3
+              },
+              "shapes": {
+                "lShape": 6,
+                "campus": 7,
+                "uShape": 4,
+                "rect": 5
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 2,
+                  "cap": 4200,
+                  "builtAreaMean": 3541.91,
+                  "builtAreaMedian": 3541.91,
+                  "builtAreaMax": 4068.01,
+                  "envelopeUseMean": 0.612,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "campusWing": 2
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 4022.18,
+                  "builtAreaMedian": 4022.18,
+                  "builtAreaMax": 4022.18,
+                  "envelopeUseMean": 0.423,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusBasic": 1
+                  }
+                },
+                "school": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 2039.748,
+                  "builtAreaMedian": 2280.995,
+                  "builtAreaMax": 2522,
+                  "envelopeUseMean": 0.636,
+                  "overCap": 0,
+                  "multiPart": 4,
+                  "layouts": {
+                    "campusWing": 4
+                  }
+                },
+                "kindergarten": {
+                  "n": 2,
+                  "cap": 900,
+                  "builtAreaMean": 726.715,
+                  "builtAreaMedian": 726.715,
+                  "builtAreaMax": 853.43,
+                  "envelopeUseMean": 0.616,
+                  "overCap": 0,
+                  "multiPart": 0,
+                  "layouts": {
+                    "rect": 2
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 1814.42,
+                  "builtAreaMedian": 1814.42,
+                  "builtAreaMax": 2012.84,
+                  "envelopeUseMean": 0.683,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 1,
+                    "complex": 1
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1232.5,
+                  "builtAreaMedian": 1232.5,
+                  "builtAreaMax": 1365,
+                  "envelopeUseMean": 0.655,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "stepped": 1,
+                    "complex": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 1100.08,
+                  "builtAreaMedian": 1125,
+                  "builtAreaMax": 1526.32,
+                  "envelopeUseMean": 0.641,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "rect": 2,
+                    "stepped": 2
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 3093.33,
+                  "builtAreaMedian": 3093.33,
+                  "builtAreaMax": 3093.33,
+                  "envelopeUseMean": 0.685,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 3,
+                  "cap": 10000,
+                  "builtAreaMean": 4379.993,
+                  "builtAreaMedian": 5486.34,
+                  "builtAreaMax": 5606.93,
+                  "envelopeUseMean": 0.253,
+                  "overCap": 0,
+                  "multiPart": 3,
+                  "layouts": {
+                    "hallStepped": 2,
+                    "hallU": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 1,
+                  "cap": 8000,
+                  "builtAreaMean": 2196.73,
+                  "builtAreaMedian": 2196.73,
+                  "builtAreaMax": 2196.73,
+                  "envelopeUseMean": 0.404,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallStepped": 1
+                  }
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallStepped": 8,
+                "campusBasic": 1,
+                "campusWing": 6,
+                "uShape": 53,
+                "lShape": 67,
+                "rect": 411,
+                "hallComplex": 1,
+                "hallU": 1,
+                "tShape": 20,
+                "courtyard": 2,
+                "complex": 3,
+                "hallRect": 1,
+                "stepped": 3,
+                "campus": 6
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 24,
+              "sumByLayout": 583
+            },
+            "courtyards": {
+              "buildings": 55,
+              "area": 4598.66,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 11,
+              "hallWithLoadingZone": 11,
+              "loadingZoneParts": 11,
+              "loadingZoneArea": 549.34,
+              "rangierenArea": 6363.79,
+              "lagerArea": 45504.16,
+              "yardArea": 52417.29,
+              "loadingZoneExceptions": 2,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      },
+      "browser": {
+        "signature": "city-92754430",
+        "valid": true,
+        "roads": 1240,
+        "lanes": 6971,
+        "intersections": 748,
+        "blocks": 372,
+        "buildings": 650,
+        "districts": 9,
+        "garages": 2,
+        "parkingSpots": 46,
+        "parcel": {
+          "version": "parcel-plan-1.2",
+          "signature": "parcel-38bc0507",
+          "parcels": 721,
+          "blocksWithParcels": 352,
+          "blocksWithoutParcels": 20,
+          "facilities": 22,
+          "totalArea": 893684.31,
+          "envelopeArea": 766080.82,
+          "residents": 6007,
+          "jobs": 14479,
+          "facilityCounts": {
+            "logisticsHub": 3,
+            "university": 1,
+            "hospital": 2,
+            "school": 4,
+            "industryPark": 1,
+            "administration": 2,
+            "mall": 1,
+            "station": 2,
+            "supermarket": 4,
+            "kindergarten": 2
+          },
+          "byKind": {
+            "logistics": 9,
+            "infrastructure": 36,
+            "civic": 11,
+            "singleFamily": 80,
+            "park": 74,
+            "downtown": 197,
+            "industrial": 2,
+            "residential": 176,
+            "commercial": 103,
+            "retail": 5,
+            "transport": 2,
+            "green": 22,
+            "square": 4
+          },
+          "courtyardArea": 97584.06,
+          "droppedResidualArea": 3502.46,
+          "droppedResidualCells": 396,
+          "coreRowParcels": 181,
+          "corePlazas": 11,
+          "coreRowBlocks": 39
+        },
+        "building": {
+          "version": "building-plan-1.2.2",
+          "signature": "build-a083b9a4",
+          "buildings": 576,
+          "builtParcels": 576,
+          "buildableParcels": 585,
+          "unplaced": 9,
+          "builtArea": 163272.97,
+          "gfa": 528600.66,
+          "withParking": 164,
+          "withDriveway": 308,
+          "withCourtyard": 71,
+          "withYard": 11,
+          "withGarage": 16,
+          "withTerrace": 10,
+          "withBalcony": 20,
+          "withRow": 181,
+          "parkingSpaces": 1036,
+          "gabledRoofs": 176,
+          "hipRoofs": 32,
+          "flatRoofs": 368,
+          "nonRectangular": 181,
+          "byType": {
+            "singleFamilyHouse": 82,
+            "apartmentHouse": 205,
+            "apartmentBlock": 105,
+            "officeBuilding": 72,
+            "shop": 84,
+            "supermarket": 4,
+            "industrialHall": 2,
+            "warehouse": 9,
+            "publicBuilding": 13
+          },
+          "byShape": {
+            "rect": 395,
+            "lShape": 74,
+            "tShape": 22,
+            "uShape": 74,
+            "courtyard": 2,
+            "campus": 9
+          },
+          "bySubtype": {
+            "logisticsHub": 3,
+            "university": 1,
+            "hospital": 2,
+            "villa": 23,
+            "house": 183,
+            "rowShop": 38,
+            "townhouse": 11,
+            "school": 4,
+            "warehouse": 6,
+            "industryPark": 1,
+            "block": 5,
+            "urbanBlock": 100,
+            "office": 72,
+            "shop": 31,
+            "administration": 2,
+            "hall": 1,
+            "mall": 1,
+            "rowHouse": 61,
+            "mixed": 14,
+            "station": 2,
+            "compactHouse": 9,
+            "facility": 4,
+            "kindergarten": 2
+          },
+          "publicBuildings": {
+            "university": 1,
+            "hospital": 2,
+            "school": 4,
+            "kindergarten": 2,
+            "station": 2,
+            "administration": 2
+          },
+          "byLayout": {
+            "hallStepped": 7,
+            "campusBasic": 2,
+            "campusWing": 3,
+            "uShape": 69,
+            "rect": 394,
+            "hallComplex": 2,
+            "lShape": 61,
+            "hallU": 1,
+            "tShape": 22,
+            "courtyard": 2,
+            "hallRect": 1,
+            "complex": 2,
+            "lWing": 2,
+            "stepped": 4,
+            "campus": 4
+          },
+          "withLoadingZone": 11,
+          "loadingZoneExceptions": 2,
+          "loadingZoneMissing": 0,
+          "multiPartBuildings": 181,
+          "rotatedBuildings": 35,
+          "withServiceBand": 6,
+          "serviceBandFallback": 5,
+          "complexBuildings": 24
+        },
+        "morphology": {
+          "core": {
+            "built": 191,
+            "blocks": 39,
+            "blocksWithCourtOrPlaza": 39,
+            "coverageMean": 0.671,
+            "envelopeUseMean": 0.986,
+            "maxFootprintUseMean": 0.986,
+            "rowShare": 0.948,
+            "rowShareMulti": 0.948,
+            "singleRowBuildings": 0,
+            "multiRowBuildings": 181,
+            "attachedShare": 1,
+            "attachedBuildingsShare": 0.948,
+            "rowDepthMin": 12.27,
+            "rowDepthMean": 12.27,
+            "rowDepthMax": 12.27,
+            "rowCoverageMin": 0.679,
+            "rowCoverageMean": 0.68,
+            "rowCoverageMax": 0.681,
+            "minFrontSetback": 0.41,
+            "frontBelow03": 0,
+            "storeysMean": 5.084,
+            "heightMean": 17.108,
+            "heightMax": 23.9,
+            "lowRiseShare": 0.094,
+            "eightShare": 0,
+            "plazaShare": 0.054,
+            "plazaCount": 11,
+            "standaloneCount": 10,
+            "standaloneShare": 0.052
+          },
+          "singleFamily": {
+            "n": 76,
+            "parcelMedian": 674.57,
+            "share800": 0.395,
+            "bucketMedians": [
+              95.605,
+              145.55,
+              263.39,
+              418.725
+            ],
+            "large1000BuiltMedian": 315.665,
+            "large1000Villas": 12,
+            "coverageMean": 0.25,
+            "gardenMedian": 479.735,
+            "gardenPositive": true,
+            "smallMinBuilt": 72.04,
+            "smallUnder70": 0
+          },
+          "residential": {
+            "n": 173,
+            "coverageMean": 0.352,
+            "builtMedians": [
+              113.645,
+              223.93,
+              384.355
+            ],
+            "storeysMean": 3.607
+          },
+          "industry": {
+            "n": 11,
+            "regularN": 7,
+            "facilityN": 4,
+            "coverageMean": 0.551,
+            "envelopeUseMedian": 0.845,
+            "bucketMedians": [
+              null,
+              1530,
+              2107,
+              3357.83
+            ],
+            "hallN": 7,
+            "hallEnvelope60Share": 1,
+            "hallBelow60": [],
+            "facilityHallN": 4,
+            "facilityHallEnvelope60Share": 0,
+            "hallEnvelope60ShareInclFacilities": 0.636,
+            "functionalShareMean": 0.701,
+            "functionalMin": 0.624,
+            "functionalShare55": 1,
+            "large3000": 6,
+            "large3000Under1000": 0,
+            "large3000Under500": 0,
+            "yardRequired": 7,
+            "yardRequiredMissing": 0,
+            "yardPartCount": 127,
+            "droppedResidualArea": 3502.46,
+            "droppedResidualCells": 396,
+            "courtyardArea": 97584.06
+          },
+          "commercial": {
+            "n": 103,
+            "coverageMean": 0.546,
+            "envelope60Share": 0.893,
+            "envelopeUseMean": 0.804
+          },
+          "facilities": {
+            "n": 22,
+            "envelopeUseMean": 0.552,
+            "maxFootprintUseMean": 0.75
+          },
+          "overall": {
+            "buildings": 576,
+            "builtArea": 163272.97,
+            "gfa": 528600.66,
+            "storeysMean": 3.899,
+            "heightMean": 13.01,
+            "villaCount": 23,
+            "villaShareAll": 0.04,
+            "villa3Share": 0.217,
+            "unplaced": 9,
+            "builtParcels": 576,
+            "buildableParcels": 585,
+            "parcels": 721,
+            "courtyardArea": 97584.06,
+            "courtyardBlocks": 98,
+            "droppedResidualArea": 3502.46,
+            "droppedResidualCells": 396,
+            "withYard": 11,
+            "withGarage": 16,
+            "withTerrace": 10,
+            "withBalcony": 20
+          },
+          "buildingLayouts": {
+            "hallStepped": 7,
+            "campusBasic": 2,
+            "campusWing": 3,
+            "uShape": 69,
+            "rect": 394,
+            "hallComplex": 2,
+            "lShape": 61,
+            "hallU": 1,
+            "tShape": 22,
+            "courtyard": 2,
+            "hallRect": 1,
+            "complex": 2,
+            "lWing": 2,
+            "stepped": 4,
+            "campus": 4
+          },
+          "buildingFit": {
+            "halls": {
+              "n": 7,
+              "builtAreaMean": 2218.469,
+              "builtAreaMedian": 2107,
+              "envelopeUseMean": 0.626,
+              "envelopeUseMedian": 0.62,
+              "envelope60Share": 1,
+              "multiPart": 6,
+              "rotated": 1,
+              "layouts": {
+                "hallComplex": 2,
+                "hallStepped": 4,
+                "hallRect": 1
+              },
+              "shapes": {
+                "uShape": 2,
+                "lShape": 4,
+                "rect": 1
+              }
+            },
+            "facilityHalls": {
+              "n": 4,
+              "builtAreaMean": 3834.178,
+              "builtAreaMedian": 3841.535,
+              "envelopeUseMean": 0.29,
+              "envelopeUseMedian": 0.301,
+              "envelope60Share": 0,
+              "multiPart": 4,
+              "rotated": 0,
+              "layouts": {
+                "hallStepped": 3,
+                "hallU": 1
+              },
+              "shapes": {
+                "lShape": 3,
+                "uShape": 1
+              }
+            },
+            "allHalls": {
+              "n": 11,
+              "builtAreaMean": 2805.999,
+              "builtAreaMedian": 2196.73,
+              "envelopeUseMean": 0.504,
+              "envelopeUseMedian": 0.607,
+              "envelope60Share": 0.636,
+              "multiPart": 10,
+              "rotated": 1,
+              "layouts": {
+                "hallComplex": 2,
+                "hallStepped": 7,
+                "hallRect": 1,
+                "hallU": 1
+              },
+              "shapes": {
+                "uShape": 3,
+                "lShape": 7,
+                "rect": 1
+              }
+            },
+            "facilities": {
+              "n": 22,
+              "builtAreaMean": 2227.92,
+              "builtAreaMedian": 2037.855,
+              "envelopeUseMean": 0.552,
+              "envelopeUseMedian": 0.631,
+              "envelope60Share": 0.591,
+              "multiPart": 17,
+              "rotated": 2,
+              "layouts": {
+                "hallStepped": 3,
+                "campusBasic": 2,
+                "campusWing": 3,
+                "rect": 5,
+                "hallU": 1,
+                "complex": 2,
+                "lWing": 2,
+                "stepped": 4
+              },
+              "shapes": {
+                "lShape": 9,
+                "campus": 5,
+                "rect": 5,
+                "uShape": 3
+              },
+              "overCap": 0,
+              "withCourtyard": 0,
+              "courtyardArea": 0,
+              "byType": {
+                "hospital": {
+                  "n": 2,
+                  "cap": 4200,
+                  "builtAreaMean": 3043.695,
+                  "builtAreaMedian": 3043.695,
+                  "builtAreaMax": 4068.01,
+                  "envelopeUseMean": 0.477,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "campusWing": 1,
+                    "campusBasic": 1
+                  }
+                },
+                "university": {
+                  "n": 1,
+                  "cap": 4200,
+                  "builtAreaMean": 4022.18,
+                  "builtAreaMedian": 4022.18,
+                  "builtAreaMax": 4022.18,
+                  "envelopeUseMean": 0.423,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "campusBasic": 1
+                  }
+                },
+                "school": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 2330.248,
+                  "builtAreaMedian": 2384.995,
+                  "builtAreaMax": 2522,
+                  "envelopeUseMean": 0.645,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "rect": 2,
+                    "campusWing": 2
+                  }
+                },
+                "kindergarten": {
+                  "n": 2,
+                  "cap": 900,
+                  "builtAreaMean": 787.215,
+                  "builtAreaMedian": 787.215,
+                  "builtAreaMax": 853.43,
+                  "envelopeUseMean": 0.673,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 1,
+                    "lWing": 1
+                  }
+                },
+                "station": {
+                  "n": 2,
+                  "cap": 2400,
+                  "builtAreaMean": 1894.615,
+                  "builtAreaMedian": 1894.615,
+                  "builtAreaMax": 2095.23,
+                  "envelopeUseMean": 0.679,
+                  "overCap": 0,
+                  "multiPart": 2,
+                  "layouts": {
+                    "lWing": 1,
+                    "complex": 1
+                  }
+                },
+                "administration": {
+                  "n": 2,
+                  "cap": 2200,
+                  "builtAreaMean": 1171.915,
+                  "builtAreaMedian": 1171.915,
+                  "builtAreaMax": 1362,
+                  "envelopeUseMean": 0.542,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "rect": 1,
+                    "stepped": 1
+                  }
+                },
+                "supermarket": {
+                  "n": 4,
+                  "cap": 2600,
+                  "builtAreaMean": 1112.33,
+                  "builtAreaMedian": 1041.5,
+                  "builtAreaMax": 1526.32,
+                  "envelopeUseMean": 0.648,
+                  "overCap": 0,
+                  "multiPart": 3,
+                  "layouts": {
+                    "stepped": 3,
+                    "rect": 1
+                  }
+                },
+                "mall": {
+                  "n": 1,
+                  "cap": 3600,
+                  "builtAreaMean": 2090.15,
+                  "builtAreaMedian": 2090.15,
+                  "builtAreaMax": 2090.15,
+                  "envelopeUseMean": 0.653,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "complex": 1
+                  }
+                },
+                "logisticsHub": {
+                  "n": 3,
+                  "cap": 10000,
+                  "builtAreaMean": 4379.993,
+                  "builtAreaMedian": 5486.34,
+                  "builtAreaMax": 5606.93,
+                  "envelopeUseMean": 0.253,
+                  "overCap": 0,
+                  "multiPart": 3,
+                  "layouts": {
+                    "hallStepped": 2,
+                    "hallU": 1
+                  }
+                },
+                "industryPark": {
+                  "n": 1,
+                  "cap": 8000,
+                  "builtAreaMean": 2196.73,
+                  "builtAreaMedian": 2196.73,
+                  "builtAreaMax": 2196.73,
+                  "envelopeUseMean": 0.404,
+                  "overCap": 0,
+                  "multiPart": 1,
+                  "layouts": {
+                    "hallStepped": 1
+                  }
+                }
+              }
+            },
+            "layouts": {
+              "byLayout": {
+                "hallStepped": 7,
+                "campusBasic": 2,
+                "campusWing": 3,
+                "uShape": 69,
+                "rect": 394,
+                "hallComplex": 2,
+                "lShape": 61,
+                "hallU": 1,
+                "tShape": 22,
+                "courtyard": 2,
+                "hallRect": 1,
+                "complex": 2,
+                "lWing": 2,
+                "stepped": 4,
+                "campus": 4
+              },
+              "known": [
+                "hallRect",
+                "hallL",
+                "hallT",
+                "hallU",
+                "hallStepped",
+                "hallTwin",
+                "hallComplex",
+                "rect",
+                "lWing",
+                "tWing",
+                "uWing",
+                "stepped",
+                "twin",
+                "complex",
+                "campusWing",
+                "campusBasic",
+                "campusTwin",
+                "courtyard"
+              ],
+              "complex": 24,
+              "sumByLayout": 576
+            },
+            "courtyards": {
+              "buildings": 71,
+              "area": 6189.15,
+              "facilityBuildings": 0,
+              "facilityArea": 0
+            },
+            "loading": {
+              "hallYardBuildings": 11,
+              "hallWithLoadingZone": 11,
+              "loadingZoneParts": 11,
+              "loadingZoneArea": 541.34,
+              "rangierenArea": 6579.85,
+              "lagerArea": 44613.52,
+              "yardArea": 51734.71,
+              "loadingZoneExceptions": 2,
+              "loadingZoneMissing": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "verification": {
+    "nodeTests": [
+      "tests/city-release.test.mjs",
+      "tests/city-morphology.test.mjs",
+      "tests/building-plan.test.mjs",
+      "tests/parcel-plan.test.mjs",
+      "tests/drive-model.test.mjs",
+      "tests/phase8-integration.test.mjs",
+      "tests/city-phase2a.test.mjs",
+      "tests/ruhrcity-modules.test.mjs",
+      "tests/traffic-routing.test.mjs",
+      "tests/ruhrcity-physics.test.mjs"
+    ],
+    "measurementScript": "tests/measure-morphology.mjs",
+    "hallFitMeasurementScript": "tests/measure-hall-fit.mjs",
+    "browserSmoke": "tests/phase8-browser-smoke.mjs",
+    "buildingFloorplansReport": "docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md",
+    "visualReview": "docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md",
+    "screenshots": "docs/reports/phase-citygen-v1.2.1/",
+    "browserMeasurements": "docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md"
+  }
+}

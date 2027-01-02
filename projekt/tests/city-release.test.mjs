@@ -1,7 +1,8 @@
-// Veroeffentlichungstest Stadtgenerierung 1.2.0: Version, Manifest, Hashes,
-// Sollwerte der vier Staedte (Stadt 1.0.0 unveraendert + Grundstuecksplan 1.1
-// + Gebaeudeplan 1.2), Variantendurchreichung in der Vorschau, unveraenderte
-// Legacy-Auswahl, Stadtuebersicht der Kamera und Einbindung der Gebaeudeansicht.
+// Veroeffentlichungstest Stadtgenerierung 1.2.1: Version, Manifest, Hashes,
+// Sollwerte der vier Staedte (Stadt 1.0.0 unveraendert + Grundstuecksplan 1.2
+// + Gebaeudeplan 1.2.2 + Morphologie 1.2.1), Variantendurchreichung in der
+// Vorschau, unveraenderte Legacy-Auswahl, Stadtuebersicht der Kamera und
+// Einbindung der Gebaeudeansicht.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -21,6 +22,7 @@ import {
 } from '../RuhrCity/src/releases/city-release.js'
 import { attachParcelPlan, PARCEL_PLAN_VERSION } from '../RuhrCity/src/parcels/parcel-generator.js'
 import { attachBuildingPlan, BUILDING_PLAN_VERSION, BUILDING_PLAN_ID, BUILDING_TYPES, BUILDING_TYPE_ORDER, PUBLIC_BUILDING_SUBTYPES } from '../RuhrCity/src/buildings/building-generator.js'
+import { FACILITY_AREA_CAPS, LAYOUT_DEFS, HALL_LAYOUT_ORDER, FACILITY_LAYOUT_ORDER } from '../RuhrCity/src/buildings/complex-fit.js'
 import {
   MAP_KINDS,
   LEGACY_MAP,
@@ -31,6 +33,8 @@ import {
   clearMapPreviewCache,
 } from '../RuhrCity/src/maps/map-manager.js'
 import { cameraTargetForLayer } from '../RuhrCity/src/traffic/traffic-camera.js'
+import { MORPHOLOGY_VERSION } from '../RuhrCity/src/morphology/profiles.js'
+import { measureMorphology } from './helpers/morphology-metrics.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
@@ -40,25 +44,25 @@ const sha256 = buf => crypto.createHash('sha256').update(buf).digest('hex')
 
 const manifest = JSON.parse(readUnity(CITY_RELEASE_MANIFEST))
 
-test('Stadtversion 1.2.0: Konstanten und Release-Modul sind konsistent', () => {
-  assert.equal(CITY_GENERATION_ID, 'ruhrcity-citygen-1.2.0')
-  assert.equal(CITY_GENERATION_VERSION, '1.2.0')
+test('Stadtversion 1.2.1: Konstanten und Release-Modul sind konsistent', () => {
+  assert.equal(CITY_GENERATION_ID, 'ruhrcity-citygen-1.2.1')
+  assert.equal(CITY_GENERATION_VERSION, '1.2.1')
   assert.equal(CITY_GENERATION_RELEASED_AT, '2026-12-31')
-  assert.equal(CITY_GENERATION_BASE, 'CityGen 1.0.0 (Phase 2C-3 WP2-2G-7H, G1 Variante A) + organische Grundstuecks- und Bauflaechengenerierung (Parcel-Plan 1.1) + organische Gebaeudeplatzierung und Stadtbebauung (Building-Plan 1.2)')
-  assert.equal(CITY_RELEASE_MANIFEST, 'releases/citygen-v1.2.0.json')
-  assert.match(describeCityRelease(), /Stadtversion 1\.2\.0 \(ruhrcity-citygen-1\.2\.0, 2026-12-31\)/)
+  assert.equal(CITY_GENERATION_BASE, 'CityGen 1.0.0 (Phase 2C-3 WP2-2G-7H, G1 Variante A) + organische Grundstuecks- und Bauflaechengenerierung (Parcel-Plan 1.2) + Stadtmorphologie und Gebaeudeproportionen (Building-Plan 1.2.2, Morphologie 1.2.1)')
+  assert.equal(CITY_RELEASE_MANIFEST, 'releases/citygen-v1.2.1.json')
+  assert.match(describeCityRelease(), /Stadtversion 1\.2\.1 \(ruhrcity-citygen-1\.2\.1, 2026-12-31\)/)
   assert.equal(CITY_GENERATION_CITIES.length, 4)
   assert.deepEqual(CITY_GENERATION_CITIES.map(c => c.key), ['standard', 'metropolis', 'gardenCity', 'industryHub'])
   // Vorgaengerversionen bleiben als Historie erhalten.
-  assert.deepEqual(CITY_GENERATION_HISTORY.map(h => h.version), ['1.0.0', '1.1.0'])
-  for (const [i, id] of ['ruhrcity-citygen-1.0.0', 'ruhrcity-citygen-1.1.0'].entries()) {
+  assert.deepEqual(CITY_GENERATION_HISTORY.map(h => h.version), ['1.0.0', '1.1.0', '1.2.0'])
+  for (const [i, id] of ['ruhrcity-citygen-1.0.0', 'ruhrcity-citygen-1.1.0', 'ruhrcity-citygen-1.2.0'].entries()) {
     assert.equal(CITY_GENERATION_HISTORY[i].id, id)
     assert.equal(CITY_GENERATION_HISTORY[i].manifest, 'releases/citygen-v' + CITY_GENERATION_HISTORY[i].version + '.json')
     const old = JSON.parse(readUnity(CITY_GENERATION_HISTORY[i].manifest))
     assert.equal(old.version, CITY_GENERATION_HISTORY[i].version)
     assert.equal(old.id, id)
   }
-  assert.equal(manifest.supersedes, 'ruhrcity-citygen-1.1.0')
+  assert.equal(manifest.supersedes, 'ruhrcity-citygen-1.2.0')
 })
 
 test('Release-Modul ist frei von DOM-, Three.js- und Spielabhaengigkeiten', () => {
@@ -78,11 +82,17 @@ test('Manifest: Schema, Version und SHA-256-Pruefsummen aller Generator- und Int
   assert.equal(manifest.cityVersion.buildingPlan.version, BUILDING_PLAN_VERSION)
   assert.equal(manifest.cityVersion.buildingPlan.id, BUILDING_PLAN_ID)
   assert.equal(manifest.cityVersion.buildingPlan.module, 'src/buildings/building-generator.js')
-  assert.equal(BUILDING_PLAN_VERSION, 'building-plan-1.2')
-  assert.equal(BUILDING_PLAN_ID, 'ruhrcity-buildings-1.2')
-  assert.deepEqual(manifest.cityVersion.history.map(h => h.version), ['1.0.0', '1.1.0'])
+  assert.equal(manifest.cityVersion.morphology.version, MORPHOLOGY_VERSION)
+  assert.equal(manifest.cityVersion.morphology.module, 'src/morphology/profiles.js')
+  assert.equal(BUILDING_PLAN_VERSION, 'building-plan-1.2.2')
+  assert.equal(BUILDING_PLAN_ID, 'ruhrcity-buildings-1.2.2')
+  assert.equal(PARCEL_PLAN_VERSION, 'parcel-plan-1.2')
+  assert.equal(MORPHOLOGY_VERSION, 'morphology-1.2.1')
+  assert.deepEqual(manifest.cityVersion.history.map(h => h.version), ['1.0.0', '1.1.0', '1.2.0'])
   assert.ok(manifest.files.generator['src/parcels/parcel-generator.js'], 'Grundstuecksmodul fehlt in der Generatorgruppe')
   assert.ok(manifest.files.generator['src/buildings/building-generator.js'], 'Gebaeudemodul fehlt in der Generatorgruppe')
+  assert.ok(manifest.files.generator['src/buildings/complex-fit.js'], 'Komplexmodul fehlt in der Generatorgruppe')
+  assert.ok(manifest.files.generator['src/morphology/profiles.js'], 'Morphologie-Modul fehlt in der Generatorgruppe')
   assert.ok(manifest.files.generator['src/city/city-generator.js'] && manifest.files.generator['src/city/city-parameters.js'] && manifest.files.generator['src/city/organic-road-generator.js'], 'Stadtgenerator-Dateien fehlen')
   const groups = [manifest.files.generator, manifest.files.integration]
   let checked = 0
@@ -102,20 +112,56 @@ test('Manifest: Schema, Version und SHA-256-Pruefsummen aller Generator- und Int
   for (const key of ['src/city/city-generator.js', 'src/city/city-parameters.js', 'src/city/organic-road-generator.js']) {
     assert.deepEqual(manifest.files.generator[key], old.files.generator[key], 'Stadtkern unveraendert: ' + key)
   }
-  // Grundstuecksplan 1.1, Fahrmodell und Seitengeruest sind gegenueber 1.1.0 unveraendert.
-  const prev = JSON.parse(readUnity('releases/citygen-v1.1.0.json'))
-  assert.deepEqual(manifest.files.generator['src/parcels/parcel-generator.js'], prev.files.generator['src/parcels/parcel-generator.js'], 'Grundstuecksmodul unveraendert')
+  // Gegenueber 1.2.0 unveraendert: Fahrmodell, Vorschau, Kamera, Seite,
+  // server.mjs, site/* und die historischen Manifeste 1.0.0/1.1.0/1.2.0.
+  const prev = JSON.parse(readUnity('releases/citygen-v1.2.0.json'))
   for (const key of ['src/traffic/drive-model.js', 'src/maps/map-preview.js', 'src/traffic/traffic-camera.js', 'traffic-sim.html']) {
     assert.deepEqual(manifest.files.integration[key], prev.files.integration[key], 'Geschuetzt/unveraendert: ' + key)
+    assert.deepEqual(manifest.unchangedProtected.protectedFiles[key], prev.files.integration[key], 'Schutz-Hash gegen 1.2.0: ' + key)
   }
   assert.equal(manifest.unchangedProtected.ruhrCityHtmlSha256, prev.unchangedProtected.ruhrCityHtmlSha256)
-  // Gebaeudeplan-Metadaten: neun Typen, sechs Formen, sechs oeffentliche Untertypen.
+  for (const rel of ['server.mjs', 'site/manifest.json', 'site/public/index.html', 'site/worker.js']) {
+    const meta = manifest.unchangedProtected.protectedFiles[rel]
+    assert.ok(meta, 'Schutz-Hash fehlt: ' + rel)
+    const buf = fs.readFileSync(path.join(root, rel))
+    assert.equal(sha256(buf), meta.sha256, 'Schutz-Hash abweichend: ' + rel)
+    assert.equal(buf.length, meta.bytes, rel)
+  }
+  assert.deepEqual(Object.keys(manifest.unchangedProtected.historicalManifests).sort(), ['releases/citygen-v1.0.0.json', 'releases/citygen-v1.1.0.json', 'releases/citygen-v1.2.0.json'])
+  for (const [rel, meta] of Object.entries(manifest.unchangedProtected.historicalManifests)) {
+    const version = rel.match(/v([0-9.]+)\.json$/)[1]
+    assert.equal(meta.version, version)
+    const buf = readUnity(rel)
+    assert.equal(sha256(buf), meta.sha256, 'historisches Manifest unveraendert: ' + rel)
+    assert.equal(buf.length, meta.bytes, rel)
+    assert.equal(JSON.parse(buf).version, version)
+  }
+  // Die Planungsschichten 1.2 (Grundstuecke) und 1.2.1 (Gebaeude, Morphologie)
+  // sind gegenueber 1.2.0 weiterentwickelt.
+  assert.notDeepEqual(manifest.files.generator['src/parcels/parcel-generator.js'], prev.files.generator['src/parcels/parcel-generator.js'])
+  assert.notDeepEqual(manifest.files.generator['src/buildings/building-generator.js'], prev.files.generator['src/buildings/building-generator.js'])
+  // Plan-Metadaten: Parcel-Plan 1.2, Building-Plan 1.2.1 mit neuen Untertypen,
+  // Morphologie-Sollwerte 1.2.1.
+  assert.equal(manifest.parcelPlan.version, PARCEL_PLAN_VERSION)
+  assert.equal(manifest.parcelPlan.id, 'ruhrcity-parcels-1.2')
   assert.equal(manifest.buildingPlan.version, BUILDING_PLAN_VERSION)
+  assert.equal(manifest.buildingPlan.id, BUILDING_PLAN_ID)
+  assert.equal(manifest.morphology.version, MORPHOLOGY_VERSION)
+  assert.ok(manifest.morphology.targets && manifest.morphology.targets.core && manifest.morphology.targets.industry, 'Morphologie-Sollwerte fehlen')
   assert.deepEqual(manifest.buildingPlan.types.map(t => t.key).sort(), [...BUILDING_TYPE_ORDER].sort())
   assert.equal(BUILDING_TYPE_ORDER.length, 9)
   for (const t of manifest.buildingPlan.types) assert.equal(t.label, BUILDING_TYPES[t.key].label)
   assert.deepEqual(manifest.buildingPlan.publicSubtypes.map(s => s.key).sort(), Object.keys(PUBLIC_BUILDING_SUBTYPES).sort())
   assert.deepEqual(manifest.buildingPlan.shapes.map(s => s.key).sort(), ['campus', 'courtyard', 'lShape', 'rect', 'tShape', 'uShape'])
+  assert.deepEqual(Object.keys(manifest.buildingPlan.layouts).sort(), Object.keys(LAYOUT_DEFS).sort())
+  assert.deepEqual(manifest.buildingPlan.facilityAreaCaps, FACILITY_AREA_CAPS)
+  assert.deepEqual(manifest.buildingPlan.hallLayoutOrder, HALL_LAYOUT_ORDER)
+  assert.deepEqual(manifest.buildingPlan.facilityLayoutOrder, FACILITY_LAYOUT_ORDER)
+  assert.equal(manifest.buildingPlan.complexFitModule, 'src/buildings/complex-fit.js')
+  assert.ok(manifest.buildingPlan.loadingZoneRule && manifest.buildingPlan.loadingZoneRule.standardLength === 12 && manifest.buildingPlan.loadingZoneRule.exceptionMinLength === 6)
+  for (const sub of ['compactHouse', 'house', 'townhouse', 'rowHouse', 'villa', 'urbanBlock', 'rowShop']) {
+    assert.ok(manifest.buildingPlan.subtypeSpecs[sub], 'Untertyp-Specs fehlen: ' + sub)
+  }
 })
 
 test('Vier Staedte: Manifest fuehrt je Stadt Node- und Browser-Sollwerte', () => {
@@ -163,6 +209,26 @@ test('Vier Staedte: Manifest fuehrt je Stadt Node- und Browser-Sollwerte', () =>
       assert.ok(b.parkingSpaces > 0 && b.gabledRoofs > 0 && b.nonRectangular > 0)
       assert.equal(Object.values(b.byType).reduce((a, v) => a + v, 0), b.buildings)
       assert.equal(Object.values(b.byShape).reduce((a, v) => a + v, 0), b.buildings)
+      assert.equal(Object.values(b.byLayout).reduce((a, v) => a + v, 0), b.buildings)
+      for (const key of ['withLoadingZone', 'loadingZoneExceptions', 'loadingZoneMissing', 'multiPartBuildings', 'rotatedBuildings', 'withServiceBand', 'serviceBandFallback', 'complexBuildings']) {
+        assert.ok(Number.isInteger(b[key]) && b[key] >= 0, entry.key + ' ' + env + ': ' + key)
+      }
+      assert.equal(b.loadingZoneMissing, 0)
+      assert.ok(b.withLoadingZone > 0 && b.multiPartBuildings > 0 && b.rotatedBuildings > 0 && b.complexBuildings > 0, entry.key + ' ' + env + ': Gebaeudegrundrisse fehlen')
+      // CityGen 1.2.1: Untertypen, Dachformen, Freiraum und Reihen.
+      assert.equal(Object.values(b.bySubtype).reduce((a, v) => a + v, 0), b.buildings)
+      assert.equal(b.gabledRoofs + b.hipRoofs + b.flatRoofs, b.buildings, 'jedes Gebaeude hat genau eine Dachform')
+      for (const key of ['withYard', 'withGarage', 'withTerrace', 'withBalcony', 'withRow', 'hipRoofs', 'flatRoofs']) {
+        assert.ok(Number.isInteger(b[key]) && b[key] >= 0, entry.key + ' ' + env + ': ' + key)
+      }
+      assert.ok(b.withRow > 0 && b.hipRoofs > 0 && b.flatRoofs > 0, entry.key + ' ' + env + ': Reihen/Walm-/Flachdach fehlen')
+      const mor = entry[env].morphology
+      assert.ok(mor && mor.core && mor.industry && mor.overall && mor.singleFamily, entry.key + ' ' + env + ': Morphologie-Sollwerte fehlen')
+      assert.ok(mor.buildingFit && mor.buildingLayouts, entry.key + ' ' + env + ': Gebaeude-Fit fehlt')
+      assert.equal(mor.buildingFit.facilities.overCap, 0)
+      assert.equal(mor.buildingFit.loading.loadingZoneMissing, 0)
+      assert.deepEqual(mor.buildingLayouts, b.byLayout)
+      assert.ok(mor.core.heightMax >= 10 && mor.overall.builtParcels === b.buildings)
       const publicFacilityTotal = ['university', 'hospital', 'school', 'kindergarten', 'station', 'administration'].reduce((a, k) => a + (p.facilityCounts[k] || 0), 0)
       assert.equal(Object.values(b.publicBuildings).reduce((a, v) => a + v, 0), publicFacilityTotal, 'jede oeffentliche Einrichtung hat ein Gebaeude')
       assert.equal(publicFacilityTotal + (p.facilityCounts.supermarket || 0) + (p.facilityCounts.mall || 0) + (p.facilityCounts.logisticsHub || 0) + (p.facilityCounts.industryPark || 0), p.facilities)
@@ -234,12 +300,35 @@ test('Node-Sollwerte: alle vier Staedte werden gueltig und mit Manifest-Werten e
     assert.equal(bplan.stats.withParking, b.withParking)
     assert.equal(bplan.stats.withDriveway, b.withDriveway)
     assert.equal(bplan.stats.withCourtyard, b.withCourtyard)
-    assert.equal(bplan.stats.parkingSpaces, b.parkingSpaces)
-    assert.equal(bplan.stats.gabledRoofs, b.gabledRoofs)
-    assert.equal(bplan.stats.nonRectangular, b.nonRectangular)
+    for (const key of ['withYard', 'withGarage', 'withTerrace', 'withBalcony', 'withRow', 'parkingSpaces', 'gabledRoofs', 'hipRoofs', 'flatRoofs', 'nonRectangular', 'withServiceBand', 'serviceBandFallback', 'withLoadingZone', 'loadingZoneExceptions', 'loadingZoneMissing', 'multiPartBuildings', 'rotatedBuildings', 'complexBuildings']) {
+      assert.equal(bplan.stats[key], b[key], entry.key + ': ' + key)
+    }
     assert.deepEqual(bplan.stats.byType, b.byType)
     assert.deepEqual(bplan.stats.byShape, b.byShape)
+    assert.deepEqual(bplan.stats.bySubtype, b.bySubtype)
+    assert.deepEqual(bplan.stats.byLayout, b.byLayout)
     assert.deepEqual(bplan.stats.publicBuildings, b.publicBuildings)
+    // Morphologie-Sollwerte des Manifests stimmen mit der Messung ueberein.
+    const measured = measureMorphology(plan, bplan)
+    assert.equal(entry.node.morphology.core.coverageMean, measured.core.coverageMean)
+    assert.equal(entry.node.morphology.core.heightMax, measured.core.heightMax)
+    assert.equal(entry.node.morphology.core.rowShare, measured.core.rowShare)
+    assert.equal(entry.node.morphology.singleFamily.n, measured.sfAll.n)
+    assert.equal(entry.node.morphology.singleFamily.parcelMedian, measured.sfAll.parcelMedian)
+    assert.equal(entry.node.morphology.industry.regularN, measured.indAll.regularN)
+    assert.equal(entry.node.morphology.industry.facilityN, measured.indAll.facilityN)
+    assert.equal(entry.node.morphology.industry.hallEnvelope60Share, measured.indAll.hallEnvelope60Share)
+    assert.equal(entry.node.morphology.industry.facilityHallEnvelope60Share, measured.indAll.facilityHallEnvelope60Share)
+    assert.equal(entry.node.morphology.overall.builtParcels, measured.overall.builtParcels)
+    assert.equal(entry.node.morphology.overall.buildableParcels, measured.overall.buildableParcels)
+    assert.equal(entry.node.morphology.overall.builtParcels, b.buildings)
+    assert.deepEqual(entry.node.morphology.buildingLayouts, measured.buildingLayouts)
+    assert.equal(entry.node.morphology.buildingFit.facilities.overCap, measured.buildingFit.facilities.overCap)
+    assert.equal(entry.node.morphology.buildingFit.loading.loadingZoneMissing, measured.buildingFit.loading.loadingZoneMissing)
+    assert.equal(entry.node.morphology.buildingFit.halls.n, measured.buildingFit.halls.n)
+    assert.equal(entry.node.morphology.buildingFit.courtyards.buildings, measured.buildingFit.courtyards.buildings)
+    // Bebaubar = bebaut + unbebaut (die Gartenstadt hat 0 unbebaute Grundstuecke).
+    assert.equal(entry.node.morphology.overall.builtParcels + entry.node.morphology.overall.unplaced, entry.node.morphology.overall.buildableParcels, entry.key + ': bebaut + unbebaut = bebaubar')
     assert.equal(city.stats.placedBuildings, b.buildings)
     assert.equal(city.stats.placedBuildingArea, bplan.stats.builtArea)
     assert.equal(city.stats.placedBuildingGfa, bplan.stats.gfa)
@@ -267,13 +356,13 @@ test('Variantendurchreichung: Vorschau erzeugt Presets mit ihrer Variante, nicht
   const custom = resolveOrganicFormSelection({ variant: 'gardenCity', params: { seed: 42017, buildingCount: 400 } })
   assert.equal(custom.variant, 'custom')
   assert.equal(buildOrganicGenerationInput(custom).variant, undefined)
-  // Vorschau traegt auch die Gebaeudekennzahlen (CityGen 1.2).
+  // Vorschau traegt auch die Gebaeudekennzahlen (CityGen 1.2.1).
   assert.ok(preview.buildingStats && preview.buildingStats.version === BUILDING_PLAN_VERSION)
   assert.equal(preview.buildingStats.signature, expected.building.signature)
   assert.equal(preview.buildingStats.buildings, expected.building.buildings)
   assert.equal(preview.buildingStats.builtParcels, expected.building.builtParcels)
   assert.deepEqual(preview.buildingStats.byType, expected.building.byType)
-  assert.ok(preview.notes.some(n => n.includes('Gebaeude (CityGen 1.2)')))
+  assert.ok(preview.notes.some(n => n.includes('Gebaeude (CityGen 1.2.1)')))
   // Standardparameter bleiben ohne Variantenschluessel (kein Preset-Eintrag).
   assert.equal(buildOrganicGenerationInput({ kind: 'organic', variant: 'standard' }).variant, undefined)
   // Metropole bleibt unabhaengig von der Durchreichung identisch.

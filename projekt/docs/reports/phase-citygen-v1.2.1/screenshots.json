@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2027-01-02T00:41:11.388Z",
+  "browser": "Chrome Headless (SwiftShader), 1440x900",
+  "shots": [
+    {
+      "name": "01-startmenue.png",
+      "bytes": 1728799,
+      "note": "Startmenue, Schritt Stadt waehlen mit 2D-Vorschau und Kennzahlen (CityGen 1.2.1)"
+    },
+    {
+      "name": "02-standard-gebaeude.png",
+      "bytes": 446970,
+      "note": "Organische Grossstadt (Standard): 3D-Gebaeudeansicht (Building-Plan building-plan-1.2.2, 243 Gebaeude)"
+    },
+    {
+      "name": "03-standard-uebersicht.png",
+      "bytes": 512878,
+      "note": "Organische Grossstadt (Standard): Stadtuebersicht mit Gebaeuden"
+    },
+    {
+      "name": "04-standard-grundstuecke.png",
+      "bytes": 403740,
+      "note": "Organische Grossstadt (Standard): Grundstuecksuebersicht mit Baufenstern und Einrichtungen"
+    },
+    {
+      "name": "05-standard-detail.png",
+      "bytes": 338549,
+      "note": "Organische Grossstadt (Standard): Nahaufnahme Innenstadt (Reihen, Parteiwand, Dächer)"
+    },
+    {
+      "name": "02-metropole-gebaeude.png",
+      "bytes": 427631,
+      "note": "Ruhr-Metropole: 3D-Gebaeudeansicht (Building-Plan building-plan-1.2.2, 339 Gebaeude)"
+    },
+    {
+      "name": "03-metropole-uebersicht.png",
+      "bytes": 408359,
+      "note": "Ruhr-Metropole: Stadtuebersicht mit Gebaeuden"
+    },
+    {
+      "name": "04-metropole-grundstuecke.png",
+      "bytes": 377240,
+      "note": "Ruhr-Metropole: Grundstuecksuebersicht mit Baufenstern und Einrichtungen"
+    },
+    {
+      "name": "05-metropole-detail.png",
+      "bytes": 333019,
+      "note": "Ruhr-Metropole: Nahaufnahme Innenstadt (Reihen, Parteiwand, Dächer)"
+    },
+    {
+      "name": "02-gartenstadt-gebaeude.png",
+      "bytes": 354188,
+      "note": "Gartenstadt: 3D-Gebaeudeansicht (Building-Plan building-plan-1.2.2, 95 Gebaeude)"
+    },
+    {
+      "name": "03-gartenstadt-uebersicht.png",
+      "bytes": 302938,
+      "note": "Gartenstadt: Stadtuebersicht mit Gebaeuden"
+    },
+    {
+      "name": "04-gartenstadt-grundstuecke.png",
+      "bytes": 287137,
+      "note": "Gartenstadt: Grundstuecksuebersicht mit Baufenstern und Einrichtungen"
+    },
+    {
+      "name": "05-gartenstadt-detail.png",
+      "bytes": 241656,
+      "note": "Gartenstadt: Nahaufnahme Innenstadt (Reihen, Parteiwand, Dächer)"
+    },
+    {
+      "name": "02-industriehafen-gebaeude.png",
+      "bytes": 610170,
+      "note": "Industrie- und Hafenstadt: 3D-Gebaeudeansicht (Building-Plan building-plan-1.2.2, 576 Gebaeude)"
+    },
+    {
+      "name": "03-industriehafen-uebersicht.png",
+      "bytes": 748410,
+      "note": "Industrie- und Hafenstadt: Stadtuebersicht mit Gebaeuden"
+    },
+    {
+      "name": "04-industriehafen-grundstuecke.png",
+      "bytes": 579456,
+      "note": "Industrie- und Hafenstadt: Grundstuecksuebersicht mit Baufenstern und Einrichtungen"
+    },
+    {
+      "name": "05-industriehafen-detail.png",
+      "bytes": 484963,
+      "note": "Industrie- und Hafenstadt: Nahaufnahme Innenstadt (Reihen, Parteiwand, Dächer)"
+    }
+  ],
+  "pageErrors": []
+}

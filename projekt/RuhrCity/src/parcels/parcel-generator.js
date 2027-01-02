@@ -13,6 +13,7 @@
 // Reine Datenlogik ohne Three.js/DOM/Spielbezug; deterministisch je Seed.
 import { createRng } from '../core/rng.js'
 import { deriveSeed } from '../city/city-parameters.js'
+import { rowProfile, gardenLotClass, gardenProfile, CORE_COMMERCIAL_T_LIMIT } from '../morphology/profiles.js'
 import {
   clamp,
   lerp,
@@ -25,8 +26,8 @@ import {
   distancePointToSegment,
 } from '../city/geometry.js'
 
-export const PARCEL_PLAN_VERSION = 'parcel-plan-1.1'
-export const PARCEL_PLAN_ID = 'ruhrcity-parcels-1.1'
+export const PARCEL_PLAN_VERSION = 'parcel-plan-1.2'
+export const PARCEL_PLAN_ID = 'ruhrcity-parcels-1.2'
 
 // Farben und Beschriftungen der Flaechenarten (Grundstueckskategorien).
 export const PARCEL_KINDS = Object.freeze({
@@ -51,16 +52,20 @@ export const PARCEL_KIND_ORDER = Object.freeze(Object.keys(PARCEL_KINDS))
 // Grundstuecke. Die Auswahl erfolgt ueber Eignungskriterien (Lage, Groesse,
 // Strassenanschluss, Viertelbezug), nicht zufaellig.
 export const FACILITY_TYPES = Object.freeze({
-  university: Object.freeze({ label: 'Universität', kind: 'civic', coverage: 0.45, storeys: 4 }),
-  hospital: Object.freeze({ label: 'Krankenhaus', kind: 'civic', coverage: 0.5, storeys: 5 }),
-  school: Object.freeze({ label: 'Schule', kind: 'civic', coverage: 0.45, storeys: 3 }),
-  kindergarten: Object.freeze({ label: 'Kindergarten', kind: 'civic', coverage: 0.4, storeys: 1 }),
-  station: Object.freeze({ label: 'Bahnhof', kind: 'transport', coverage: 0.6, storeys: 3 }),
-  supermarket: Object.freeze({ label: 'Supermarkt', kind: 'retail', coverage: 0.55, storeys: 1 }),
-  mall: Object.freeze({ label: 'Einkaufszentrum', kind: 'retail', coverage: 0.6, storeys: 2 }),
-  administration: Object.freeze({ label: 'Verwaltung', kind: 'civic', coverage: 0.55, storeys: 5 }),
-  logisticsHub: Object.freeze({ label: 'Logistikzentrum', kind: 'logistics', coverage: 0.55, storeys: 1 }),
-  industryPark: Object.freeze({ label: 'Industriepark', kind: 'industrial', coverage: 0.55, storeys: 1 }),
+  // 2.4 A / 2.5 E: Einrichtungen sollen 55-75 % ihres Baufensters ausnutzen.
+  // maxFootprintArea = min(Baufenster, Flaeche x coverage); mit coverage 0,64
+  // (bzw. 0,66 fuer Logistik/Industriepark) liegt die Obergrenze bei etwa
+  // 70-75 % des Baufensters, sodass das Ziel erreichbar ist.
+  university: Object.freeze({ label: 'Universität', kind: 'civic', coverage: 0.64, storeys: 4 }),
+  hospital: Object.freeze({ label: 'Krankenhaus', kind: 'civic', coverage: 0.64, storeys: 5 }),
+  school: Object.freeze({ label: 'Schule', kind: 'civic', coverage: 0.64, storeys: 3 }),
+  kindergarten: Object.freeze({ label: 'Kindergarten', kind: 'civic', coverage: 0.64, storeys: 1 }),
+  station: Object.freeze({ label: 'Bahnhof', kind: 'transport', coverage: 0.64, storeys: 3 }),
+  supermarket: Object.freeze({ label: 'Supermarkt', kind: 'retail', coverage: 0.64, storeys: 1 }),
+  mall: Object.freeze({ label: 'Einkaufszentrum', kind: 'retail', coverage: 0.64, storeys: 2 }),
+  administration: Object.freeze({ label: 'Verwaltung', kind: 'civic', coverage: 0.64, storeys: 5 }),
+  logisticsHub: Object.freeze({ label: 'Logistikzentrum', kind: 'logistics', coverage: 0.66, storeys: 1 }),
+  industryPark: Object.freeze({ label: 'Industriepark', kind: 'industrial', coverage: 0.66, storeys: 1 }),
 })
 
 export const FACILITY_TYPE_ORDER = Object.freeze(Object.keys(FACILITY_TYPES))
@@ -70,12 +75,12 @@ export const FACILITY_TYPE_ORDER = Object.freeze(Object.keys(FACILITY_TYPES))
 // mit variabler Neigung und variablen Teilungsverhaeltnissen, sodass
 // unregelmaessige Vierecke, Fuenfecke und Sechsecke entstehen.
 export const PARCEL_ZONES = Object.freeze({
-  downtownCore: Object.freeze({ kind: 'downtown', minArea: 110, maxArea: 560, splitMin: 120, minFrontage: 7, ratioMin: 0.34, ratioMax: 0.66, coverage: 0.85, storeys: [5, 8], jitterRad: 0.14, compactMin: 0.26 }),
-  commercial: Object.freeze({ kind: 'commercial', minArea: 180, maxArea: 950, splitMin: 190, minFrontage: 9, ratioMin: 0.3, ratioMax: 0.7, coverage: 0.72, storeys: [3, 5], jitterRad: 0.17, compactMin: 0.24 }),
-  residential: Object.freeze({ kind: 'residential', minArea: 240, maxArea: 1250, splitMin: 250, minFrontage: 10, ratioMin: 0.3, ratioMax: 0.7, coverage: 0.5, storeys: [3, 4], jitterRad: 0.19, compactMin: 0.22 }),
-  singleFamily: Object.freeze({ kind: 'singleFamily', minArea: 300, maxArea: 1000, splitMin: 310, minFrontage: 12, ratioMin: 0.32, ratioMax: 0.68, coverage: 0.33, storeys: [2, 2], jitterRad: 0.21, compactMin: 0.22 }),
-  industrial: Object.freeze({ kind: 'industrial', minArea: 1100, maxArea: 5200, splitMin: 850, minFrontage: 18, ratioMin: 0.28, ratioMax: 0.72, coverage: 0.55, storeys: [1, 2], jitterRad: 0.12, compactMin: 0.2 }),
-  logistics: Object.freeze({ kind: 'logistics', minArea: 2000, maxArea: 9000, splitMin: 1500, minFrontage: 24, ratioMin: 0.28, ratioMax: 0.72, coverage: 0.6, storeys: [1, 1], jitterRad: 0.1, compactMin: 0.18 }),
+  downtownCore: Object.freeze({ kind: 'downtown', minArea: 70, maxArea: 560, splitMin: 90, minFrontage: 5, ratioMin: 0.34, ratioMax: 0.66, coverage: 0.85, storeys: [2, 8], jitterRad: 0.14, compactMin: 0.26 }),
+  commercial: Object.freeze({ kind: 'commercial', minArea: 180, maxArea: 1800, splitMin: 190, minFrontage: 9, ratioMin: 0.3, ratioMax: 0.7, coverage: 0.72, storeys: [2, 5], jitterRad: 0.17, compactMin: 0.24, varySizes: true }),
+  residential: Object.freeze({ kind: 'residential', minArea: 200, maxArea: 1700, splitMin: 250, minFrontage: 10, ratioMin: 0.3, ratioMax: 0.7, coverage: 0.5, storeys: [2, 4], jitterRad: 0.19, compactMin: 0.22, varySizes: true }),
+  singleFamily: Object.freeze({ kind: 'singleFamily', minArea: 280, maxArea: 2400, splitMin: 300, minFrontage: 12, ratioMin: 0.32, ratioMax: 0.68, coverage: 0.33, storeys: [2, 2], jitterRad: 0.21, compactMin: 0.22, varySizes: true }),
+  industrial: Object.freeze({ kind: 'industrial', minArea: 1400, maxArea: 8000, splitMin: 1400, minFrontage: 22, ratioMin: 0.34, ratioMax: 0.66, coverage: 0.65, storeys: [1, 2], jitterRad: 0.1, compactMin: 0.2 }),
+  logistics: Object.freeze({ kind: 'logistics', minArea: 3000, maxArea: 14000, splitMin: 2500, minFrontage: 26, ratioMin: 0.36, ratioMax: 0.64, coverage: 0.65, storeys: [1, 1], jitterRad: 0.08, compactMin: 0.18 }),
 })
 
 export const PARCEL_SETTINGS = Object.freeze({
@@ -207,9 +212,67 @@ function polygonCompactness(area, points) {
   return per > 1e-9 ? (4 * Math.PI * area) / (per * per) : 0
 }
 
+// Abstand eines Punktes zu den Kanten eines Polygons.
+function pointToPolygonEdgeDistance(p, poly) {
+  let best = Infinity
+  for (let i = 0; i < poly.length; i++) {
+    const d = distancePointToSegment(p, poly[i], poly[(i + 1) % poly.length]).distance
+    if (d < best) best = d
+  }
+  return best
+}
+
+function pointStrictlyInside(p, poly) {
+  return pointInPolygon(p, poly) && pointToPolygonEdgeDistance(p, poly) > 1e-3
+}
+
+function pointInsideOrOn(p, poly) {
+  return pointInPolygon(p, poly) || pointToPolygonEdgeDistance(p, poly) <= 1e-3
+}
+
+// Echte Ueberlappung zweier einfacher Polygone; Kanten- und Eckberuehrung
+// (Parteiwand, gemeinsame Ecke) ist erlaubt und zaehlt nicht als Ueberlappung.
+function polygonsOverlap(a, b) {
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b.length; j++) {
+      if (segmentHit(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return true
+    }
+  }
+  for (const p of a) if (pointStrictlyInside(p, b)) return true
+  for (const p of b) if (pointStrictlyInside(p, a)) return true
+  if (pointStrictlyInside(polygonCentroid(a), b) || pointStrictlyInside(polygonCentroid(b), a)) return true
+  for (let i = 0; i < a.length; i++) {
+    const a2 = a[i]; const b2 = a[(i + 1) % a.length]
+    if (pointStrictlyInside({ x: (a2.x + b2.x) / 2, z: (a2.z + b2.z) / 2 }, b)) return true
+  }
+  for (let i = 0; i < b.length; i++) {
+    const a2 = b[i]; const b2 = b[(i + 1) % b.length]
+    if (pointStrictlyInside({ x: (a2.x + b2.x) / 2, z: (a2.z + b2.z) / 2 }, a)) return true
+  }
+  return false
+}
+
+// Enthaelt outer das einfache Polygon inner (Randberuehrung erlaubt)?
+function polygonContainsPolygon(outer, inner) {
+  for (let i = 0; i < outer.length; i++) {
+    for (let j = 0; j < inner.length; j++) {
+      if (segmentHit(outer[i], outer[(i + 1) % outer.length], inner[j], inner[(j + 1) % inner.length])) return false
+    }
+  }
+  for (const p of inner) if (!pointInsideOrOn(p, outer)) return false
+  for (let i = 0; i < inner.length; i++) {
+    const a2 = inner[i]; const b2 = inner[(i + 1) % inner.length]
+    if (!pointInsideOrOn({ x: (a2.x + b2.x) / 2, z: (a2.z + b2.z) / 2 }, outer)) return false
+  }
+  if (!pointInsideOrOn(polygonCentroid(inner), outer)) return false
+  return true
+}
+
 // Teilt ein Polygon entlang einer Geraden (Richtung dir durch p0) in zwei
-// Teile. Liefert null, wenn die Gerade den Rand nicht in genau zwei Punkten
-// trifft (konkave Mehrfachtreffer) oder ein Teil entartet.
+// Teile. Liefert null, wenn die Gerade den Rand mehrfach oder nur entartet
+// trifft, ein Teil nicht einfach ist oder die Teile sich ueberlappen. Die
+// Pruefung ist streng: beide Teile sind disjunkt (Randberuehrung erlaubt),
+// liegen vollstaendig im Ausgangspolygon und ergeben zusammen dessen Flaeche.
 function splitPolygonByLine(points, p0, dir) {
   const nx = -dir.z
   const nz = dir.x
@@ -226,7 +289,11 @@ function splitPolygonByLine(points, p0, dir) {
   const areaMinus = polygonArea(aMinus)
   if (areaPlus < 1 || areaMinus < 1) return null
   // Flaechentreue: beide Teile zusammen muessen das Ausgangspolygon ergeben.
-  if (Math.abs(areaPlus + areaMinus - areaIn) > Math.max(0.5, areaIn * 0.01)) return null
+  if (Math.abs(areaPlus + areaMinus - areaIn) > Math.max(0.05, areaIn * 0.002)) return null
+  // Bei konkaven Zellen kann eine Gerade den Rand mehrfach treffen; dann
+  // ueberlappen die Teilpolygone oder ein Teil ragt aus der Zelle heraus.
+  if (polygonsOverlap(aPlus, aMinus)) return null
+  if (!polygonContainsPolygon(points, aPlus) || !polygonContainsPolygon(points, aMinus)) return null
   return { plus: aPlus, minus: aMinus }
 }
 
@@ -448,11 +515,6 @@ function buildOffsetPolygon(polygon, clearances, miterLimit = PARCEL_SETTINGS.mi
   return isSimplePolygon(poly) ? poly : null
 }
 
-function edgeHitsCircle(ix, r, a, b) {
-  // Liegt ein Teil der Strecke a-b naeher als r am Punkt ix?
-  const d = distancePointToSegment(ix, a, b)
-  return d.distance <= r
-}
 
 // Dichte Randabtastung eines Polygons (Ecken + Punkte alle ~step Meter).
 function boundarySamples(polygon, step = 1.4) {
@@ -912,12 +974,55 @@ function minEnvelopeFor(zoneCfg) {
   return Math.max(PARCEL_SETTINGS.residualMinEnvelope, zoneCfg.minArea * 0.3)
 }
 
+// Rueckbreite des Baufensters relativ zur groessten Breite im Strassenrahmen:
+// keilfoermige Dreiecksreste laufen hinten auf ~0,15 der Breite zu und tragen
+// keine grosse Halle; L-/Rechteckformen behalten eine nutzbare Rueckbreite.
+function envelopeRearWidthRatio(polygon, frontage) {
+  if (!frontage || !frontage.items || !frontage.items.length) return 1
+  const e = frontage.items[0].blockEdge
+  if (!e) return 1
+  const env = buildEnvelope(polygon, polygonArea(polygon))
+  if (!env || !env.polygon) return 0
+  const pts = env.polygon.map(q => ({ s: q.x * e.ux + q.z * e.uz, d: q.x * e.nx + q.z * e.nz }))
+  let minD = Infinity, maxD = -Infinity, maxW = 0
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i]
+    const q = pts[(i + 1) % pts.length]
+    if (p.d < minD) minD = p.d
+    if (p.d > maxD) maxD = p.d
+  }
+  const widthAt = dTarget => {
+    const xs = []
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i]
+      const q = pts[(i + 1) % pts.length]
+      if (Math.abs(q.d - p.d) < 1e-9) continue
+      const lo = Math.min(p.d, q.d), hi = Math.max(p.d, q.d)
+      if (dTarget < lo - 1e-6 || dTarget > hi + 1e-6) continue
+      const t = (dTarget - p.d) / (q.d - p.d)
+      if (t >= -1e-6 && t <= 1 + 1e-6) xs.push(p.s + (q.s - p.s) * t)
+    }
+    return xs.length >= 2 ? Math.max(...xs) - Math.min(...xs) : 0
+  }
+  for (const f of [0.15, 0.3, 0.5, 0.7, 0.85]) {
+    const w = widthAt(minD + (maxD - minD) * f)
+    if (w > maxW) maxW = w
+  }
+  if (!(maxW > 1e-6)) return 0
+  return widthAt(minD + (maxD - minD) * 0.85) / maxW
+}
+
+function needsCompactEnvelope(zoneCfg) {
+  return zoneCfg && (zoneCfg.kind === 'industrial' || zoneCfg.kind === 'logistics')
+}
+
 // Regelkonforme Parzelle: Mindestflaeche, Kompaktheit und nutzbares Baufenster.
-function leafAllowed(polygon, zoneCfg, minArea) {
+function leafAllowed(polygon, zoneCfg, minArea, frontage = null) {
   if (!polygon) return false
   const area = polygonArea(polygon)
   if (area < minArea) return false
   if (polygonCompactness(area, polygon) < zoneCfg.compactMin) return false
+  if (needsCompactEnvelope(zoneCfg) && envelopeRearWidthRatio(polygon, frontage) < 0.18) return false
   return buildEnvelope(polygon, area).area >= minEnvelopeFor(zoneCfg) - 1e-6
 }
 
@@ -925,8 +1030,10 @@ function leafAllowed(polygon, zoneCfg, minArea) {
 // Front und ein nutzbares Baufenster besitzt. Sehr kleine oder spitze Restkerne
 // ohne bebaubare Flaeche werden verworfen und als Restflaeche ausgewiesen.
 function residualLeafAllowed(polygon, area, frontage, zone) {
+  if (zone.residualMinArea && area < zone.residualMinArea - 1e-6) return false
   if (!frontage || frontage.items.length === 0 || frontage.length < PARCEL_SETTINGS.frontageMinEdge) return false
   if (frontage.length < Math.max(4, zone.minFrontage * 0.5)) return false
+  if (needsCompactEnvelope(zone) && envelopeRearWidthRatio(polygon, frontage) < 0.18) return false
   return buildEnvelope(polygon, area).area >= minEnvelopeFor(zone) - 1e-6
 }
 
@@ -936,14 +1043,17 @@ function residualLeafAllowed(polygon, area, frontage, zone) {
 // Zonenvorgaben entsprechen, werden als Parzelle uebernommen; Zellen, die
 // nicht (mehr) regelkonform teilbar sind, nur dann als Restparzelle, wenn ein
 // nutzbares Baufenster bleibt. Rueckgabe: { leaves, droppedArea, droppedCells }.
-function partitionBlock(block, core, zoneKey, rng, info) {
-  const zone = PARCEL_ZONES[zoneKey] || PARCEL_ZONES.residential
+function partitionBlock(block, core, zoneKey, rng, info, opts = {}) {
+  const zone = opts.zone || PARCEL_ZONES[zoneKey] || PARCEL_ZONES.residential
+  const maxLeaves = opts.maxLeaves || 0
   const frame = principalFrame(block.polygon)
   const leaves = []
+  const courtyards = []
   let droppedArea = 0
   let droppedCells = 0
   const residual = cell => {
     if (residualLeafAllowed(cell.polygon, cell.area, cell.frontage, zone)) { leaves.push(cell); return }
+    if (cell.area >= 24 && isSimplePolygon(cell.polygon)) { courtyards.push(cell.polygon); return }
     droppedArea += cell.area
     droppedCells++
   }
@@ -952,9 +1062,27 @@ function partitionBlock(block, core, zoneKey, rng, info) {
   while (stack.length && guard++ < 4000) {
     const cell = stack.pop()
     if (!cell.frontage.items.length) continue
-    const targetMax = lerp(zone.maxArea * 0.85, zone.maxArea * 1.3, rng())
     const cellArea = cell.area
-    const fitsZone = leafAllowed(cell.polygon, zone, zone.minArea) && cell.frontage.length >= zone.minFrontage
+    const fitsZone = leafAllowed(cell.polygon, zone, zone.minArea, cell.frontage) && cell.frontage.length >= zone.minFrontage
+    if (maxLeaves && leaves.length + stack.length + 1 >= maxLeaves) {
+      if (fitsZone) leaves.push(cell)
+      else residual(cell)
+      continue
+    }
+    let targetMax
+    if (zone.varySizes) {
+      const bucket = rng()
+      if (bucket < 0.45) targetMax = lerp(zone.minArea * 1.15, zone.minArea * 2.6, rng())
+      else if (bucket < 0.8) targetMax = lerp(zone.minArea * 2.6, zone.minArea + (zone.maxArea - zone.minArea) * 0.72, rng())
+      else targetMax = lerp(zone.minArea + (zone.maxArea - zone.minArea) * 0.72, zone.maxArea * 1.05, rng())
+    } else if (zoneKey === 'industrial' || zoneKey === 'logistics') {
+      // Kompakte, wirtschaftlich nutzbare Industrie-/Logistikgrundstuecke:
+      // grosse Bloecke werden in 2-3 Grundstuecke mit Strassenfront geteilt
+      // (maxLeaves 3 bei Bloecken > 8.000 m2 bleibt gewahrt).
+      targetMax = zoneKey === 'logistics' ? lerp(2600, 4200, rng()) : lerp(1400, 2200, rng())
+    } else {
+      targetMax = lerp(zone.maxArea * 0.85, zone.maxArea * 1.3, rng())
+    }
     if (cell.depth >= 14 || cellArea <= targetMax) {
       if (fitsZone) { leaves.push(cell); continue }
       if (cell.depth >= 14) { residual(cell); continue }
@@ -987,7 +1115,7 @@ function partitionBlock(block, core, zoneKey, rng, info) {
         const front = frontageOf(poly, info)
         return { polygon: poly, area, frontage: front }
       })
-      if (!parts.every(p => leafAllowed(p.polygon, zone, minPart))) continue
+      if (!parts.every(p => leafAllowed(p.polygon, zone, minPart, p.frontage))) continue
       if (!parts.every(p => p.frontage.items.length > 0 && p.frontage.length >= zone.minFrontage)) continue
       const maxRatio = Math.max(parts[0].area, parts[1].area) / cellArea
       if (maxRatio > 0.8) continue
@@ -1004,7 +1132,406 @@ function partitionBlock(block, core, zoneKey, rng, info) {
       stack.push({ polygon: part.polygon, depth: cell.depth + 1, frontage: part.frontage, area: part.area })
     }
   }
-  return { leaves, droppedArea, droppedCells }
+  return { leaves, droppedArea, droppedCells, courtyards, courtyardArea: courtyards.reduce((s, p) => s + polygonArea(p), 0) }
+}
+
+// ---------------------------------------------------------------------------
+// Blockrand im Kern: parallele Schnitte senkrecht zur Strassenfront, exakt
+// aneinanderliegende Parteiwandkanten, Blockhof im Inneren.
+// ---------------------------------------------------------------------------
+function coreFrontageEdges(core, info) {
+  const fr = frontageOf(core, info)
+  const out = []
+  for (const it of fr.items) {
+    const a = core[it.edgeIndex]
+    const b = core[(it.edgeIndex + 1) % core.length]
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    const len = Math.hypot(dx, dz)
+    if (len < 5) continue
+    out.push({ a, b, len, ux: dx / len, uz: dz / len, nx: -dz / len, nz: dx / len, cover: it.cover, index: it.edgeIndex })
+  }
+  out.sort((x, y) => (y.cover - x.cover) || (x.index - y.index))
+  return out
+}
+
+function rowWidths(profile, L, rng, allowSplit = true) {
+  const minW = profile.widthMin
+  const maxW = profile.widthMax
+  if (L < 5.0) return []
+  // Aeusseres Gewerbe (eigenes Profil, commercialLot) wird NICHT in schmale
+  // Halbparzellen geteilt; dort gilt die bisherige Breitenregel.
+  if (!allowSplit && L <= maxW + 1.5) return [L]
+  // 2.5 B / 2.4 A: keine kuenstlichen Einzelzeilen. Streifen ab 10 m werden
+  // in mindestens zwei Parzellen (>= 5 m) geteilt, damit keine Einzelzeilen
+  // entstehen (Mindestbreite 5 m laut 2.3 A).
+  const minSplit = 5.0
+  const splitTwo = rem => {
+    const slack = Math.max(0, rem - 2 * minSplit)
+    const a = clamp(rem / 2 + (rng() - 0.5) * Math.min(2.0, slack), minSplit, rem - minSplit)
+    return [a, rem - a]
+  }
+  const widths = []
+  let rem = L
+  let guard = 0
+  while (rem > maxW + 1.5 && guard++ < 80) {
+    const lo = minW
+    const hi = Math.min(maxW, rem - minSplit)
+    if (hi < lo) break
+    const w = lerp(lo, hi, rng())
+    widths.push(w)
+    rem -= w
+  }
+  if (rem > 0.1) {
+    if (!widths.length) {
+      if (L >= 2 * minSplit) widths.push(...splitTwo(L))
+      else widths.push(L)
+    } else if (rem < minW) {
+      // Restbreite nicht in eine einzelne Zeile zurueckfalten, wenn die
+      // Gesamtbreite >= 10 m ist: sonst entsteht eine kuenstliche Einzelzeile.
+      if (widths.length === 1 && L >= 2 * minSplit) { widths.splice(0, widths.length, ...splitTwo(L)) } else { widths[widths.length - 1] += rem }
+    } else if (rem > maxW + 3.5) {
+      widths.push(...splitTwo(rem))
+    } else {
+      widths.push(rem)
+    }
+  }
+  return widths
+}
+
+
+function subtractConvexRegion(poly, planes) {
+  let inside = [poly]
+  const outside = []
+  for (const h of planes) {
+    const next = []
+    for (const p of inside) {
+      const inRaw = clipHalfPlane(p, h.origin, h.normal)
+      const outRaw = clipHalfPlane(p, h.origin, { x: -h.normal.x, z: -h.normal.z })
+      if (outRaw) {
+        const c = cleanPolygon(outRaw)
+        if (c && isSimplePolygon(c) && polygonArea(c) > 1) outside.push(c)
+      }
+      if (inRaw) {
+        const c = cleanPolygon(inRaw)
+        if (c && isSimplePolygon(c) && polygonArea(c) > 1) next.push(c)
+      }
+    }
+    inside = next
+    if (!inside.length) break
+  }
+  return { inside, outside }
+}
+
+// Schneidet aus einem Randstreifen das groesste Rechteck voller Tiefe D
+// heraus (in Strassenkoordinaten s0..s1, Tiefe 0..D). Der Rest bleibt fuer
+// Nachbarseiten/Hof erhalten und wird nicht verworfen.
+function stripFullDepthRect(strip, a, ux, uz, nx, nz, D, L, minWidth = 5.0) {
+  const pts = strip.map(p => ({ s: (p.x - a.x) * ux + (p.z - a.z) * uz, d: (p.x - a.x) * nx + (p.z - a.z) * nz }))
+  const toWorld = (s, d) => ({ x: a.x + ux * s + nx * d, z: a.z + uz * s + nz * d })
+  const rectPoly = (s0, s1) => ensureCCW([toWorld(s0, 0), toWorld(s1, 0), toWorld(s1, D), toWorld(s0, D)])
+  // Ein gueltiges Rechteck liegt vollstaendig im Streifen (keine echten
+  // Querschnitte mit dem Streifenrand, Innenproben im Streifen) und nicht
+  // ausserhalb der Strassenfront [0, L].
+  const rectOk = (s0, s1) => {
+    if (!(s1 - s0 >= minWidth - 1e-6)) return false
+    if (s0 < -1e-6 || s1 > L + 1e-6) return false
+    const rp = rectPoly(s0, s1)
+    if (!polygonContainsPolygon(strip, rp)) return false
+    const eps = 0.03
+    const probe = [
+      toWorld(s0 + eps, eps), toWorld(s1 - eps, eps), toWorld(s1 - eps, D - eps), toWorld(s0 + eps, D - eps),
+      toWorld((s0 + s1) / 2, eps), toWorld((s0 + s1) / 2, D - eps),
+      toWorld(s0 + eps, D / 2), toWorld(s1 - eps, D / 2),
+    ]
+    for (const q of probe) if (!pointInPolygon(q, strip)) return false
+    const n = Math.max(1, Math.ceil((s1 - s0) / 1.0))
+    for (let i = 1; i < n; i++) {
+      const s = s0 + ((s1 - s0) * i) / n
+      if (!pointInPolygon(toWorld(s, eps), strip) || !pointInPolygon(toWorld(s, D - eps), strip)) return false
+    }
+    return true
+  }
+  // Kandidatenbreiten aus allen Knick- und Schnittstellen des Streifens: nur
+  // dort aendert sich die Querschnittsform des Streifens.
+  const raw = [0, L]
+  const addS = v => { if (v > 1e-6 && v < L - 1e-6) raw.push(v) }
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i]
+    const q = pts[(i + 1) % pts.length]
+    if (p.d > -1e-6 && p.d < D + 1e-6) addS(p.s)
+    if (Math.abs(q.d - p.d) < 1e-9) continue
+    for (const dLine of [0, D]) {
+      const lo = Math.min(p.d, q.d)
+      const hi = Math.max(p.d, q.d)
+      if (dLine < lo - 1e-9 || dLine > hi + 1e-9) continue
+      const t = (dLine - p.d) / (q.d - p.d)
+      if (t >= -1e-9 && t <= 1 + 1e-9) addS(p.s + (q.s - p.s) * t)
+    }
+  }
+  raw.sort((x, y) => x - y)
+  const ss = []
+  for (const v of raw) if (!ss.length || v - ss[ss.length - 1] > 0.05) ss.push(v)
+  if (ss[ss.length - 1] < L - 0.05) ss.push(L)
+  const cands = []
+  for (let i = 0; i < ss.length; i++) {
+    for (let j = i + 1; j < ss.length; j++) {
+      if (ss[j] - ss[i] >= minWidth) cands.push({ s0: ss[i], s1: ss[j] })
+    }
+  }
+  cands.sort((x, y) => (y.s1 - y.s0) - (x.s1 - x.s0))
+  for (const c of cands) {
+    if (rectOk(c.s0, c.s1)) return { s0: c.s0, s1: c.s1, polygon: rectPoly(c.s0, c.s1) }
+  }
+  return null
+}
+
+// Blockrand v2: exakte Zellteilung in Randstreifen (Tiefe <= D, Laenge 0..L)
+// und Restpolygone. Vermeidet Keil-/Eckueberlaeufe an stumpfen Blockecken.
+function partitionCoreRowV2(block, core, zoneKey, rng, info, variant, customProfile = null) {
+  const prof = customProfile || rowProfile(variant)
+  const edges = coreFrontageEdges(core, info)
+  let remaining = [core]
+  const leaves = []
+  const courtyards = []
+  let droppedArea = 0
+  let droppedCells = 0
+  let sideIdx = 0
+  let position = 0
+  for (const edge of edges) {
+    if (!remaining.length) break
+    const { a, b, len: L, ux, uz, nx, nz } = edge
+    const aDeep = { x: a.x + nx * prof.lotDepth, z: a.z + nz * prof.lotDepth }
+    const planes = [
+      { origin: a, normal: { x: nx, z: nz } },
+      { origin: aDeep, normal: { x: -nx, z: -nz } },
+      { origin: a, normal: { x: ux, z: uz } },
+      { origin: b, normal: { x: -ux, z: -uz } },
+    ]
+    const stripPieces = []
+    const nextRemaining = []
+    for (const P of remaining) {
+      let inside = [P]
+      const outside = []
+      for (const h of planes) {
+        const next = []
+        for (const poly of inside) {
+          const inRaw = clipHalfPlane(poly, h.origin, h.normal)
+          const outRaw = clipHalfPlane(poly, h.origin, { x: -h.normal.x, z: -h.normal.z })
+          if (outRaw) {
+            const c = cleanPolygon(outRaw)
+            if (c && isSimplePolygon(c) && polygonArea(c) > 1) outside.push(c)
+          }
+          if (inRaw) {
+            const c = cleanPolygon(inRaw)
+            if (c && isSimplePolygon(c) && polygonArea(c) > 1) next.push(c)
+          }
+        }
+        inside = next
+        if (!inside.length) break
+      }
+      stripPieces.push(...inside)
+      nextRemaining.push(...outside)
+    }
+    let edgeLeaves = 0
+    const basePos = position
+    const groupId = block.id + '-row-' + sideIdx
+    const sideKey = edge.index
+    for (const rawStrip of stripPieces) {
+      const rectInfo = stripFullDepthRect(rawStrip, a, ux, uz, nx, nz, prof.lotDepth, L, Math.max(5.0, prof.minLotWidth || 5.0))
+      if (!rectInfo) {
+        // Kein volltiefes Rechteck: Restflaeche bleibt fuer Nachbarseiten/Hof.
+        nextRemaining.push(rawStrip)
+        continue
+      }
+      const rectPlanes = [
+        { origin: { x: a.x + ux * rectInfo.s0, z: a.z + uz * rectInfo.s0 }, normal: { x: ux, z: uz } },
+        { origin: { x: a.x + ux * rectInfo.s1, z: a.z + uz * rectInfo.s1 }, normal: { x: -ux, z: -uz } },
+        { origin: { x: a.x + nx * prof.lotDepth, z: a.z + nz * prof.lotDepth }, normal: { x: -nx, z: -nz } },
+      ]
+      const cut = subtractConvexRegion(rawStrip, rectPlanes)
+      for (const out of cut.outside) {
+        if (polygonArea(out) > 2) nextRemaining.push(out)
+      }
+      const strip = rectInfo.polygon
+      const sf = frontageOf(strip, info)
+      if (!sf.items.length || sf.length < 5.0) {
+        nextRemaining.push(strip)
+        continue
+      }
+      const uMin = rectInfo.s0
+      const uMax = rectInfo.s1
+      const span = uMax - uMin
+      // 2.5 B: keine Einzelzeilen im Kern. Streifen unter 10 m koennen nicht
+      // in zwei Parzellen (>= 5 m) geteilt werden; sie bleiben fuer die
+      // Nachbarseite bzw. den Blockhof erhalten. Fuer outer commercialLot
+      // (customProfile) gilt diese Kernregel nicht.
+      if (!customProfile && !(span >= 10.0)) { nextRemaining.push(strip); continue }
+      const widths = rowWidths(prof, span, rng, !customProfile)
+      let work = strip
+      let cum = 0
+      for (let i = 0; i < widths.length; i++) {
+        let piece = null
+        if (i === widths.length - 1) {
+          piece = work ? cleanPolygon(work) : null
+          work = null
+        } else {
+          cum += widths[i]
+          const cut = { x: a.x + ux * (uMin + cum), z: a.z + uz * (uMin + cum) }
+          if (!work) break
+          const leftRaw = clipHalfPlane(work, cut, { x: -ux, z: -uz })
+          const rightRaw = clipHalfPlane(work, cut, { x: ux, z: uz })
+          piece = leftRaw ? cleanPolygon(leftRaw) : null
+          work = rightRaw ? cleanPolygon(rightRaw) : null
+          if (!piece || !work) { piece = null; break }
+        }
+        if (!piece || !isSimplePolygon(piece)) continue
+        const front = frontageOf(piece, info)
+        if (!front.items.length || front.length < 5.0 || polygonArea(piece) < 25) {
+          droppedArea += polygonArea(piece)
+          droppedCells++
+          continue
+        }
+        const repStoreys = variant === 'gardenCity' ? 3 : variant === 'metropolis' ? 6 : 5
+        const fs = prof.frontSetback
+        const bd = prof.buildDepth
+        let env = clipHalfPlane(piece, { x: a.x + nx * fs, z: a.z + nz * fs }, { x: nx, z: nz })
+        env = env ? clipHalfPlane(env, { x: a.x + nx * (fs + bd), z: a.z + nz * (fs + bd) }, { x: -nx, z: -nz }) : null
+        env = env ? cleanPolygon(env) : null
+        if (!env || !isSimplePolygon(env) || polygonArea(env) < 25) {
+          droppedArea += polygonArea(piece)
+          droppedCells++
+          continue
+        }
+        leaves.push({ polygon: piece, frontage: front, envelope: env, morphology: 'coreRow', rowGroup: { groupId, side: sideKey, position: basePos + edgeLeaves, count: widths.length, width: widths[i], depth: prof.lotDepth }, storeys: repStoreys })
+        edgeLeaves++
+      }
+    }
+    position = basePos + edgeLeaves
+    if (edgeLeaves > 0) sideIdx++
+    remaining = nextRemaining.filter(poly => polygonArea(poly) > 1)
+  }
+  // Restflaechen: zusammenhaengende Blockhoefe, kleine Splitter verwerfen.
+  for (const rest of remaining) {
+    const area = polygonArea(rest)
+    if (area >= 24 && isSimplePolygon(rest)) {
+      courtyards.push(rest)
+    } else if (area > 0.5) {
+      droppedArea += area
+      droppedCells++
+    }
+  }
+  courtyards.sort((x, y) => polygonArea(y) - polygonArea(x))
+  return { leaves, courtyard: courtyards[0] || null, courtyards, courtyardArea: courtyards.reduce((s, p) => s + polygonArea(p), 0), droppedArea, droppedCells }
+}
+
+// Konvertiert einen kleinen Teil der bebauten Kernparzellen in Platz-/Gruen-
+// parzellen (4-8 %, hoechstens eine je Kernblock).
+// 2.4 A / 2.5 B: 5-10 % freistehende Kernparzellen, hoechstens 10 % freie
+// Kerngebaeude. Die Quote gilt stadtweit (nicht je Block); umgewandelt wird
+// nur ein Zeilenende einer Zeile mit >= 3 Parzellen, damit die restliche
+// Zeile mit >= 2 angebauten Haeusern geschlossen bleibt.
+function applyCoreStandalone(plan, seed) {
+  const core = plan.parcels.filter(p => p.utility === 'building' && p.morphology === 'coreRow' && p.rowGroup)
+  if (core.length < 6) return
+  const prng = mkRng(deriveSeed(seed, 'parcels:core-standalone'))
+  const byGroup = new Map()
+  for (const p of core) {
+    const g = p.rowGroup.groupId
+    if (!byGroup.has(g)) byGroup.set(g, [])
+    byGroup.get(g).push(p)
+  }
+  const cands = []
+  for (const arr of byGroup.values()) {
+    if (arr.length < 3) continue
+    arr.sort((a, b) => a.rowGroup.position - b.rowGroup.position)
+    for (const p of [arr[0], arr[arr.length - 1]]) {
+      const env = buildEnvelope(p.polygon, p.area)
+      if (env && env.area >= PARCEL_SETTINGS.residualMinEnvelope) cands.push({ p, env })
+    }
+  }
+  if (!cands.length) return
+  cands.sort((a, b) => (a.p.rowGroup.groupId < b.p.rowGroup.groupId ? -1 : a.p.rowGroup.groupId > b.p.rowGroup.groupId ? 1 : (a.p.rowGroup.position - b.p.rowGroup.position)))
+  for (let i = cands.length - 1; i > 0; i--) {
+    const j = Math.floor(prng() * (i + 1))
+    const tmp = cands[i]; cands[i] = cands[j]; cands[j] = tmp
+  }
+  const quota = Math.min(cands.length, Math.max(1, Math.round(core.length * 0.055)), Math.floor(core.length * 0.09))
+  const used = new Set()
+  let made = 0
+  for (const cand of cands) {
+    if (made >= quota) break
+    const g = cand.p.rowGroup.groupId
+    if (used.has(g)) continue
+    used.add(g)
+    const p = cand.p
+    p.envelope = { polygon: cand.env.polygon, area: round2(cand.env.area), setback: cand.env.setback ?? null, scaled: null }
+    p.morphology = 'coreStandalone'
+    p.rowGroup = null
+    p.maxFootprintArea = round2(Math.min(p.envelope.area, p.area * p.coverage))
+    p.estimatedGfa = round2(p.maxFootprintArea * p.storeys)
+    made++
+  }
+}
+
+function applyCorePlazas(plan, seed) {
+  const parcels = plan.parcels
+  const core = parcels.filter(p => p.utility === 'building' && (p.morphology === 'coreRow' || p.morphology === 'coreStandalone'))
+  if (!core.length) return
+  const n = core.length
+  const minCount = Math.max(1, Math.floor(n * 0.04))
+  const maxCount = Math.max(minCount, Math.ceil(n * 0.08))
+  const target = clamp(Math.round(n * 0.055), minCount, maxCount)
+  const prng = mkRng(deriveSeed(seed, 'parcels:core-plazas'))
+  const byBlock = new Map()
+  for (const p of core) {
+    if (!byBlock.has(p.blockId)) byBlock.set(p.blockId, [])
+    byBlock.get(p.blockId).push(p)
+  }
+  const blockOrder = [...byBlock.keys()].map(id => ({ id, score: prng() })).sort((x, y) => (x.score - y.score) || (x.id < y.id ? -1 : 1))
+  const used = new Set()
+  let made = 0
+  for (const { id } of blockOrder) {
+    if (made >= target) break
+    if (used.has(id)) continue
+    // 2.5 B: eine Platzparzelle in der Mitte einer Zeile wuerde die Reihe in
+    // zwei freistehende Haeuser zerreissen. Innere Zeilenparzellen sind nur
+    // Kandidat, wenn der Block keine Randparzelle hat.
+    const allCands = byBlock.get(id).slice()
+    const groupSizes = new Map()
+    for (const q of core) {
+      if (q.blockId !== id || !q.rowGroup) continue
+      groupSizes.set(q.rowGroup.groupId, (groupSizes.get(q.rowGroup.groupId) || 0) + 1)
+    }
+    // 2.5 B: keine Platzparzelle, die eine Zeile auf ein einzelnes Haus
+    // reduziert (Zeilen mit <= 2 Parzellen) oder mitten in einer Zeile liegt.
+    const isProtected = p => {
+      const rg = p.rowGroup
+      if (p.morphology !== 'coreRow' || !rg) return false
+      if (rg.position > 0 && rg.position < rg.count - 1) return true
+      return (groupSizes.get(rg.groupId) || 0) <= 2
+    }
+    const cands = allCands.filter(p => !isProtected(p))
+    if (!cands.length) continue
+    const ranked = cands.map(p => {
+      return { p, score: prng() + (p.morphology === 'coreRow' ? -0.35 : -0.8) }
+    }).sort((x, y) => y.score - x.score)
+    if (!ranked.length) continue
+    const p = ranked[0].p
+    const kind = prng() < 0.65 ? 'square' : 'green'
+    p.utility = 'open'
+    p.morphology = 'corePlaza'
+    p.kind = kind
+    p.label = PARCEL_KINDS[kind].label
+    p.coverage = 0.05
+    p.storeys = 1
+    p.maxFootprintArea = round2(Math.min(p.envelope.area, p.area * 0.05))
+    p.estimatedGfa = p.maxFootprintArea
+    p.rowGroup = null
+    p.plaza = true
+    used.add(id)
+    made++
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1015,13 +1542,15 @@ function storeysFor(zone, rng) {
   return hi > lo ? lo + Math.floor(rng() * (hi - lo + 1)) : lo
 }
 
-function makeParcel({ id, block, district, zoneKey, kind, label, polygon, frontage, coverage, storeys, utility, facility = null }) {
+function makeParcel({ id, block, district, zoneKey, kind, label, polygon, frontage, coverage, storeys, utility, facility = null, envelope = null, morphology = null, lotClass = null, rowGroup = null, variant = null }) {
   const area = polygonArea(polygon)
   const centroid = polygonCentroid(polygon)
   const bbox = polygonBoundingBox(polygon)
-  const envelope = buildEnvelope(polygon, area)
+  const envData = envelope && envelope.length >= 3
+    ? { polygon: envelope, area: polygonArea(envelope), setback: null, scaled: null }
+    : buildEnvelope(polygon, area)
   const access = buildAccess(frontage)
-  const envelopeArea = envelope.area
+  const envelopeArea = envData.area
   const coverageCap = round2(Math.min(area * coverage, envelopeArea))
   const maxFootprintArea = round2(Math.min(envelopeArea, coverageCap))
   return {
@@ -1033,6 +1562,10 @@ function makeParcel({ id, block, district, zoneKey, kind, label, polygon, fronta
     kind,
     label,
     utility,
+    morphology,
+    lotClass: lotClass || (utility === 'building' ? gardenLotClass(zoneKey, area) : null),
+    rowGroup,
+    variant,
     polygon,
     area: round2(area),
     centroid: { x: round2(centroid.x), z: round2(centroid.z) },
@@ -1051,7 +1584,7 @@ function makeParcel({ id, block, district, zoneKey, kind, label, polygon, fronta
       })),
     },
     access,
-    envelope: { polygon: envelope.polygon, area: round2(envelopeArea), setback: envelope.setback, scaled: envelope.scaled || null },
+    envelope: { polygon: envData.polygon, area: round2(envelopeArea), setback: envData.setback, scaled: envData.scaled || null },
     coverage,
     storeys,
     maxFootprintArea,
@@ -1082,7 +1615,7 @@ function computeParcelSignature(city, plan) {
   const r1 = v => Math.round(v * 10) / 10
   feed(PARCEL_PLAN_VERSION)
   feed(city.params.seed)
-  feed(plan.parcels.map(p => [p.id, p.blockId, p.kind, p.zone, Math.round(p.area), r1(p.centroid.x), r1(p.centroid.z), p.polygon.map(pt => [r1(pt.x), r1(pt.z)])]))
+  feed(plan.parcels.map(p => [p.id, p.blockId, p.kind, p.zone, p.morphology || null, p.lotClass || null, Math.round(p.area), r1(p.centroid.x), r1(p.centroid.z), p.polygon.map(pt => [r1(pt.x), r1(pt.z)])]))
   feed(plan.facilities.map(f => [f.type, f.name, f.blockId, f.parcelId]))
   return 'parcel-' + (h >>> 0).toString(16).padStart(8, '0')
 }
@@ -1136,11 +1669,12 @@ export function planParcels(city) {
   // Zonen fuer Wohnbloecke: Einfamilienhausgebiete am Stadtrand (bzw. in der
   // Gartenstadt) und Logistikbloecke in den grossen/aeusseren Industriebloecken.
   const variant = city.variant || 'standard'
-  const sfThreshold = variant === 'gardenCity' ? 0.34 : variant === 'metropolis' ? 0.5 : variant === 'industryHub' ? 0.5 : 0.46
+  const sfThreshold = variant === 'gardenCity' ? 0.28 : variant === 'metropolis' ? 0.5 : variant === 'industryHub' ? 0.5 : 0.46
   const singleFamilyBlocks = new Set()
   const residentialBlocks = blocks.filter(b => b.usage === 'urban' && b.districtType === 'residential' && cores.has(b.id) && !facilityPlan.byBlock.has(b.id))
   const residentialRanked = residentialBlocks.slice().sort((a, b) => (dist(b.centroid, center) / outerRadius) - (dist(a.centroid, center) / outerRadius) || (a.id < b.id ? -1 : 1))
-  const sfTarget = Math.max(1, Math.round(residentialBlocks.length * (variant === 'gardenCity' ? 0.6 : 0.36)))
+  const sfShare = gardenProfile(variant, 'singleFamily').sfShare
+  const sfTarget = Math.max(1, Math.round(residentialBlocks.length * sfShare))
   for (let i = 0; i < residentialRanked.length; i++) {
     const b = residentialRanked[i]
     const t = dist(b.centroid, center) / outerRadius
@@ -1173,7 +1707,7 @@ export function planParcels(city) {
     const rng = mkRng(deriveSeed(seed, 'parcels:' + block.id))
     const blockParcels = []
     const pushParcel = (opts) => {
-      const parcel = makeParcel(opts)
+      const parcel = makeParcel({ variant, ...opts })
       // Grundstuecke ohne Strassenfront waeren nicht erschlossen: verwerfen.
       if (parcel.access.type !== 'street') return null
       blockParcels.push(parcel)
@@ -1245,10 +1779,75 @@ export function planParcels(city) {
       blockPlans.push({ blockId: block.id, districtId: block.districtId || null, districtType: block.districtType || null, usage: 'urban', zone: 'facility', parcelIds: [parcel.id], coreArea: round2(polygonArea(core)), parcelArea: parcel.area, facilityType: facility.type })
       continue
     }
-    // Regelmaessige urbane Parzellierung nach Zonenprofil.
+    // Regelmaessige urbane Parzellierung nach Zonenprofil; zentrale Kerne
+    // erhalten Blockrandparzellen mit Parteiwandkanten und Blockhof.
     const zoneKey = zoneOfUrbanBlock(block, zoneCtx)
     const zone = PARCEL_ZONES[zoneKey] || PARCEL_ZONES.residential
-    const part = partitionBlock(block, core, zoneKey, rng, info)
+    let zoneEff = zone
+    if (['singleFamily', 'residential', 'industrial', 'logistics', 'commercial'].includes(zoneKey)) {
+      zoneEff = { ...zone, ...gardenProfile(variant, zoneKey) }
+    }
+    if (variant === 'industryHub' && zoneKey === 'industrial') {
+      // Industrie- und Hafenstadt: groesste Industrie-/Logistikgrundstuecke
+      // und Hallen (2.4/2.5 D); keine Kleinst-Industrieparzellen ohne Hallenmass.
+      zoneEff = { ...zoneEff, residualMinArea: 2500 }
+    }
+    const tBlock = clamp(dist(block.centroid, center) / outerRadius, 0, 1.5)
+    const isCoreBlock = block.districtType === 'downtown' || (zoneKey === 'commercial' && tBlock <= CORE_COMMERCIAL_T_LIMIT)
+    let part = null
+    let courtyard = null
+    let coreRowUsed = false
+    if (isCoreBlock) {
+      const cr = partitionCoreRowV2(block, core, zoneKey, rng, info, variant)
+      if (cr.leaves.length) {
+        part = cr
+        courtyard = cr.courtyard
+        coreRowUsed = true
+      }
+    } else if (zoneKey === 'commercial') {
+      // Aeusseres Gewerbe: rechteckige Strassenrand-Grundstuecke (Breite
+      // 20-32 m, Tiefe 18 m) statt schmaler Keilzuschnitte; keine Kernzeilen.
+      // Bei stark gekruemmten Bloecken zusaetzlich ein flacheres Profil.
+      // Gestufte Profile fuer gebogene/kleine Bloecke; das flachste Profil
+      // (Tiefe 8,6 m, Bautiefe 6,2 m, Breite ab 10 m) liefert auch auf engen
+      // Bloecken rechteckige Strassenrand-Grundstuecke.
+      const profiles = [
+        { lotDepth: 18.0, buildDepth: 12.0, frontSetback: 0.6, widthMin: 20.0, widthMax: 32.0, minLotWidth: 20.0 },
+        { lotDepth: 14.0, buildDepth: 9.5, frontSetback: 0.6, widthMin: 15.0, widthMax: 26.0, minLotWidth: 15.0 },
+        { lotDepth: 10.0, buildDepth: 7.0, frontSetback: 0.6, widthMin: 12.0, widthMax: 26.0, minLotWidth: 12.0 },
+        { lotDepth: 8.6, buildDepth: 6.2, frontSetback: 0.6, widthMin: 10.0, widthMax: 20.0, minLotWidth: 10.0 },
+      ]
+      for (const lotProfile of profiles) {
+        const cr = partitionCoreRowV2(block, core, zoneKey, rng, info, variant, lotProfile)
+        if (cr.leaves.length) {
+          for (const leaf of cr.leaves) { leaf.morphology = 'commercialLot'; leaf.rowGroup = null }
+          part = cr
+          courtyard = cr.courtyard
+          coreRowUsed = false
+          break
+        }
+      }
+    }
+    if (!part) {
+      const maxLeaves = (zoneKey === 'industrial' || zoneKey === 'logistics') && polygonArea(core) > 8000 ? 3 : 0
+      part = partitionBlock(block, core, zoneKey, rng, info, { zone: zoneEff, maxLeaves })
+    }
+    // Industrie- und Hafenstadt: zu kleine Industrie-Restparzellen verwerfen,
+    // damit die Halle nicht unter dem Mindestmass der Klasse bleibt (2.5 D:
+    // groesste Hallen; Mindestgrundstueck 2.500 m²).
+    if (variant === 'industryHub' && zoneKey === 'industrial' && part.leaves.length) {
+      const kept = []
+      const extraCourts = []
+      let removedArea = 0
+      for (const leaf of part.leaves) {
+        const a = leaf.area ?? polygonArea(leaf.polygon)
+        if (a < 2500) { extraCourts.push(leaf.polygon); removedArea += a; continue }
+        kept.push(leaf)
+      }
+      if (extraCourts.length) {
+        part = { ...part, leaves: kept, courtyards: [...(part.courtyards || []), ...extraCourts], courtyardArea: (part.courtyardArea || 0) + removedArea }
+      }
+    }
     const leaves = part.leaves
     leaves.sort((a, b) => {
       const ca = polygonCentroid(a.polygon)
@@ -1257,14 +1856,25 @@ export function planParcels(city) {
     })
     let idx = 0
     for (const leaf of leaves) {
+      const morph = leaf.morphology || (zoneKey === 'singleFamily' || zoneKey === 'residential' ? 'gardenLot' : zoneKey === 'industrial' || zoneKey === 'logistics' ? 'industrialLot' : 'standardLot')
       pushParcel({
         id: block.id + '-parcel-' + idx++, block, district, zoneKey, kind: zone.kind, label: PARCEL_KINDS[zone.kind].label,
         polygon: leaf.polygon, frontage: leaf.frontage,
-        coverage: zone.coverage, storeys: storeysFor(zone, rng), utility: 'building',
+        // 2.4 A: Kernreihen fuellen die volle Bautiefe (bis 16 m); die
+        // Parzellen-Obergrenze muss deshalb ueber dem Zeilenprofil liegen
+        // (Metropole 13,4/18 = 0,74), nicht bei der Zonen-Deckung 0,72.
+        coverage: morph === 'coreRow' ? Math.max(zone.coverage, 0.78) : zone.coverage,
+        storeys: leaf.storeys ?? storeysFor(zoneEff, rng), utility: 'building',
+        envelope: leaf.envelope || null, morphology: morph, rowGroup: leaf.rowGroup || null,
       })
     }
-    blockPlans.push({ blockId: block.id, districtId: block.districtId || null, districtType: block.districtType || null, usage: 'urban', zone: zoneKey, parcelIds: blockParcels.map(p => p.id), coreArea: round2(polygonArea(core)), parcelArea: round2(blockParcels.reduce((s, p) => s + p.area, 0)), droppedArea: round2(part.droppedArea), droppedCells: part.droppedCells })
+    const courtyards = (part.courtyards && part.courtyards.length ? part.courtyards : (courtyard ? [courtyard] : [])).map(poly => ({ polygon: poly, area: round2(polygonArea(poly)) }))
+    blockPlans.push({ blockId: block.id, districtId: block.districtId || null, districtType: block.districtType || null, usage: 'urban', zone: zoneKey, parcelIds: blockParcels.map(p => p.id), coreArea: round2(polygonArea(core)), parcelArea: round2(blockParcels.reduce((s, p) => s + p.area, 0)), droppedArea: round2(part.droppedArea || 0), droppedCells: part.droppedCells || 0, courtyardArea: round2(part.courtyardArea || 0), courtyards, coreRow: coreRowUsed })
   }
+
+  // Freistehende Kernparzellen (stadtweite Quote) und kleine Plaetze im Kern.
+  applyCoreStandalone({ parcels }, seed)
+  applyCorePlazas({ parcels }, seed)
 
   // Kennzahlen.
   const parcelsByKind = {}
@@ -1306,6 +1916,11 @@ export function planParcels(city) {
     blocksWithoutParcels,
     droppedResidualArea: round2(blockPlans.reduce((s, bp) => s + (bp.droppedArea || 0), 0)),
     droppedResidualCells: blockPlans.reduce((s, bp) => s + (bp.droppedCells || 0), 0),
+    courtyardArea: round2(blockPlans.reduce((s, bp) => s + (bp.courtyardArea || 0), 0)),
+    coreRowBlocks: blockPlans.filter(bp => bp.coreRow).length,
+    coreRowParcels: parcels.filter(p => p.utility === 'building' && p.morphology === 'coreRow').length,
+    coreStandaloneParcels: parcels.filter(p => p.utility === 'building' && p.morphology === 'coreStandalone').length,
+    corePlazas: parcels.filter(p => p.morphology === 'corePlaza').length,
     totalArea: round2(totalArea),
     envelopeArea: round2(envelopeArea),
     groundFloorCapacity: round2(parcels.reduce((s, p) => s + p.maxFootprintArea, 0)),

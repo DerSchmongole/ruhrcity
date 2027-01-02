@@ -386,7 +386,7 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
     byKind: { ...parcelPlan.stats.parcelsByKind },
     facilityCounts: { ...parcelPlan.stats.facilityCounts },
   } : null
-  // Gebaeudeplan (CityGen 1.2): additive Schicht auf Stadt + Grundstuecken.
+  // Gebaeudeplan (CityGen 1.2.1): additive Schicht auf Stadt + Grundstuecken.
   const buildingPlan = city.buildingPlan || null
   const buildingStats = buildingPlan ? {
     version: buildingPlan.version,
@@ -398,11 +398,19 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
     publicBuildings: { ...buildingPlan.stats.publicBuildings },
     byType: { ...buildingPlan.stats.byType },
     byShape: { ...buildingPlan.stats.byShape },
+    bySubtype: { ...buildingPlan.stats.bySubtype },
     builtArea: buildingPlan.stats.builtArea,
     gfa: buildingPlan.stats.gfa,
     withParking: buildingPlan.stats.withParking,
     withDriveway: buildingPlan.stats.withDriveway,
     withCourtyard: buildingPlan.stats.withCourtyard,
+    withYard: buildingPlan.stats.withYard,
+    withGarage: buildingPlan.stats.withGarage,
+    withTerrace: buildingPlan.stats.withTerrace,
+    withBalcony: buildingPlan.stats.withBalcony,
+    withRow: buildingPlan.stats.withRow,
+    hipRoofs: buildingPlan.stats.hipRoofs,
+    flatRoofs: buildingPlan.stats.flatRoofs,
   } : null
   return {
     kind: MAP_KINDS.ORGANIC,
@@ -434,7 +442,7 @@ export function buildOrganicPreviewFromCity(city, selection = null) {
       (stats.intersections ?? 0) + ' Kreuzungen',
       garages.length + ' Parkhaeuser/Tiefgaragen',
       parcelStats ? parcelStats.parcels + ' Grundstuecke (' + parcelStats.facilities + ' reservierte Einrichtungen)' : 'Keine Grundstuecksplanung',
-      buildingStats ? buildingStats.buildings + ' Gebaeude (CityGen 1.2)' : 'Keine Gebaeudeplanung',
+      buildingStats ? buildingStats.buildings + ' Gebaeude (CityGen 1.2.1) – davon ' + buildingStats.withRow + ' in Reihen, ' + (buildingStats.bySubtype.villa || 0) + ' Villen, ' + buildingStats.withYard + ' mit Yard' : 'Keine Gebaeudeplanung',
     ],
   }
 }
