@@ -298,7 +298,7 @@ Befunde:
 - `PROJECT_DOCUMENTATION.md`: Abschnitt 36 „CityGen 1.2.1 – Stadtmorphologie und Gebäudeproportionen (31.12.2026)“ mit Ergebnis, Umsetzung, Kennzahlen, Tests, visueller Prüfung und offenen Punkten, auf Endstand gebracht.
 - `README.md` (Root, neu): kurze Projektübersicht, Stand 1.2.1 mit offenen Zielen, Links zu Bericht/Manifest/Doku, Start- und Prüfkommandos.
 - Bericht: `docs/reports/phase-citygen-v1.2.1-stadtmorphologie.md` (diese Datei); Screenshots `docs/reports/phase-citygen-v1.2.1/` (17 PNG + `screenshots.json`), neu erzeugt nach den letzten Generatoränderungen.
-- Baseline 1.2.1: keine Commits, Tags oder Veröffentlichungen; `RuhrCity.html`, `src/city/*`, die geschützten Fahrzeug-/Seitendateien und historischen Manifeste blieben unverändert. Veröffentlichung der Schlussrunde: siehe Bericht `docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md` Abschnitt 10.
+- Baseline 1.2.1: keine Commits, Tags oder Veröffentlichungen; `RuhrCity.html`, `src/city/*`, die geschützten Fahrzeug-/Seitendateien und historischen Manifeste blieben unverändert. Veröffentlichung der Schlussrunde am 02.01.2027: Workflow-Commit `0e2f91eb4f0e1aad26dc98e834cff30a6b615e63` auf `main`, Basis `e259b603fe8f7254e230f1de5cfe817cc23dc55a`; Nachweise im Bericht `docs/reports/phase-citygen-v1.2.1-gebaeudegrundrisse.md` Abschnitt 10.
 
 ## 10. Unabhängiger Audit (erster Audit zur Baseline 1.2.1; Audit der Schlussrunde im Bericht Gebäudegrundrisse Abschnitt 12)
 
